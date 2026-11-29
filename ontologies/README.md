@@ -19,7 +19,7 @@ The ontology is organized in three modules with one-way dependencies:
 
 | Module | IRI | File | Scope |
 |--------|-----|------|-------|
-| **core** | `https://www.glossarist.org/ontologies/glossarist/core` | `core.ttl` | Deployment-independent register machinery: registers/datasets (`DatasetRegister`), sections, typed item references (`Reference`), and citation provenance (`Citation`, `CitationRef`, `Locality`, `CustomLocality`). Stands alone. |
+| **core** | `https://www.glossarist.org/ontologies/glossarist/core` | `core.ttl` | Deployment-independent register machinery: registers/datasets (`DatasetRegister`), sections, typed item references (`Reference`), citation provenance (`Citation`, `CitationRef`, `Locality`, `CustomLocality`), and agents (`Agent`, `Person`, `Organization` — contributor/maintainer/publisher machinery; foaf/prov stay external, mapped via `rdfs:subClassOf`). Stands alone. |
 | **gloss** | `https://www.glossarist.org/ontologies/glossarist/gloss` | `gloss.ttl` | The glossary concept domain: concepts, localizations, designations, definitions, relations (binary + n-ary concept-system machinery), concept sources, non-verbal entities. `owl:imports` core. |
 | **units** | `https://www.glossarist.org/ontologies/glossarist/units` | `units.ttl` | Units and quantities: units of measurement (`Unit`), ISQ quantity kinds (`QuantityKind`), unit prefixes (`UnitPrefix`), and dimension vectors (`Dimension`). unitsdb/QUDT-aligned — the `qudt:` vocabulary stays external and is mapped via `skos:exactMatch`, not restated. `owl:imports` core (reuses `Reference` for unitsdb `references[]`). |
 
@@ -63,6 +63,7 @@ ontologies/
 │   ├── register.ttl              # TBX-Linguist register (7 values)
 │   ├── part-of-speech.ttl        # Part of speech (6 values)
 │   ├── ordering-method.ttl       # Ordering methods (systematic/mixed/alphabetical)
+│   ├── agent-role.ttl            # Agent roles in a register-build context (contributor/maintainer/publisher)
 │   └── concept-reference-type.ttl # Reference types (domain/section/local/designation)
 └── shapes/
     ├── shacl-model.yml           # SHACL constraint layer (SSOT for cardinalities, schemes, SPARQL constraints)

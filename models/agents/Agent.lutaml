@@ -1,0 +1,78 @@
+abstract class Agent {
+  definition {
+    An agent — a person or organization that contributes to, maintains,
+    or publishes a register (concept-model#97 increment 4: the Agent
+    portion of the core inventory "core Register/Item/Edition/Status/
+    Source/Agent"). Register machinery, so the class lives in the CORE
+    module (ontologies/core.ttl) — gloss and units must not and do not
+    reference it (one-way chain core ← gloss ← units).
+
+    Today this shape exists only as build-pipeline output: concept-browser
+    emits agents.ttl from site-config contributors through glossarist-js's
+    agents emitter (src/rdf/agents-emitter.ts), and glossarist-server
+    types its dcat:Dataset publisher as foaf:Agent (src/dcat.ts). The
+    SSOT previously had no Agent model, so every consumer reinvented the
+    contributor shape; this class is the shared reference.
+
+    Field list is evidence-bounded — exactly what those emitters carry
+    today:
+      name   ← foaf:name (both emitters)
+      role   ← concept-browser Contributor#role (emitted today as
+               dcterms:description free text; the SSOT normative form is
+               the gloss:agentRole taxonomy — contributor/maintainer/
+               publisher — ontologies/taxonomies/agent-role.ttl)
+      email  ← concept-browser Contributor#email (emitted as foaf:mbox,
+               a mailto: IRI)
+      url    ← concept-browser Contributor#url (emitted as rdfs:seeAlso);
+               glossarist-server's publisher carries foaf:homepage
+
+    Deliberately NOT modeled (named in the increment brief but carried by
+    no emitter or provenance record today — add when a consumer appears):
+      orcid  — no emitter populates it (the only "orcid" hits in the
+               workspace are substring false positives, e.g. "torcido")
+      logo   — organizations carry no logo in any emitter; gloss:logo
+               (DatasetRegister) already covers the dataset logo
+
+    External-vocabulary alignment (mapping, not restating — foaf/prov
+    stay external like qudt did in #104; prefixes.ttl binds them but no
+    owl:imports is declared): gloss:Agent rdfs:subClassOf prov:Agent.
+    Person and Organization specialize it and additionally subclass
+    their foaf/prov counterparts, mirroring exactly what the browser
+    emitter types its instances with.
+
+    RDF: gloss:Agent (ontologies/core.ttl), rdfs:subClassOf prov:Agent.
+    Abstract — instance data always types the concrete subclasses.
+  }
+  +name: String [1] {
+    definition {
+      Full name of the agent (concept-browser Contributor#name — the
+      only required contributor field; its value also keys the IRI slug
+      in emitted data). Serialized as foaf:name.
+    }
+  }
+  +role: AgentRole [0..1] {
+    definition {
+      The agent's role in the register-build context: contributor,
+      maintainer, or publisher (ontology taxonomy gloss:agentRole,
+      ontologies/taxonomies/agent-role.ttl; skos:Concept IRI, like
+      gloss:completeness). concept-browser today emits Contributor#role
+      as a free-text dcterms:description — migration target is this
+      taxonomy. glossarist-server's dcat publisher (an Organization with
+      this role) motivates the publisher value.
+    }
+  }
+  +email: String [0..1] {
+    definition {
+      Contact email address (concept-browser Contributor#email).
+      Serialized as foaf:mbox with the mailto: scheme.
+    }
+  }
+  +url: String [0..1] {
+    definition {
+      Web address for the agent — personal or organizational homepage
+      (concept-browser Contributor#url → rdfs:seeAlso on persons;
+      glossarist-server's publisher → foaf:homepage). Serialized as
+      gloss:agentUri.
+    }
+  }
+}

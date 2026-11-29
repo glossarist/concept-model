@@ -1,0 +1,10 @@
+# 36 — Agent: organization (register publisher)
+#
+# An organizational agent (concept-model#97 increment 4). Field values
+# are the facts glossarist-server's dcat endpoint already emits for the
+# OIML vocabulary deployment (src/dcat.ts: foaf:Agent publisher, name,
+# homepage) — role publisher per the gloss:agentRole taxonomy.
+---
+name: OIML — International Organization of Legal Metrology (BIML)
+role: publisher
+url: https://www.oiml.org

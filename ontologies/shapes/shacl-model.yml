@@ -92,6 +92,12 @@ sections:
       - DatasetRegisterShape
       - SectionShape
 
+  - title: Agent shapes (concept-model#97 increment 4)
+    shapes:
+      - AgentShape
+      - PersonShape
+      - OrganizationShape
+
   - title: Units and quantities shapes (unitsdb / QUDT-aligned, concept-model#97)
     shapes:
       - UnitShape
@@ -768,6 +774,45 @@ shapes:
         values_from: orderingmethod
         max_count: 1
 
+  # ── Agents (concept-model#97 increment 4) ─────────────────────────────
+  #
+  # foaf/prov stay external (the #104 qudt rule): these shapes target the
+  # gloss-local classes (ontologies/core.ttl Agent machinery); the OWL
+  # rdfs:subClassOf statements map to foaf:Person / prov:Person /
+  # prov:Agent and their organization counterparts. The shared payload
+  # (name, role, email, uri) is constrained ONCE on AgentShape —
+  # sh:targetClass reaches the concrete gloss:Person / gloss:Organization
+  # subclasses (SHACL instances include subclass instances) — so the
+  # concrete shapes carry only their own additions and co-types.
+
+  AgentShape:
+    target_class: gloss:Agent
+    note: >-
+      Abstract agent — shared contributor payload constrained once here;
+      PersonShape/OrganizationShape add their own co-types. Instance
+      data types concrete subclasses (gloss:Person / gloss:Organization)
+      plus their foaf/prov counterparts, mirroring the browser emitter.
+    paths: {}
+
+  PersonShape:
+    target_class: gloss:Person
+    cotypes: [foaf:Person, prov:Person]
+    note: >-
+      foaf:Person + prov:Person co-typing mirrors exactly what
+      glossarist-js's agents emitter asserts (prov:Agent follows via the
+      gloss:Agent superclass); affiliation (Contributor#organization,
+      string in the wire format) is OWL-derived below.
+    paths: {}
+
+  OrganizationShape:
+    target_class: gloss:Organization
+    cotypes: [foaf:Organization, prov:Organization]
+    note: >-
+      foaf:Organization + prov:Organization co-typing mirrors the
+      deduplicated org nodes the browser emitter writes; the shared
+      payload cardinalities come from AgentShape (name required).
+    paths: {}
+
   # ── Units and quantities (unitsdb / QUDT-aligned, concept-model#97) ───
   #
   # QUDT stays external: these shapes target the gloss-local classes
@@ -896,3 +941,15 @@ path_overrides:
     note: >-
       OWL range gloss:AbstractHyperedge is not declared as an owl:Class in
       glossarist.ttl — flagged for correction.
+  gloss:agentName:
+    min_count: 1
+    max_count: 1
+  gloss:agentRole:
+    max_count: 1
+    values_from: agentRole
+  gloss:agentEmail:
+    max_count: 1
+  gloss:agentUri:
+    max_count: 1
+  gloss:hasAffiliation:
+    max_count: 1

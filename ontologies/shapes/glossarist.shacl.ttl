@@ -1255,6 +1255,52 @@ gloss:SectionShape a sh:NodeShape ;
     sh:datatype xsd:string ;
   ] .
 # ════════════════════════════════════════════════════════════════════════════
+# Agent shapes (concept-model#97 increment 4)
+# ════════════════════════════════════════════════════════════════════════════
+
+# Abstract agent — shared contributor payload constrained once here; PersonShape/OrganizationShape add their own co-types. Instance data types concrete subclasses (gloss:Person / gloss:Organization) plus their foaf/prov counterparts, mirroring the browser emitter.
+gloss:AgentShape a sh:NodeShape ;
+  sh:targetClass gloss:Agent ;
+  sh:property [
+    sh:path gloss:agentEmail ;
+    sh:datatype xsd:string ;
+    sh:maxCount 1 ;
+  ] ;
+  sh:property [
+    sh:path gloss:agentName ;
+    sh:datatype xsd:string ;
+    sh:minCount 1 ;
+    sh:maxCount 1 ;
+  ] ;
+  sh:property [
+    sh:path gloss:agentRole ;
+    sh:class skos:Concept ;
+    sh:maxCount 1 ;
+    sh:valuesFrom <https://www.glossarist.org/ontologies/agentRole> ;
+  ] ;
+  sh:property [
+    sh:path gloss:agentUri ;
+    sh:datatype xsd:anyURI ;
+    sh:maxCount 1 ;
+  ] .
+
+# foaf:Person + prov:Person co-typing mirrors exactly what glossarist-js's agents emitter asserts (prov:Agent follows via the gloss:Agent superclass); affiliation (Contributor#organization, string in the wire format) is OWL-derived below.
+gloss:PersonShape a sh:NodeShape ;
+  sh:targetClass gloss:Person ;
+  sh:class foaf:Person ;
+  sh:class prov:Person ;
+  sh:property [
+    sh:path gloss:hasAffiliation ;
+    sh:class gloss:Organization ;
+    sh:maxCount 1 ;
+  ] .
+
+# foaf:Organization + prov:Organization co-typing mirrors the deduplicated org nodes the browser emitter writes; the shared payload cardinalities come from AgentShape (name required).
+gloss:OrganizationShape a sh:NodeShape ;
+  sh:targetClass gloss:Organization ;
+  sh:class foaf:Organization ;
+  sh:class prov:Organization .
+# ════════════════════════════════════════════════════════════════════════════
 # Units and quantities shapes (unitsdb / QUDT-aligned, concept-model#97)
 # ════════════════════════════════════════════════════════════════════════════
 

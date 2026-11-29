@@ -10,6 +10,7 @@ module Glossarist
       # schemas/v3/examples/ against the appropriate schema.
       #
       # Schema choice:
+      #   "*-agent-*", "*organization*"              → agents module schemas
       #   "*-dimension-*", "*-quantity-kind-*", "*-prefix-*",
       #   "*-unit-*"                                 → units module schemas
       #   "*-localized*", "*-designation-*", etc. → localized-concept.yaml
@@ -19,6 +20,14 @@ module Glossarist
       # Multi-doc files: doc 0 uses the filename-indicated schema;
       # docs 1..N use localized-concept.
       class ValidateExamples < Glossarist::ConceptModel::Validator
+        # Agents module (concept-model#97 increment 4). Checked before the
+        # units and glossary markers; the hyphenated suffixes cannot
+        # collide with existing example filenames.
+        AGENTS_SCHEMA_MARKERS = {
+          "agent"        => "agent-",
+          "organization" => "organization",
+        }.freeze
+
         # Units module (concept-model#97 increment 2). Checked before the
         # glossary markers; the hyphenated suffixes cannot collide with
         # existing example filenames.
@@ -69,6 +78,8 @@ module Glossarist
             "localized-concept" => YAML.load_file(Repo::LOCALIZED_SCHEMA),
             "register"         => YAML.load_file(Repo::REGISTER_SCHEMA),
             "figure"           => YAML.load_file(Repo::SCHEMAS_DIR / "figure.yaml"),
+            "agent"            => YAML.load_file(Repo::SCHEMAS_DIR / "agent.yaml"),
+            "organization"     => YAML.load_file(Repo::SCHEMAS_DIR / "organization.yaml"),
             "unit"             => YAML.load_file(Repo::SCHEMAS_DIR / "unit.yaml"),
             "quantity"         => YAML.load_file(Repo::SCHEMAS_DIR / "quantity.yaml"),
             "prefix"           => YAML.load_file(Repo::SCHEMAS_DIR / "prefix.yaml"),
@@ -78,6 +89,9 @@ module Glossarist
 
         def schema_for_filename(name)
           lower = name.downcase
+          AGENTS_SCHEMA_MARKERS.each do |schema, marker|
+            return schema if lower.include?(marker)
+          end
           UNITS_SCHEMA_MARKERS.each do |schema, marker|
             return schema if lower.include?(marker)
           end

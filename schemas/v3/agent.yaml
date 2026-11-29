@@ -1,0 +1,70 @@
+# Agent (Person contributor record) Schema (concept-model#97 increment 4)
+#
+# Wire format for a register contributor — the SSOT of the shape
+# concept-browser's site-config `contributors[]` entries carry and
+# glossarist-js's agents emitter serializes to RDF (foaf:Person +
+# prov:Person + prov:Agent). Field names follow the lutaml model
+# (models/agents/Person.lutaml; shared payload on the abstract Agent
+# base).
+#
+# Wire-vs-RDF note: `organization` is the organization's display NAME
+# (site-config authoring ergonomics — the emitter slugifies it into an
+# org IRI, deduplicates org nodes, and links the person with
+# prov:actedOnBehalfOf). The structured form is gloss:hasAffiliation →
+# gloss:Organization. `role` is a closed enum here; the RDF form is the
+# skos:Concept IRI gloss:agentRole/<value>
+# (ontologies/taxonomies/agent-role.ttl). Legacy free-text roles (emitted
+# today as dcterms:description) migrate to the enum.
+#
+# Deliberately absent: orcid — named in the increment brief but carried
+# by no emitter today; add the property when a consumer emits one.
+
+$schema: "http://json-schema.org/draft-07/schema#"
+$id: "https://glossarist.org/concept-model/v3/agent"
+title: Person
+description: A person contributing to a register (contributor/maintainer;
+  the publisher role is an Organization's). Aligned with the
+  concept-browser contributor record.
+
+type: object
+required:
+  - name
+additionalProperties: false
+
+properties:
+  name:
+    type: string
+    description: >-
+      Full name of the person (Contributor#name; the only required
+      contributor field). Serialized as foaf:name. Its slug also keys
+      the agent IRI in emitted data.
+
+  role:
+    type: string
+    enum: [contributor, maintainer, publisher]
+    description: >-
+      The person's role in the register-build context (Agent#role).
+      Serialized as a skos:Concept IRI of the gloss:agentRole scheme
+      (https://www.glossarist.org/ontologies/agentRole/...).
+
+  email:
+    type: string
+    format: idn-email
+    description: >-
+      Contact email (Contributor#email). Serialized as foaf:mbox with
+      the mailto: scheme.
+
+  url:
+    type: string
+    format: uri
+    description: >-
+      Personal web address (Contributor#url). Serialized as
+      gloss:agentUri (rdfs:seeAlso in the emitted data).
+
+  organization:
+    type: string
+    description: >-
+      Display name of the organization this person acts on behalf of
+      (Contributor#organization). Wire form is the plain name; at RDF
+      emission it resolves to a gloss:Organization node linked with
+      prov:actedOnBehalfOf (gloss:hasAffiliation).

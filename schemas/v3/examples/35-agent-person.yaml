@@ -1,0 +1,14 @@
+# 35 — Agent: person (contributor record)
+#
+# A person contributor to a register (concept-model#97 increment 4).
+# Illustrative person (example.org contact points — no real identity is
+# asserted). Field values follow the concept-browser contributor record:
+# name required; role from the gloss:agentRole taxonomy; organization
+# carried as the display name (resolved to a gloss:Organization node
+# with prov:actedOnBehalfOf at RDF emission).
+---
+name: Jane Doe
+role: contributor
+email: jdoe@example.org
+url: https://example.org/~jdoe
+organization: Example Standards Body

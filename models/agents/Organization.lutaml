@@ -1,0 +1,33 @@
+class Organization < Agent {
+  definition {
+    An organizational agent in a register-build context: the body a
+    contributor acts on behalf of, or the publisher of a register
+    (concept-model#97 increment 4). Core-module class per #97's core
+    inventory.
+
+    Field alignment decisions (evidence-bounded):
+      concept-browser emitter (agentsToQuads) → organizations carry
+      ONLY a name today: foaf:name, typed foaf:Organization +
+      prov:Organization + prov:Agent, deduplicated by slug. That name
+      comes from Contributor#organization strings.
+      glossarist-server dcat publisher → foaf:Agent + foaf:name +
+      foaf:homepage (e.g. "OIML — International Organization of Legal
+      Metrology (BIML)", https://www.oiml.org).
+
+    So: name and url are carried; role is available for the publisher
+    case (inherited from Agent; the dcat publisher IS the register's
+    publisher). email is not carried by any organization emitter today
+    but is on the Agent base as an optional contact point — wire format
+    keeps organizations to name/url/role.
+
+    External-vocabulary alignment (mapping, not restating; foaf/prov
+    stay external per the #104 qudt rule): gloss:Organization
+    rdfs:subClassOf gloss:Agent, foaf:Organization, and
+    prov:Organization. The server's foaf:Agent-typed publisher is
+    covered by the prov:Agent chain via gloss:Agent.
+
+    Deliberately NOT modeled: logo — no emitter carries an organization
+    logo (gloss:logo on DatasetRegister already covers the dataset
+    logo); uri/homepage beyond Agent#url.
+  }
+}
