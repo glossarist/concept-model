@@ -6,7 +6,7 @@
 models/*.lutaml  ──── source of truth (classes, enums, attributes)
        │
        ├──→ schemas/v3/*.yaml                       (JSON Schema, wire format)
-       ├──→ ontologies/glossarist.ttl               (OWL ontology, RDF classes + properties)
+       ├──→ ontologies/{core,gloss,glossarist}.ttl  (OWL ontology modules + flattened combination)
        ├──→ ontologies/shapes/glossarist.shacl.ttl  (SHACL constraints)
        ├──→ ontologies/glossarist.context.jsonld    (JSON-LD term → IRI mapping)
        └──→ ontologies/taxonomies/*.ttl             (SKOS schemes for enums)
@@ -23,7 +23,8 @@ invoked via `exe/` shims or `make validate`.
 |----------|------|--------------|
 | `models/*.lutaml` | Class shape, attributes, cardinality, definition prose | Wire format, RDF, validation rules |
 | `schemas/v3/*.yaml` | Wire format for YAML/JSON consumers | RDF representation, validation timing |
-| `ontologies/glossarist.ttl` | RDF classes, properties, domain/range | Wire format, SHACL constraints |
+| `ontologies/core.ttl` + `ontologies/gloss.ttl` | RDF classes, properties, domain/range (core = register machinery, gloss = concept domain; gloss imports core) | Wire format, SHACL constraints |
+| `ontologies/glossarist.ttl` | Flattened combination of the modules (single-file consumer artifact) | Module authoring |
 | `ontologies/shapes/*.ttl` | SHACL constraints (cardinality, datatype, sh:in) | Ontology classes |
 | `ontologies/taxonomies/*.ttl` | SKOS schemes for enumerated values | Enum cardinality |
 | `ontologies/glossarist.context.jsonld` | JSON-LD term → IRI mapping | Class shape, validation |

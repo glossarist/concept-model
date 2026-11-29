@@ -4,10 +4,10 @@
 # SHACL shapes generator (CLI).
 #
 # Generates ontologies/shapes/glossarist.shacl.ttl from the OWL ontology
-# (ontologies/glossarist.ttl), the SHACL constraint model
-# (ontologies/shapes/shacl-model.yml), and the canonical prefix bindings
-# (ontologies/prefixes.ttl). Output is committed for review; CI runs
-# --check to catch drift.
+# module split (ontologies/core.ttl + ontologies/gloss.ttl), the SHACL
+# constraint model (ontologies/shapes/shacl-model.yml), and the canonical
+# prefix bindings (ontologies/prefixes.ttl). Output is committed for
+# review; CI runs --check to catch drift.
 #
 # Usage:
 #   bundle exec exe/generate-shacl

@@ -1,0 +1,1314 @@
+# Glossarist Ontology — Gloss (glossary concept domain) module
+#
+# IRI:    https://www.glossarist.org/ontologies/glossarist/gloss
+# Prefix: gloss:
+#
+# The glossary concept domain of the Glossarist model: concepts and their
+# localizations, designations, definitions, relations (binary and n-ary
+# concept-system machinery), concept sources, and the non-verbal entity
+# hierarchy. Builds on the deployment-independent register machinery of
+# the core module (ontologies/core.ttl) — this module DECLARES its import
+# dependency on core; core MUST NOT reference any term defined here.
+# exe/validate-ontologies enforces both the direction and the equality of
+# ontologies/glossarist.ttl (the flattened combination).
+#
+# Builds on and extends multiple ISO standards: ISO 10241-1 (terminology
+# entries), ISO 30042/TBX (data exchange), ISO 12620 (data category
+# registry), ISO 25964/SKOS (thesaurus interoperability), ISO
+# 639/15924/24229 (language/script/system identifiers). Aligns with SKOS
+# (concepts, labels, relationships), SKOS-XL (reified lexical labels for
+# designations), ISO 25964 SKOS-Thes (hierarchical relationship subtypes),
+# PROV-O (source provenance), and Dublin Core Terms (language,
+# bibliographic citation).
+#
+# Every class and property here has a direct correspondence to a field in the
+# Glossarist YAML schema (schemas/v3/concept.yaml, localized-concept.yaml).
+#
+# Prefix bindings: see prefixes.ttl for the canonical SSOT. The declarations
+# below must stay in sync with that file.
+
+@prefix gloss:    <https://www.glossarist.org/ontologies/> .
+@prefix owl:      <http://www.w3.org/2002/07/owl#> .
+@prefix rdf:      <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs:     <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix skos:     <http://www.w3.org/2004/02/skos/core#> .
+@prefix skosxl:    <http://www.w3.org/2008/05/skos-xl#> .
+@prefix iso-thes: <http://purl.org/iso25964/skos-thes#> .
+@prefix dcterms:  <http://purl.org/dc/terms/> .
+@prefix prov:     <http://www.w3.org/ns/prov#> .
+@prefix vann:     <http://purl.org/vocab/vann/> .
+@prefix xsd:      <http://www.w3.org/2001/XMLSchema#> .
+
+<https://www.glossarist.org/ontologies/glossarist/gloss> a owl:Ontology ;
+  rdfs:label "Glossarist Glossary Ontology"@en ;
+  rdfs:comment """
+    Gloss (glossary concept domain) module of the Glossarist ontology:
+    concepts, localizations, designations, definitions, relations, concept
+    sources, and non-verbal entities. Extends the deployment-independent
+    register machinery of the core module
+    (https://www.glossarist.org/ontologies/glossarist/core), which this
+    module imports.
+
+    Design principles:
+    - gloss:Concept rdfs:subClassOf skos:Concept — instant SKOS interop
+    - gloss:Designation rdfs:subClassOf skosxl:Label — SKOS-XL pattern
+    - Designations are separate named resources, linked via skosxl:prefLabel / skosxl:altLabel
+    - Relationship subtypes reuse iso-thes: properties directly (broaderGeneric, etc.)
+    - Source provenance uses prov:qualifiedDerivation
+    - SKOS ConceptSchemes for all enumeration values (taxonomies/)
+  """@en ;
+  vann:preferredNamespacePrefix "gloss" ;
+  vann:preferredNamespaceUri "https://www.glossarist.org/ontologies/" ;
+  owl:imports <https://www.glossarist.org/ontologies/glossarist/core> ;
+  owl:imports <http://www.w3.org/2004/02/skos/core> ;
+  owl:imports <http://www.w3.org/2008/05/skos-xl> ;
+  owl:imports <http://purl.org/iso25964/skos-thes> ;
+  owl:imports <http://www.w3.org/ns/prov#> ;
+  dcterms:title "Glossarist Glossary Ontology"@en ;
+  dcterms:description "Glossary concept domain for terminology management (ISO 10241-1, 30042, 12620, 25964/SKOS)."@en ;
+  dcterms:license <https://creativecommons.org/licenses/by/4.0/> ;
+  dcterms:created "2025-05-14"^^xsd:date .
+
+# ══════════════════════════════════════════════════════════════════════════
+# CLASSES
+# ══════════════════════════════════════════════════════════════════════════
+
+# ── Concept Management Layer ─────────────────────────────────────────────
+
+gloss:Concept a owl:Class ;
+  rdfs:subClassOf skos:Concept ;
+  rdfs:label "Concept"@en ;
+  rdfs:comment """
+    A managed terminology concept — the top-level entity in Glossarist.
+    Has status, dates, domains, related concepts, and localizations.
+    Corresponds to ManagedConcept in glossarist-ruby.
+  """@en .
+
+gloss:ConceptCollection a owl:Class ;
+  rdfs:subClassOf skos:Collection ;
+  rdfs:label "Concept Collection"@en ;
+  rdfs:comment """
+    A managed collection of concepts (a glossary or register).
+    Corresponds to ManagedConceptCollection in glossarist-ruby.
+  """@en .
+
+gloss:ConceptSystem a owl:Class ;
+  rdfs:subClassOf skos:Collection ;
+  rdfs:label "Concept System"@en ;
+  rdfs:comment """
+    A structured set of concepts established according to the
+    relations between them, each concept being determined by its
+    position in the set (ISO 12620 A.7.1).
+
+    Promotes the previously-implicit concept system to a first-class
+    entity. Lives per-file at concept-systems/<id>.yaml. See
+    docs/design/concept-systems.md.
+  """@en .
+
+gloss:ConceptSystemType a owl:Class ;
+  rdfs:label "Concept System Type"@en ;
+  rdfs:comment "ISO 12620 A.7.1 concept system type: generic | partitive | sequential | associative | mixed."@en .
+
+gloss:hasSystemType a owl:ObjectProperty ;
+  rdfs:domain gloss:ConceptSystem ;
+  rdfs:range skos:Concept ;
+  rdfs:label "has system type"@en ;
+  rdfs:comment "The ISO 12620 A.7.1 type of the concept system."@en .
+
+gloss:hasSystemMember a owl:ObjectProperty ;
+  rdfs:domain gloss:ConceptSystem ;
+  rdfs:range gloss:ConceptRef ;
+  rdfs:label "has system member"@en ;
+  rdfs:comment "A concept in this concept system."@en .
+
+gloss:hasHyperedge a owl:ObjectProperty ;
+  rdfs:domain gloss:ConceptSystem ;
+  rdfs:range gloss:AbstractHyperedge ;
+  rdfs:label "has hyperedge"@en ;
+  rdfs:comment "An n-ary hyperedge belonging to this concept system."@en .
+
+gloss:hasRootConcept a owl:ObjectProperty ;
+  rdfs:domain gloss:ConceptSystem ;
+  rdfs:range gloss:ConceptRef ;
+  rdfs:label "has root concept"@en ;
+  rdfs:comment "A top-level concept in this system (no superordinate)."@en .
+
+# ── Localization Layer ───────────────────────────────────────────────────
+
+gloss:LocalizedConcept a owl:Class ;
+  rdfs:subClassOf skos:Concept ;
+  rdfs:label "Localized Concept"@en ;
+  rdfs:comment """
+    A concept in a specific language. Contains designations, definition,
+    notes, examples, sources. Linked to its managed concept via
+    gloss:isLocalizationOf.
+    Corresponds to LocalizedConcept in glossarist-ruby.
+  """@en .
+
+# ── Designation Hierarchy (MECE) ─────────────────────────────────────────
+
+gloss:Designation a owl:Class ;
+  rdfs:subClassOf skosxl:Label ;
+  rdfs:label "Designation"@en ;
+  rdfs:comment """
+    Abstract base for all designation types. A designation is both a
+    gloss:Designation and a skosxl:Label. The skosxl:literalForm carries the
+    designation text.
+    Corresponds to Designation::Base in glossarist-ruby.
+  """@en .
+
+gloss:Expression a owl:Class ;
+  rdfs:subClassOf gloss:Designation ;
+  rdfs:label "Expression"@en ;
+  rdfs:comment "A word or phrase used as a designation."@en ;
+  owl:disjointWith gloss:Symbol .
+
+gloss:Abbreviation a owl:Class ;
+  rdfs:subClassOf gloss:Expression ;
+  rdfs:label "Abbreviation"@en ;
+  rdfs:comment """
+    A shortened form of a word or phrase (acronym, initialism, or truncation).
+  """@en .
+
+gloss:Symbol a owl:Class ;
+  rdfs:subClassOf gloss:Designation ;
+  rdfs:label "Symbol"@en ;
+  rdfs:comment "A non-letter symbol representing a concept."@en ;
+  owl:disjointWith gloss:Expression .
+
+gloss:LetterSymbol a owl:Class ;
+  rdfs:subClassOf gloss:Symbol ;
+  rdfs:label "Letter Symbol"@en ;
+  rdfs:comment "A single letter used as a symbol."@en .
+
+gloss:GraphicalSymbol a owl:Class ;
+  rdfs:subClassOf gloss:Symbol ;
+  rdfs:label "Graphical Symbol"@en ;
+  rdfs:comment "An iconic or graphical symbol."@en ;
+  owl:disjointWith gloss:LetterSymbol .
+
+gloss:Prefix a owl:Class ;
+  rdfs:subClassOf gloss:Designation ;
+  rdfs:label "Prefix Designation"@en ;
+  rdfs:comment "A prefix that attaches before a designation (ISO 12620)."@en ;
+  owl:disjointWith gloss:Expression ;
+  owl:disjointWith gloss:Symbol ;
+  owl:disjointWith gloss:Suffix .
+
+gloss:Suffix a owl:Class ;
+  rdfs:subClassOf gloss:Designation ;
+  rdfs:label "Suffix Designation"@en ;
+  rdfs:comment "A suffix that attaches after a designation (ISO 12620)."@en ;
+  owl:disjointWith gloss:Expression ;
+  owl:disjointWith gloss:Symbol ;
+  owl:disjointWith gloss:Prefix .
+
+# ── Supporting Classes ───────────────────────────────────────────────────
+
+gloss:Pronunciation a owl:Class ;
+  rdfs:label "Pronunciation"@en ;
+  rdfs:comment """
+    A pronunciation or transcription entry for a designation.
+    Supports IPA, romanization, and other transcription systems.
+  """@en .
+
+gloss:GrammarInfo a owl:Class ;
+  rdfs:label "Grammar Information"@en ;
+  rdfs:comment """
+    Grammatical information about a designation: gender, number, part of speech.
+  """@en .
+
+gloss:DetailedDefinition a owl:Class ;
+  rdfs:label "Detailed Definition"@en ;
+  rdfs:comment """
+    A definition, note, or example with optional per-item sources.
+    Uses rdf:value for the text content.
+  """@en .
+
+gloss:ConceptSource a owl:Class ;
+  rdfs:label "Concept Source"@en ;
+  rdfs:comment """
+    Bibliographic source with type (authoritative/lineage), status
+    (identical/modified/...), and an origin citation.
+  """@en .
+
+gloss:RelatedConcept a owl:Class ;
+  rdfs:label "Related Concept"@en ;
+  rdfs:comment """
+    A concept with a typed relationship (deprecates, broader,
+    equivalent, etc.). Binary: one source concept, one target
+    concept via a ConceptRef.
+
+    For one-to-many partitive decompositions (ISO 704 rake), use
+    gloss:PartitiveRelation. For ExternalConcept resolution, use
+    gloss:provides / gloss:providedBy.
+  """@en .
+
+gloss:PartitiveRelation a owl:Class ;
+  rdfs:label "Partitive Relation"@en ;
+  rdfs:comment """
+    ISO 704 / ISO 1087-1 / ISO 12620 partitive relation. Connects
+    a comprehensive concept (superordinate concept partitive) to
+    two or more partitive concepts (subordinate concepts
+    partitive) which fitted together constitute the comprehensive.
+
+    Shown as a rake or bracket in source diagrams. All partitives
+    within one relation are coordinate concepts (ISO 12620): they
+    share the comprehensive AND the criterion of subdivision.
+
+    Glossarist extensions beyond ISO notation:
+      - criterion as structured multilingual data
+      - Per-member presence + count (ISO 704:2022 MECE decomposition
+        of the diagram line notation: required/optional ×
+        exactly_one/at_least_one/multiple)
+      - is_delimiting (ISO 704 delimiting part, bold 3x-width line)
+
+    Distinct from binary has_part / is_part_of edges, which express
+    pairwise part-of assertions without completeness claims.
+
+    Stored per-file at relations/<comprehensive-id>/<slug>.yaml —
+    see docs/design/relations-as-files.md.
+  """@en .
+
+gloss:PartitiveMember a owl:Class ;
+  rdfs:label "Partitive Member"@en ;
+  rdfs:comment """
+    One member of a PartitiveRelation — a partitive concept (via
+    ConceptRef) plus ISO 704:2022 presence, count, and delimiting
+    metadata. presence + count decompose the line notation: presence
+    (required/optional) encodes the line style (solid/dashed), count
+    (exactly_one/at_least_one/multiple) encodes the line count.
+    is_delimiting is orthogonal: a delimiting part behaves like a
+    delimiting characteristic, distinguishing the comprehensive from
+    coordinate concepts (ISO 704 bold 3x-width line).
+  """@en .
+
+gloss:ConceptSystemMember a owl:Class ;
+  rdfs:label "Concept System Member"@en ;
+  rdfs:comment """
+    Abstract base shape for members of any n-ary concept-system
+    relation (PartitiveMember, GenericMember, future AssociativeMember).
+    Carries the shared MECE dimensions: presence (required/optional),
+    count (exactly_one/at_least_one/multiple), is_delimiting (boolean).
+
+    The three dimensions are orthogonal. The combination (optional,
+    at_least_one) is invalid and collapses to (optional, multiple).
+
+    See docs/design/abstract-nary-relation.md for the rationale.
+  """@en .
+
+gloss:AbstractNaryRelation a owl:Class ;
+  rdfs:label "Abstract N-ary Relation"@en ;
+  rdfs:comment """
+    Abstract base shape for all n-ary concept-system relations.
+    Declares the shared fields: comprehensive, members[2..*],
+    completeness, criterion, sources, notes, status.
+
+    Concrete leaves: PartitiveRelation, GenericRelation, future
+    AssociativeRelation / SequentialRelation. See
+    docs/design/abstract-nary-relation.md.
+  """@en .
+
+gloss:GenericRelation a owl:Class ;
+  rdfs:label "Generic Relation"@en ;
+  rdfs:comment """
+    ISO 704 / ISO 1087-1 / ISO 12620 generic relation. Connects
+    a comprehensive concept (the genus) to two or more specific
+    concepts (the species) which together constitute a decomposition
+    by some criterion of subdivision.
+
+    Shown as a rake or bracket in source diagrams (ISO 704 §5.5.4.1).
+    All species within one relation are coordinate concepts.
+
+    Distinct from binary broader_generic / narrower_generic edges.
+    A single species should be expressed as a binary edge, not a
+    GenericRelation.
+
+    Justified by OIML V 2-200:2010 evidence (~8 generic hyperedges,
+    several with 6+ criterion groups). See docs/design/generic-relation.md.
+
+    Stored per-file at relations/<comprehensive-id>/<slug>.yaml.
+  """@en .
+
+gloss:GenericMember a owl:Class ;
+  rdfs:label "Generic Member"@en ;
+  rdfs:comment """
+    One member of a GenericRelation — a specific concept (species)
+    plus ISO 704:2022 presence, count, and delimiting metadata.
+    Same MECE shape as PartitiveMember.
+  """@en .
+
+gloss:DesignationRelationship a owl:Class ;
+  rdfs:subClassOf owl:Thing ;
+  rdfs:label "Designation Relationship"@en ;
+  rdfs:comment """
+    A designation-level relationship between two designations of the same concept
+    (ISO 10241-1). Unlike RelatedConcept (which links concepts by identifier),
+    DesignationRelationship links designations by their text. Types include
+    abbreviated_form_for and short_form_for.
+  """@en .
+
+gloss:ConceptDate a owl:Class ;
+  rdfs:label "Concept Date"@en ;
+  rdfs:comment """
+    MANAGEMENT: A governance event in the concept or localization lifecycle.
+    Types include acceptance, amendment, retirement, review, and review decision.
+    Inspired by TBX <transactionGrp> (ISO 30042).
+  """@en .
+
+gloss:NonVerbalRepresentation a owl:Class ;
+  rdfs:label "Non-Verbal Representation"@en ;
+  rdfs:comment """
+    Reference to an external image, table, or formula resource
+    (ISO 10241-1 §6.5).
+  """@en .
+
+gloss:ConceptRef a owl:Class ;
+  rdfs:label "Concept Reference"@en ;
+  rdfs:comment """
+    A reference to a concept in another registry or vocabulary.
+    Has source, id, and optional text. No version, locality, or link.
+    Used as the ref of RelatedConcept.
+    Corresponds to ConceptRef in glossarist-ruby.
+  """@en .
+
+# ══════════════════════════════════════════════════════════════════════════
+# OBJECT PROPERTIES — Concept-level
+# ══════════════════════════════════════════════════════════════════════════
+
+gloss:hasLocalization a owl:ObjectProperty ;
+  owl:inverseOf gloss:isLocalizationOf ;
+  rdfs:domain gloss:Concept ;
+  rdfs:range gloss:LocalizedConcept ;
+  rdfs:label "has localization"@en ;
+  rdfs:comment "Links a managed concept to one of its language-specific localizations."@en .
+
+gloss:isLocalizationOf a owl:ObjectProperty ;
+  owl:inverseOf gloss:hasLocalization ;
+  rdfs:domain gloss:LocalizedConcept ;
+  rdfs:range gloss:Concept ;
+  rdfs:label "is localization of"@en ;
+  rdfs:comment "Links a localized concept back to its managed concept."@en .
+
+gloss:hasStatus a owl:ObjectProperty ;
+  rdfs:domain gloss:Concept ;
+  rdfs:range skos:Concept ;
+  rdfs:label "has status"@en ;
+  rdfs:comment "Concept lifecycle status (draft, valid, superseded, etc.)."@en .
+
+gloss:hasDomain a owl:ObjectProperty ;
+  rdfs:domain gloss:Concept ;
+  rdfs:range gloss:Reference ;
+  rdfs:label "has domain"@en ;
+  rdfs:comment "Links a concept to a domain (subject area) classification."@en .
+
+gloss:tag a owl:DatatypeProperty ;
+  rdfs:domain gloss:Concept ;
+  rdfs:range xsd:string ;
+  rdfs:label "tag"@en ;
+  rdfs:comment "Organizational tag for grouping and filtering concepts (not rendered as a terminological domain)."@en .
+
+gloss:hasRelatedConcept a owl:ObjectProperty ;
+  rdfs:domain [
+    a owl:Class ;
+    owl:unionOf ( gloss:Concept gloss:LocalizedConcept )
+  ] ;
+  rdfs:range gloss:RelatedConcept ;
+  rdfs:label "has related concept"@en ;
+  rdfs:comment "DATA: Typed binary semantic relationship — applicable at concept and localization levels."@en .
+
+gloss:hasPartitiveRelation a owl:ObjectProperty ;
+  rdfs:domain gloss:Concept ;
+  rdfs:range gloss:PartitiveRelation ;
+  rdfs:label "has partitive relation"@en ;
+  rdfs:comment "DATA: ISO 704 partitive relation on a managed concept. Concept-level only — relations are not localized. Per-file storage under relations/<id>/."@en .
+
+gloss:hasGenericRelation a owl:ObjectProperty ;
+  rdfs:domain gloss:Concept ;
+  rdfs:range gloss:GenericRelation ;
+  rdfs:label "has generic relation"@en ;
+  rdfs:comment "DATA: ISO 704 §5.5.4.1 generic relation on a managed concept. Concept-level only. Per-file storage under relations/<id>/."@en .
+
+gloss:hasGeneric a owl:ObjectProperty ;
+  rdfs:domain gloss:GenericRelation ;
+  rdfs:range gloss:GenericMember ;
+  rdfs:label "has generic"@en ;
+  rdfs:comment "A generic member (species) of a GenericRelation."@en .
+
+gloss:hasMember a owl:ObjectProperty ;
+  rdfs:domain [
+    a owl:Class ;
+    owl:unionOf ( gloss:PartitiveRelation gloss:GenericRelation )
+  ] ;
+  rdfs:range gloss:ConceptSystemMember ;
+  rdfs:label "has member"@en ;
+  rdfs:comment "DATA: Uniform wire-name for any n-ary relation member. Type-discriminated on the relation."@en .
+
+gloss:hasDefinitionType a owl:ObjectProperty ;
+  rdfs:domain gloss:DetailedDefinition ;
+  rdfs:range skos:Concept ;
+  rdfs:label "has definition type"@en ;
+  rdfs:comment "ISO 704:2022 §5.3 definition strategy (intensional, extensional, partitive, translated). Defaults to intensional when omitted."@en .
+
+gloss:hasNote a owl:ObjectProperty ;
+  rdfs:domain [
+    a owl:Class ;
+    owl:unionOf ( gloss:Concept gloss:LocalizedConcept gloss:AbstractNaryRelation )
+  ] ;
+  rdfs:range rdf:langString ;
+  rdfs:label "has note"@en ;
+  rdfs:comment "Free-form localized note. Used on concepts, localizations, and (new) n-ary relations."@en .
+
+gloss:comprehensive a owl:ObjectProperty ;
+  rdfs:domain [
+    a owl:Class ;
+    owl:unionOf ( gloss:PartitiveRelation gloss:GenericRelation )
+  ] ;
+  rdfs:range gloss:ConceptRef ;
+  rdfs:label "comprehensive"@en ;
+  rdfs:comment "The superordinate concept of an n-ary rake. For PartitiveRelation: the whole; for GenericRelation: the genus. Exactly one per relation."@en .
+
+gloss:hasPartitive a owl:ObjectProperty ;
+  rdfs:domain gloss:PartitiveRelation ;
+  rdfs:range gloss:PartitiveMember ;
+  rdfs:label "has partitive"@en ;
+  rdfs:comment "A partitive member of a relation. ISO 704 requires two or more. Equivalent to gloss:hasMember on the Partitive wire type."@en .
+
+gloss:ref a owl:ObjectProperty ;
+  rdfs:domain gloss:ConceptSystemMember ;
+  rdfs:range gloss:ConceptRef ;
+  rdfs:label "ref"@en ;
+  rdfs:comment "The ConceptRef identifying the target concept of an n-ary member."@en .
+
+gloss:presence a owl:ObjectProperty ;
+  rdfs:domain gloss:ConceptSystemMember ;
+  rdfs:range skos:Concept ;
+  rdfs:label "presence"@en ;
+  rdfs:comment "ISO 704:2022 member presence: required (solid line) or optional (dashed line). Whether the member must exist or may exist."@en .
+
+gloss:count a owl:ObjectProperty ;
+  rdfs:domain gloss:ConceptSystemMember ;
+  rdfs:range skos:Concept ;
+  rdfs:label "count"@en ;
+  rdfs:comment "ISO 704:2022 member count: exactly_one (single line), at_least_one (1 solid + 1 dashed), multiple (double line)."@en .
+
+gloss:isDelimiting a owl:DatatypeProperty ;
+  rdfs:domain gloss:ConceptSystemMember ;
+  rdfs:range xsd:boolean ;
+  rdfs:label "is delimiting"@en ;
+  rdfs:comment "ISO 704 delimiting member (bold 3x-width line). When true, this member behaves like a delimiting characteristic distinguishing the comprehensive from coordinate concepts."@en .
+
+gloss:completeness a owl:ObjectProperty ;
+  rdfs:domain gloss:PartitiveRelation ;
+  rdfs:range skos:Concept ;
+  rdfs:label "completeness"@en ;
+  rdfs:comment "Whether the encoded partitives fitted together constitute the comprehensive (complete) or only some of it (partial)."@en .
+
+gloss:criterion a owl:DatatypeProperty ;
+  rdfs:domain gloss:PartitiveRelation ;
+  rdfs:range rdf:langString ;
+  rdfs:label "criterion"@en ;
+  rdfs:comment "ISO 12620 coordinate-concept coherence: the subdivision criterion for an n-ary hyperedge."@en .
+
+gloss:characteristic a owl:DatatypeProperty ;
+  rdfs:domain gloss:GenericMember ;
+  rdfs:range rdf:langString ;
+  rdfs:label "characteristic"@en ;
+  rdfs:comment """
+    ISO 704:2022 §5.5.4.2.1 delimiting characteristic — the
+    intension-difference that distinguishes this species from
+    coordinate concepts within the same generic rake.
+
+    Example (computer mouse by movement detection):
+      mechanical mouse:     'detecting movement by means of rollers'
+      optomechanical mouse: 'detecting movement by means of rollers and light sensors'
+      optical mouse:        'detecting movement by means of light sensors'
+
+    Without characteristic text, a rake is just a list of narrower
+    concepts, not a coordinated decomposition per §5.5.4.2.1.
+  """@en .
+
+
+gloss:provides a owl:ObjectProperty ;
+  rdfs:subPropertyOf gloss:hasRelatedConcept ;
+  rdfs:label "provides"@en ;
+  rdfs:comment "The subject concept provides substance for the object external concept."@en .
+
+gloss:providedBy a owl:ObjectProperty ;
+  rdfs:subPropertyOf gloss:hasRelatedConcept ;
+  rdfs:label "provided by"@en ;
+  rdfs:comment "The subject external concept is provided by the object concept."@en ;
+  owl:inverseOf gloss:provides .
+
+gloss:hasDate a owl:ObjectProperty ;
+  rdfs:domain [
+    a owl:Class ;
+    owl:unionOf ( gloss:Concept gloss:LocalizedConcept )
+  ] ;
+  rdfs:range gloss:ConceptDate ;
+  rdfs:label "has date"@en ;
+  rdfs:comment "MANAGEMENT: Governance date/event — applicable at concept and localization levels."@en .
+
+gloss:hasSource a owl:ObjectProperty ;
+  rdfs:domain [
+    a owl:Class ;
+    owl:unionOf (
+      gloss:Concept
+      gloss:LocalizedConcept
+      gloss:Designation
+      gloss:DetailedDefinition
+      gloss:NonVerbalRepresentation
+    )
+  ] ;
+  rdfs:range gloss:ConceptSource ;
+  rdfs:label "has source"@en ;
+  rdfs:comment "DATA: Bibliographic source — applicable at concept, localization, designation, definition, and non-verbal representation levels."@en .
+
+gloss:identifier a owl:DatatypeProperty ;
+  rdfs:domain gloss:Concept ;
+  rdfs:range xsd:string ;
+  rdfs:label "identifier"@en ;
+  rdfs:comment "The management identifier for the concept."@en .
+
+gloss:uri a owl:DatatypeProperty ;
+  rdfs:domain gloss:Concept ;
+  rdfs:range xsd:anyURI ;
+  rdfs:label "URI"@en ;
+  rdfs:comment "Optional URI for the managed concept."@en .
+
+# ══════════════════════════════════════════════════════════════════════════
+# OBJECT PROPERTIES — Localized concept
+# ══════════════════════════════════════════════════════════════════════════
+
+gloss:hasEntryStatus a owl:ObjectProperty ;
+  rdfs:domain gloss:LocalizedConcept ;
+  rdfs:range skos:Concept ;
+  rdfs:label "has entry status"@en ;
+  rdfs:comment "Localized entry lifecycle status (valid, not_valid, superseded, retired)."@en .
+
+gloss:hasDesignation a owl:ObjectProperty ;
+  rdfs:domain gloss:LocalizedConcept ;
+  rdfs:range gloss:Designation ;
+  rdfs:label "has designation"@en ;
+  rdfs:comment "Links a localized concept to one of its designations (terms/symbols)."@en .
+
+gloss:hasDefinition a owl:ObjectProperty ;
+  rdfs:domain gloss:LocalizedConcept ;
+  rdfs:range gloss:DetailedDefinition ;
+  rdfs:label "has definition"@en ;
+  rdfs:comment "Links a localized concept to a definition."@en .
+
+gloss:hasNote a owl:ObjectProperty ;
+  rdfs:domain gloss:LocalizedConcept ;
+  rdfs:range gloss:DetailedDefinition ;
+  rdfs:label "has note"@en ;
+  rdfs:comment "Links a localized concept to a supplementary note."@en .
+
+gloss:hasExample a owl:ObjectProperty ;
+  rdfs:domain gloss:LocalizedConcept ;
+  rdfs:range gloss:DetailedDefinition ;
+  rdfs:label "has example"@en ;
+  rdfs:comment "Links a localized concept to a concept-level illustrative example."@en .
+
+gloss:hasScopedExample a owl:ObjectProperty ;
+  rdfs:domain gloss:DetailedDefinition ;
+  rdfs:range gloss:DetailedDefinition ;
+  rdfs:label "has scoped example"@en ;
+  rdfs:comment """
+    Links a definition, note, or annotation to a scoped example nested
+    inside it (VIM 1993 style). Distinct from gloss:hasExample, which
+    links a LocalizedConcept to a concept-level example. MECE: concept-
+    level examples use hasExample; definition/note-scoped examples use
+    hasScopedExample.
+  """@en .
+
+gloss:hasAnnotation a owl:ObjectProperty ;
+  rdfs:domain gloss:LocalizedConcept ;
+  rdfs:range gloss:DetailedDefinition ;
+  rdfs:label "has annotation"@en ;
+  rdfs:comment "Editorial annotations about the definition or entry — distinct from notes, which supplement the concept."@en .
+
+gloss:hasNonVerbalRep a owl:ObjectProperty ;
+  rdfs:domain gloss:LocalizedConcept ;
+  rdfs:range gloss:NonVerbalRepresentation ;
+  rdfs:label "has non-verbal representation"@en ;
+  rdfs:comment "Links a localized concept to a non-verbal representation resource."@en .
+
+gloss:domain a owl:DatatypeProperty ;
+  rdfs:domain gloss:LocalizedConcept ;
+  rdfs:range xsd:anyURI ;
+  rdfs:label "domain"@en ;
+  rdfs:comment "Per-language domain URI reference."@en .
+
+gloss:classification a owl:DatatypeProperty ;
+  rdfs:domain gloss:LocalizedConcept ;
+  rdfs:range xsd:string ;
+  rdfs:label "classification"@en ;
+  rdfs:comment "DATA: Classification of the localized entry (admitted, preferred)."@en .
+
+gloss:hasReference a owl:ObjectProperty ;
+  rdfs:domain gloss:LocalizedConcept ;
+  rdfs:range gloss:Reference ;
+  rdfs:label "has reference"@en ;
+  rdfs:comment "DATA: Typed concept reference at the localization level."@en .
+
+gloss:language a owl:DatatypeProperty ;
+  rdfs:domain [
+    a owl:Class ;
+    owl:unionOf ( gloss:LocalizedConcept gloss:Designation gloss:Pronunciation )
+  ] ;
+  rdfs:range xsd:string ;
+  rdfs:label "language"@en ;
+  rdfs:comment "DATA: ISO 639 three-character language code. Cascades: L10n → Designation → Pronunciation."@en .
+
+gloss:release a owl:DatatypeProperty ;
+  rdfs:domain gloss:LocalizedConcept ;
+  rdfs:range xsd:string ;
+  rdfs:label "release"@en ;
+  rdfs:comment "Release version of this localized concept."@en .
+
+gloss:lineageSimilarity a owl:DatatypeProperty ;
+  rdfs:domain gloss:LocalizedConcept ;
+  rdfs:range xsd:integer ;
+  rdfs:label "lineage similarity"@en ;
+  rdfs:comment "Similarity percentage to the lineage source."@en .
+
+gloss:reviewType a owl:DatatypeProperty ;
+  rdfs:domain gloss:LocalizedConcept ;
+  rdfs:range xsd:string ;
+  rdfs:label "review type"@en ;
+  rdfs:comment "Type of review for the localized entry (editorial or substantive)."@en .
+
+# ══════════════════════════════════════════════════════════════════════════
+# OBJECT PROPERTIES — Designation
+# ══════════════════════════════════════════════════════════════════════════
+
+gloss:normativeStatus a owl:ObjectProperty ;
+  rdfs:domain gloss:Designation ;
+  rdfs:range skos:Concept ;
+  rdfs:label "normative status"@en ;
+  rdfs:comment """
+    Normative status of a designation (preferred, admitted, deprecated, superseded).
+    Preferred designations SHOULD also be typed as iso-thes:PreferredTerm;
+    others as iso-thes:SimpleNonPreferredTerm.
+  """@en .
+
+gloss:hasPronunciation a owl:ObjectProperty ;
+  rdfs:domain gloss:Designation ;
+  rdfs:range gloss:Pronunciation ;
+  rdfs:label "has pronunciation"@en .
+
+gloss:hasTermType a owl:ObjectProperty ;
+  rdfs:domain gloss:Designation ;
+  rdfs:range skos:Concept ;
+  rdfs:label "has term type"@en ;
+  rdfs:comment "ISO 12620 term type classification."@en .
+
+
+gloss:hasGrammarInfo a owl:ObjectProperty ;
+  rdfs:domain gloss:Expression ;
+  rdfs:range gloss:GrammarInfo ;
+  rdfs:label "has grammar info"@en .
+
+gloss:geographicalArea a owl:DatatypeProperty ;
+  rdfs:domain gloss:Designation ;
+  rdfs:range xsd:string ;
+  rdfs:label "geographical area"@en ;
+  rdfs:comment "ISO 3166-1 alpha-2 country code."@en .
+
+gloss:isInternational a owl:DatatypeProperty ;
+  rdfs:domain gloss:Designation ;
+  rdfs:range xsd:boolean ;
+  rdfs:label "is international"@en ;
+  rdfs:comment "Whether the designation is valid across all languages/regions."@en .
+
+gloss:isAbsent a owl:DatatypeProperty ;
+  rdfs:domain gloss:Designation ;
+  rdfs:range xsd:boolean ;
+  rdfs:label "is absent"@en ;
+  rdfs:comment "The designation is explicitly absent for this concept in this language."@en .
+
+gloss:register a owl:DatatypeProperty ;
+  rdfs:domain gloss:Designation ;
+  rdfs:range xsd:string ;
+  rdfs:label "register"@en ;
+  rdfs:comment "Register or usage level of the designation (ISO 12620 / TBX-Linguist: colloquial_register, neutral_register, technical_register, in_house_register, bench_level_register, slang_register, vulgar_register)."@en .
+
+gloss:hasDesignationRelationship a owl:ObjectProperty ;
+  rdfs:domain gloss:Designation ;
+  rdfs:range gloss:DesignationRelationship ;
+  rdfs:label "has designation relationship"@en ;
+  rdfs:comment "Links a designation to a designation-level relationship (e.g. abbreviated_form_for, short_form_for)."@en .
+
+gloss:designationRelationshipType a owl:ObjectProperty ;
+  rdfs:domain gloss:DesignationRelationship ;
+  rdfs:range skos:Concept ;
+  rdfs:label "designation relationship type"@en ;
+  rdfs:comment "The type of designation relationship."@en .
+
+gloss:designationRelationshipContent a owl:DatatypeProperty ;
+  rdfs:domain gloss:DesignationRelationship ;
+  rdfs:range xsd:string ;
+  rdfs:label "designation relationship content"@en ;
+  rdfs:comment "Free-text description of the designation relationship."@en .
+
+gloss:relationshipTarget a owl:DatatypeProperty ;
+  rdfs:domain gloss:DesignationRelationship ;
+  rdfs:range xsd:string ;
+  rdfs:label "relationship target"@en ;
+  rdfs:comment "The target designation text that this designation relates to."@en .
+
+# ── Expression-specific ──────────────────────────────────────────────────
+
+gloss:prefix a owl:DatatypeProperty ;
+  rdfs:domain gloss:Expression ;
+  rdfs:range xsd:string ;
+  rdfs:label "prefix"@en .
+
+gloss:usageInfo a owl:DatatypeProperty ;
+  rdfs:domain gloss:Expression ;
+  rdfs:range xsd:string ;
+  rdfs:label "usage info"@en ;
+  rdfs:comment "Disambiguation context for homonymous designations."@en .
+
+gloss:fieldOfApplication a owl:DatatypeProperty ;
+  rdfs:domain gloss:Expression ;
+  rdfs:range xsd:string ;
+  rdfs:label "field of application"@en ;
+  rdfs:comment "Subject field in which the designation is used."@en .
+
+# ── Abbreviation-specific ────────────────────────────────────────────────
+
+gloss:isAcronym a owl:DatatypeProperty ;
+  rdfs:domain gloss:Abbreviation ;
+  rdfs:range xsd:boolean ;
+  rdfs:label "is acronym"@en .
+
+gloss:isInitialism a owl:DatatypeProperty ;
+  rdfs:domain gloss:Abbreviation ;
+  rdfs:range xsd:boolean ;
+  rdfs:label "is initialism"@en .
+
+gloss:isTruncation a owl:DatatypeProperty ;
+  rdfs:domain gloss:Abbreviation ;
+  rdfs:range xsd:boolean ;
+  rdfs:label "is truncation"@en .
+
+# ── Symbol-specific ──────────────────────────────────────────────────────
+
+gloss:text a owl:DatatypeProperty ;
+  rdfs:domain [ a owl:Class ; owl:unionOf ( gloss:LetterSymbol gloss:GraphicalSymbol ) ] ;
+  rdfs:range xsd:string ;
+  rdfs:label "text"@en ;
+  rdfs:comment "Textual representation of a letter or graphical symbol."@en .
+
+gloss:image a owl:DatatypeProperty ;
+  rdfs:domain gloss:GraphicalSymbol ;
+  rdfs:range xsd:anyURI ;
+  rdfs:label "image"@en ;
+  rdfs:comment "URI to the graphical symbol image."@en .
+
+# ══════════════════════════════════════════════════════════════════════════
+# OBJECT PROPERTIES — Pronunciation
+# ══════════════════════════════════════════════════════════════════════════
+
+gloss:pronunciationContent a owl:DatatypeProperty ;
+  rdfs:domain gloss:Pronunciation ;
+  rdfs:range xsd:string ;
+  rdfs:label "pronunciation content"@en ;
+  rdfs:comment "Phonetic or transcribed text."@en .
+
+gloss:pronunciationLanguage a owl:DatatypeProperty ;
+  rdfs:domain gloss:Pronunciation ;
+  rdfs:range xsd:string ;
+  rdfs:label "pronunciation language"@en ;
+  rdfs:comment "ISO 639 three-character language code."@en .
+
+gloss:pronunciationScript a owl:DatatypeProperty ;
+  rdfs:domain gloss:Pronunciation ;
+  rdfs:range xsd:string ;
+  rdfs:label "pronunciation script"@en ;
+  rdfs:comment "ISO 15924 four-letter script code."@en .
+
+gloss:pronunciationCountry a owl:DatatypeProperty ;
+  rdfs:domain gloss:Pronunciation ;
+  rdfs:range xsd:string ;
+  rdfs:label "pronunciation country"@en ;
+  rdfs:comment "ISO 3166-1 alpha-2 country code."@en .
+
+gloss:pronunciationSystem a owl:DatatypeProperty ;
+  rdfs:domain gloss:Pronunciation ;
+  rdfs:range xsd:string ;
+  rdfs:label "pronunciation system"@en ;
+  rdfs:comment "ISO 24229 conversion system code or simple identifier (e.g. IPA)."@en .
+
+# ══════════════════════════════════════════════════════════════════════════
+# OBJECT PROPERTIES — Relationship (RelatedConcept)
+# ══════════════════════════════════════════════════════════════════════════
+
+gloss:relationshipType a owl:ObjectProperty ;
+  rdfs:domain gloss:RelatedConcept ;
+  rdfs:range skos:Concept ;
+  rdfs:label "relationship type"@en ;
+  rdfs:comment "The type of relationship between concepts."@en .
+
+gloss:relationshipContent a owl:DatatypeProperty ;
+  rdfs:domain gloss:RelatedConcept ;
+  rdfs:range xsd:string ;
+  rdfs:label "relationship content"@en ;
+  rdfs:comment "Free-text description of the relationship."@en .
+
+gloss:relationshipRef a owl:ObjectProperty ;
+  rdfs:domain gloss:RelatedConcept ;
+  rdfs:range gloss:ConceptRef ;
+  rdfs:label "relationship reference"@en ;
+  rdfs:comment "Reference for the related concept (source + id)."@en .
+
+# ── Reference cross-links (concept side) ────────────────────────────────
+
+gloss:urn a owl:DatatypeProperty ;
+  rdfs:domain [
+    a owl:Class ;
+    owl:unionOf ( gloss:Reference gloss:NonConceptEntity ) ;
+  ] ;
+  rdfs:range xsd:anyURI ;
+  rdfs:label "URN"@en ;
+  rdfs:comment """
+    Direct URN reference.
+
+    On gloss:Reference: a URN identifying the target concept for
+    cross-dataset resolution.
+    On gloss:NonConceptEntity: an optional canonical URN for cross-dataset
+    figure/table/formula resolution. Enables {{fig:urn:...}} inline
+    mentions to route via the deployment's uriPatterns — same cascade
+    as concept URN resolution.
+  """@en .
+
+# ══════════════════════════════════════════════════════════════════════════
+# OBJECT PROPERTIES — ConceptSource
+# ══════════════════════════════════════════════════════════════════════════
+
+gloss:sourceId a owl:DatatypeProperty ;
+  rdfs:domain gloss:ConceptSource ;
+  rdfs:range xsd:string ;
+  rdfs:label "source id"@en ;
+  rdfs:comment """
+    Optional stable identifier for the source, used by inline
+    `{{cite:id}}` references. Local to the concept; must be
+    unique within the concept's sources list.
+  """@en .
+
+gloss:sourceType a owl:ObjectProperty ;
+  rdfs:domain gloss:ConceptSource ;
+  rdfs:range skos:Concept ;
+  rdfs:label "source type"@en ;
+  rdfs:comment "Type of source: authoritative or lineage."@en .
+
+gloss:sourceStatus a owl:ObjectProperty ;
+  rdfs:domain gloss:ConceptSource ;
+  rdfs:range skos:Concept ;
+  rdfs:label "source status"@en ;
+  rdfs:comment "Status relative to source: identical, modified, etc."@en .
+
+gloss:sourceOrigin a owl:ObjectProperty ;
+  rdfs:domain gloss:ConceptSource ;
+  rdfs:range gloss:Citation ;
+  rdfs:label "source origin"@en ;
+  rdfs:comment "The bibliographic citation from which this concept was sourced."@en .
+
+gloss:modification a owl:DatatypeProperty ;
+  rdfs:domain gloss:ConceptSource ;
+  rdfs:range xsd:string ;
+  rdfs:label "modification"@en ;
+  rdfs:comment "How the concept was modified from the source."@en .
+
+gloss:sourcedFrom a owl:ObjectProperty ;
+  rdfs:domain gloss:ConceptSource ;
+  rdfs:range gloss:Citation ;
+  rdfs:label "sourced from"@en ;
+  rdfs:comment """
+    Citations to the documents that this source was itself sourced
+    from. Only valid on lineage sources; authoritative sources are
+    terminal. When present, status and modification describe how
+    origin relates to these upstream sources.
+  """@en .
+
+# ── ConceptRef properties ────────────────────────────────────────────────
+
+gloss:conceptRefSource a owl:DatatypeProperty ;
+  rdfs:domain gloss:ConceptRef ;
+  rdfs:range xsd:string ;
+  rdfs:label "concept ref source"@en ;
+  rdfs:comment "Registry or vocabulary identifier (e.g. IEC, ISO)."@en .
+
+gloss:conceptRefId a owl:DatatypeProperty ;
+  rdfs:domain gloss:ConceptRef ;
+  rdfs:range xsd:string ;
+  rdfs:label "concept ref identifier"@en ;
+  rdfs:comment "Concept identifier within the registry."@en .
+
+gloss:conceptRefText a owl:DatatypeProperty ;
+  rdfs:domain gloss:ConceptRef ;
+  rdfs:range xsd:string ;
+  rdfs:label "concept ref text"@en ;
+  rdfs:comment "Target designation text for lexical relationships (e.g. close_match, abbreviated_form_for)."@en .
+
+gloss:external a owl:DatatypeProperty ;
+  rdfs:domain gloss:ConceptRef ;
+  rdfs:range xsd:boolean ;
+  rdfs:label "external"@en ;
+  rdfs:comment """
+    When true, this ConceptRef references a parenthetical/external
+    concept — one taken as a primitive in the current analysis but
+    not formally defined in this dataset. The renderer shows the
+    text in parentheses: (text). No separate concept file required.
+
+    Mutually exclusive with source/id. Used in hyperedge members and
+    binary relationships for ISO 704:2022 parenthetic-term notation.
+  """@en .
+
+gloss:ellipsis a owl:DatatypeProperty ;
+  rdfs:domain gloss:ConceptRef ;
+  rdfs:range xsd:boolean ;
+  rdfs:label "ellipsis"@en ;
+  rdfs:comment """
+    When true, this ConceptRef represents a known gap — a member
+    position that exists but whose target is unidentified. The
+    renderer shows '...' at this position.
+
+    Mutually exclusive with all other fields. Used in sequential
+    hyperedges where gap position matters, and for hyperedges where
+    the author wants to explicitly mark that more members exist
+    beyond completeness: partial.
+  """@en .
+
+# ══════════════════════════════════════════════════════════════════════════
+# OBJECT PROPERTIES — Date
+# ══════════════════════════════════════════════════════════════════════════
+
+gloss:dateValue a owl:DatatypeProperty ;
+  rdfs:domain gloss:ConceptDate ;
+  rdfs:range xsd:dateTime ;
+  rdfs:label "date value"@en .
+
+gloss:dateType a owl:ObjectProperty ;
+  rdfs:domain gloss:ConceptDate ;
+  rdfs:range skos:Concept ;
+  rdfs:label "date type"@en ;
+  rdfs:comment "MANAGEMENT: Kind of governance event: accepted, amended, retired, review, review_decision."@en .
+
+gloss:eventDescription a owl:DatatypeProperty ;
+  rdfs:domain gloss:ConceptDate ;
+  rdfs:range xsd:string ;
+  rdfs:label "event description"@en ;
+  rdfs:comment "MANAGEMENT: Free-text description of the governance event (e.g., review decision narrative)."@en .
+
+# ══════════════════════════════════════════════════════════════════════════
+# OBJECT PROPERTIES — Non-verbal representation
+# ══════════════════════════════════════════════════════════════════════════
+
+gloss:representationType a owl:DatatypeProperty ;
+  rdfs:domain gloss:NonVerbalRepresentation ;
+  rdfs:range xsd:string ;
+  rdfs:label "representation type"@en ;
+  rdfs:comment "Type of representation: image, table, or formula."@en .
+
+gloss:representationRef a owl:DatatypeProperty ;
+  rdfs:domain gloss:NonVerbalRepresentation ;
+  rdfs:range xsd:anyURI ;
+  rdfs:label "representation reference"@en ;
+  rdfs:comment "URI to the external resource."@en .
+
+gloss:representationText a owl:DatatypeProperty ;
+  rdfs:domain gloss:NonVerbalRepresentation ;
+  rdfs:range xsd:string ;
+  rdfs:label "representation text"@en ;
+  rdfs:comment "Alt text or description of the representation."@en .
+
+# ══════════════════════════════════════════════════════════════════════════
+# OBJECT PROPERTIES — Grammar
+# ══════════════════════════════════════════════════════════════════════════
+
+gloss:gender a owl:ObjectProperty ;
+  rdfs:domain gloss:GrammarInfo ;
+  rdfs:range skos:Concept ;
+  rdfs:label "gender"@en ;
+  rdfs:comment "Grammatical gender (m, f, n, c)."@en .
+
+gloss:number a owl:ObjectProperty ;
+  rdfs:domain gloss:GrammarInfo ;
+  rdfs:range skos:Concept ;
+  rdfs:label "number"@en ;
+  rdfs:comment "Grammatical number (singular, dual, plural)."@en .
+
+gloss:isNoun a owl:DatatypeProperty ;
+  rdfs:domain gloss:GrammarInfo ;
+  rdfs:range xsd:boolean ;
+  rdfs:label "is noun"@en .
+
+gloss:isVerb a owl:DatatypeProperty ;
+  rdfs:domain gloss:GrammarInfo ;
+  rdfs:range xsd:boolean ;
+  rdfs:label "is verb"@en .
+
+gloss:isAdjective a owl:DatatypeProperty ;
+  rdfs:domain gloss:GrammarInfo ;
+  rdfs:range xsd:boolean ;
+  rdfs:label "is adjective"@en .
+
+gloss:isAdverb a owl:DatatypeProperty ;
+  rdfs:domain gloss:GrammarInfo ;
+  rdfs:range xsd:boolean ;
+  rdfs:label "is adverb"@en .
+
+gloss:isPreposition a owl:DatatypeProperty ;
+  rdfs:domain gloss:GrammarInfo ;
+  rdfs:range xsd:boolean ;
+  rdfs:label "is preposition"@en .
+
+gloss:isParticiple a owl:DatatypeProperty ;
+  rdfs:domain gloss:GrammarInfo ;
+  rdfs:range xsd:boolean ;
+  rdfs:label "is participle"@en .
+
+gloss:partOfSpeech a owl:DatatypeProperty ;
+  rdfs:domain gloss:GrammarInfo ;
+  rdfs:range xsd:string ;
+  rdfs:label "part of speech"@en ;
+  rdfs:comment "Part of speech classification (ISO 12620 / TBX: noun, verb, adj, adverb, preposition, participle)."@en .
+
+# ══════════════════════════════════════════════════════════════════════════
+# OBJECT PROPERTIES — Language / Script / System
+# ══════════════════════════════════════════════════════════════════════════
+
+gloss:script a owl:DatatypeProperty ;
+  rdfs:domain [ a owl:Class ; owl:unionOf ( gloss:LocalizedConcept gloss:Designation gloss:Pronunciation ) ] ;
+  rdfs:range xsd:string ;
+  rdfs:label "script"@en ;
+  rdfs:comment "ISO 15924 four-letter script code."@en .
+
+gloss:conversionSystem a owl:DatatypeProperty ;
+  rdfs:domain [ a owl:Class ; owl:unionOf ( gloss:LocalizedConcept gloss:Designation gloss:Pronunciation ) ] ;
+  rdfs:range xsd:string ;
+  rdfs:label "conversion system"@en ;
+  rdfs:comment "ISO 24229 conversion system code."@en .
+
+# ══════════════════════════════════════════════════════════════════════════
+# OBJECT PROPERTIES — Glossarist-specific relationships
+# (no standard SKOS / iso-thes equivalent)
+# ══════════════════════════════════════════════════════════════════════════
+
+gloss:deprecates a owl:ObjectProperty ;
+  owl:inverseOf gloss:deprecatedBy ;
+  rdfs:domain skos:Concept ;
+  rdfs:range skos:Concept ;
+  rdfs:label "deprecates"@en ;
+  rdfs:comment "Lifecycle: this concept deprecates another."@en .
+
+gloss:deprecatedBy a owl:ObjectProperty ;
+  owl:inverseOf gloss:deprecates ;
+  rdfs:domain skos:Concept ;
+  rdfs:range skos:Concept ;
+  rdfs:label "deprecated by"@en .
+
+gloss:supersedes a owl:ObjectProperty ;
+  owl:inverseOf gloss:supersededBy ;
+  rdfs:domain skos:Concept ;
+  rdfs:range skos:Concept ;
+  rdfs:label "supersedes"@en ;
+  rdfs:comment "Lifecycle: this concept supersedes another."@en .
+
+gloss:supersededBy a owl:ObjectProperty ;
+  owl:inverseOf gloss:supersedes ;
+  rdfs:domain skos:Concept ;
+  rdfs:range skos:Concept ;
+  rdfs:label "superseded by"@en .
+
+gloss:compares a owl:ObjectProperty ;
+  rdfs:domain skos:Concept ;
+  rdfs:range skos:Concept ;
+  rdfs:label "compares"@en ;
+  rdfs:comment "Comparative: this concept is compared to another."@en .
+
+gloss:contrasts a owl:ObjectProperty ;
+  rdfs:domain skos:Concept ;
+  rdfs:range skos:Concept ;
+  rdfs:label "contrasts"@en ;
+  rdfs:comment "Comparative: this concept contrasts with another."@en .
+
+gloss:sequentiallyRelated a owl:ObjectProperty ;
+  rdfs:domain skos:Concept ;
+  rdfs:range skos:Concept ;
+  rdfs:label "sequentially related"@en ;
+  rdfs:comment "Associative spatiotemporal: sequential relationship."@en .
+
+gloss:spatiallyRelated a owl:ObjectProperty ;
+  rdfs:domain skos:Concept ;
+  rdfs:range skos:Concept ;
+  rdfs:label "spatially related"@en ;
+  rdfs:comment "Associative spatiotemporal: spatial relationship."@en .
+
+gloss:temporallyRelated a owl:ObjectProperty ;
+  rdfs:domain skos:Concept ;
+  rdfs:range skos:Concept ;
+  rdfs:label "temporally related"@en ;
+  rdfs:comment "Associative spatiotemporal: temporal relationship."@en .
+
+gloss:hasHomograph a owl:ObjectProperty ;
+  rdfs:domain skos:Concept ;
+  rdfs:range skos:Concept ;
+  rdfs:label "has homograph"@en ;
+  rdfs:comment "Lexical: this concept has a homograph in another entry."@en .
+
+gloss:hasFalseFriend a owl:ObjectProperty ;
+  rdfs:domain skos:Concept ;
+  rdfs:range skos:Concept ;
+  rdfs:label "has false friend"@en ;
+  rdfs:comment "Lexical: this concept has a false friend in another language."@en .
+
+gloss:relatedConceptBroader a owl:ObjectProperty ;
+  rdfs:domain skos:Concept ;
+  rdfs:range skos:Concept ;
+  rdfs:label "related concept (broader)"@en ;
+  rdfs:comment "Associative: related concept with broader scope."@en .
+
+gloss:relatedConceptNarrower a owl:ObjectProperty ;
+  rdfs:domain skos:Concept ;
+  rdfs:range skos:Concept ;
+  rdfs:label "related concept (narrower)"@en ;
+  rdfs:comment "Associative: related concept with narrower scope."@en .
+
+# ── Designation-level relationship properties ────────────────────────────
+
+gloss:abbreviatedFormFor a owl:ObjectProperty ;
+  owl:inverseOf gloss:shortFormFor ;
+  rdfs:domain gloss:Designation ;
+  rdfs:range gloss:Designation ;
+  rdfs:label "abbreviated form for"@en ;
+  rdfs:comment "This designation is an abbreviated form of the target designation."@en .
+
+gloss:shortFormFor a owl:ObjectProperty ;
+  owl:inverseOf gloss:abbreviatedFormFor ;
+  rdfs:domain gloss:Designation ;
+  rdfs:range gloss:Designation ;
+  rdfs:label "short form for"@en ;
+  rdfs:comment "This designation is a short form of the target designation."@en .
+
+# ── Non-Concept Entities (ISO 10241-1 §6.5) ───────────────────────────
+
+gloss:NonVerbalEntity a owl:Class ;
+  rdfs:label "Non-Verbal Entity"@en ;
+  rdfs:comment """
+    Abstract base for all non-verbal representation entities
+    (ISO 10241-1 §6.5). Carries the shared accessibility + provenance
+    payload: caption, description, alt, sources.
+  """@en .
+
+gloss:NonConceptEntity a owl:Class ;
+  rdfs:subClassOf gloss:NonVerbalEntity ;
+  rdfs:label "Non-Concept Entity"@en ;
+  rdfs:comment """
+    A dataset-shared entity that is NOT a concept: Figure, Table,
+    Formula. Has stable dataset-wide identity. Distinct from
+    NonVerbRep (which is a concept-local non-verbal designation) and
+    from NonVerbalRepresentation (which is a designation modality of
+    a concept).
+
+    A figure illustrates a concept; it does not designate it. Calling
+    it "non-verbal" was a category error — non-verbal refers to the
+    modality of expression, not the ontological category. These are
+    non-concept entities that happen to use visual/tabular/formulaic
+    modality.
+  """@en .
+
+# Deprecated alias — kept for backward compat. New code should use
+# gloss:NonConceptEntity.
+gloss:SharedNonVerbalEntity owl:equivalentClass gloss:NonConceptEntity .
+
+gloss:Figure a owl:Class ;
+  rdfs:subClassOf gloss:NonConceptEntity ;
+  rdfs:label "Figure"@en ;
+  rdfs:comment """
+    A dataset-level figure entity with localized caption/alt and
+    multiple image variants. May contain recursive subfigures.
+  """@en .
+
+gloss:Table a owl:Class ;
+  rdfs:subClassOf gloss:NonConceptEntity ;
+  rdfs:label "Table"@en ;
+  rdfs:comment "A dataset-level table entity with localized content."@en .
+
+gloss:Formula a owl:Class ;
+  rdfs:subClassOf gloss:NonConceptEntity ;
+  rdfs:label "Formula"@en ;
+  rdfs:comment "A dataset-level formula entity with localized expression."@en .
+
+gloss:FigureImage a owl:Class ;
+  rdfs:label "Figure Image"@en ;
+  rdfs:comment "One image variant within a Figure (format, role, dimensions)."@en .
+
+gloss:caption a owl:DatatypeProperty ;
+  rdfs:domain gloss:NonVerbalEntity ;
+  rdfs:range xsd:string ;
+  rdfs:label "caption"@en ;
+  rdfs:comment "Caption. Typed xsd:string to match the JSON-LD context and shapes (localized rendering is the surface's concern)."@en .
+
+gloss:altText a owl:DatatypeProperty ;
+  rdfs:domain gloss:NonVerbalEntity ;
+  rdfs:range xsd:string ;
+  rdfs:label "alt text"@en ;
+  rdfs:comment "Short alt text for screen readers. Typed xsd:string to match the JSON-LD context and shapes."@en .
+
+gloss:description a owl:DatatypeProperty ;
+  rdfs:domain gloss:NonVerbalEntity ;
+  rdfs:range xsd:string ;
+  rdfs:label "description"@en ;
+  rdfs:comment "Long description (aria-describedby). Typed xsd:string to match the JSON-LD context and shapes."@en .
+
+gloss:image a owl:ObjectProperty ;
+  rdfs:domain gloss:Figure ;
+  rdfs:range gloss:FigureImage ;
+  rdfs:label "image"@en ;
+  rdfs:comment "An image variant of a Figure."@en .
+
+gloss:hasSubfigure a owl:ObjectProperty ;
+  rdfs:domain gloss:Figure ;
+  rdfs:range gloss:Figure ;
+  rdfs:label "has subfigure"@en ;
+  rdfs:comment "Recursive composite subfigure."@en .
+
+gloss:src a owl:DatatypeProperty ;
+  rdfs:domain gloss:FigureImage ;
+  rdfs:range xsd:string ;
+  rdfs:label "src"@en ;
+  rdfs:comment "Image filename relative to images/ directory."@en .
+
+gloss:format a owl:DatatypeProperty ;
+  rdfs:domain gloss:FigureImage ;
+  rdfs:range xsd:string ;
+  rdfs:label "format"@en ;
+  rdfs:comment "Image format (svg, png, jpg, webp, avif, gif)."@en .
+
+gloss:role a owl:DatatypeProperty ;
+  rdfs:domain gloss:FigureImage ;
+  rdfs:range xsd:string ;
+  rdfs:label "role"@en ;
+  rdfs:comment "Variant role (vector, raster, dark, light, print)."@en .
+
+gloss:content a owl:DatatypeProperty ;
+  rdfs:domain gloss:Table ;
+  rdfs:range xsd:string ;
+  rdfs:label "content"@en ;
+  rdfs:comment "Serialized table content (HTML, AsciiDoc, or similar markup)."@en .
+
+gloss:expression a owl:DatatypeProperty ;
+  rdfs:domain gloss:Formula ;
+  rdfs:range xsd:string ;
+  rdfs:label "expression"@en ;
+  rdfs:comment "The formula expression in its source notation (AsciiDoc stem, MathML, etc.)."@en .
+
+gloss:latexForm a owl:DatatypeProperty ;
+  rdfs:domain gloss:Formula ;
+  rdfs:range xsd:string ;
+  rdfs:label "LaTeX form"@en ;
+  rdfs:comment "LaTeX rendering of the formula expression for downstream typesetting."@en .

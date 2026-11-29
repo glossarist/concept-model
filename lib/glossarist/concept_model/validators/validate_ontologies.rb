@@ -5,19 +5,38 @@ require "rdf/turtle"
 module Glossarist
   module ConceptModel
     module Validators
-      # ValidateOntologies — two passes:
+      # ValidateOntologies — three passes:
       #   1. Per-file Turtle parse — every .ttl must parse.
       #   2. Cross-file sh:targetClass integrity — every sh:targetClass
       #      gloss:X must resolve to an owl:Class gloss:X somewhere.
+      #   3. Module-split integrity — ontologies/core.ttl (register
+      #      machinery) and ontologies/gloss.ttl (glossary concept domain)
+      #      with a ONE-WAY dependency: core must not reference any term
+      #      defined by gloss. And ontologies/glossarist.ttl (the flattened
+      #      combination that single-file consumers fetch) must stay equal
+      #      to the union of the two modules, modulo the per-module OWL
+      #      ontology-header triples.
       class ValidateOntologies < Glossarist::ConceptModel::Validator
         GLOSS_PREFIX = "https://www.glossarist.org/ontologies/".freeze
         SHACL_TARGET_CLASS = RDF::URI("http://www.w3.org/ns/shacl#targetClass").freeze
+        OWL_ONTOLOGY = RDF::URI("http://www.w3.org/2002/07/owl#Ontology").freeze
+
+        # Term-declaration types: a subject with one of these types in a
+        # module file is a term DEFINED by that module (as opposed to
+        # merely referenced).
+        DECLARATION_TYPES = %w[
+          http://www.w3.org/2002/07/owl#Class
+          http://www.w3.org/2002/07/owl#ObjectProperty
+          http://www.w3.org/2002/07/owl#DatatypeProperty
+          http://www.w3.org/2002/07/owl#TransitiveProperty
+        ].map { |u| RDF::URI(u) }.freeze
 
         def run
           ttl_files = Dir.glob("#{Repo::ONTOLOGIES_DIR}/**/*.ttl").sort
 
           parse_failures = parse_each(ttl_files)
           cross_failures = cross_check_target_classes(ttl_files)
+          module_failures = parse_failures.empty? ? module_split_failures : []
 
           details = []
           unless parse_failures.empty?
@@ -28,11 +47,19 @@ module Glossarist
             details << "Cross-reference errors:"
             details.concat(cross_failures.map { |e| "  #{e}" })
           end
+          unless module_failures.empty?
+            details << "Module-split errors:"
+            details.concat(module_failures.map { |e| "  #{e}" })
+          end
 
           if details.empty?
-            ok("OK: #{ttl_files.length} Turtle files parse, all sh:targetClass resolve")
+            ok("OK: #{ttl_files.length} Turtle files parse, all sh:targetClass resolve, " \
+               "core/gloss module split intact (one-way dependency, combined = union)")
           else
-            fail_with("FAIL: #{parse_failures.length + cross_failures.length} ontology errors", details)
+            fail_with(
+              "FAIL: #{parse_failures.length + cross_failures.length + module_failures.length} ontology errors",
+              details,
+            )
           end
         end
 
@@ -67,6 +94,115 @@ module Glossarist
             failures << "sh:targetClass points at undefined class: #{target}"
           end
           failures
+        end
+
+        # ── Module-split integrity ──────────────────────────────────────
+
+        def module_split_failures
+          core = read_graph(Repo::CORE_ONTOLOGY.to_s)
+          gloss = read_graph(Repo::GLOSS_ONTOLOGY.to_s)
+          combined = read_graph(Repo::ONTOLOGY.to_s)
+
+          dependency_failures(core, gloss) + union_failures(core, gloss, combined)
+        end
+
+        # The dependency arrow points one way: gloss imports core, so core
+        # must not reference any term defined by gloss.
+        def dependency_failures(core, gloss)
+          gloss_terms = defined_terms(gloss)
+          failures = []
+          core.each_statement do |st|
+            next unless st.object.uri?
+            next unless st.object.to_s.start_with?(GLOSS_PREFIX)
+            next unless gloss_terms.include?(st.object.to_s)
+            failures << "#{Repo::CORE_ONTOLOGY.basename} must not reference gloss-module term " \
+                        "<#{st.object}> (object of #{st.predicate})"
+          end
+          failures
+        end
+
+        # The flattened combined artifact must stay equal to the union of
+        # the modules, modulo the per-module ontology-header triples.
+        def union_failures(core, gloss, combined)
+          union = RDF::Repository.new
+          strip_ontology_headers(core) { |st| union << st }
+          strip_ontology_headers(gloss) { |st| union << st }
+
+          combined_rows = canonical_rows(strip_ontology_headers(combined))
+          union_rows = canonical_rows(union)
+
+          only_combined = combined_rows - union_rows
+          only_modules = union_rows - combined_rows
+
+          if only_combined.empty? && only_modules.empty?
+            []
+          else
+            failures = ["#{Repo::ONTOLOGY.basename} is not the union of " \
+                        "#{Repo::CORE_ONTOLOGY.basename} + #{Repo::GLOSS_ONTOLOGY.basename} " \
+                        "(ontology headers excluded):"]
+            only_combined.first(10).each { |row| failures << "only in combined: #{row}" }
+            only_modules.first(10).each { |row| failures << "only in modules: #{row}" }
+            failures << "… #{only_combined.length - 10} more" if only_combined.length > 10
+            failures << "… #{only_modules.length - 10} more" if only_modules.length > 10
+            failures
+          end
+        end
+
+        # IRIs (in the gloss namespace) that a module graph declares.
+        def defined_terms(repo)
+          DECLARATION_TYPES.flat_map { |type|
+            repo.query([nil, RDF.type, type]).map { |st| st.subject.to_s }
+          }.to_set
+        end
+
+        def strip_ontology_headers(repo)
+          ontologies = repo.query([nil, RDF.type, OWL_ONTOLOGY]).map(&:subject).to_set
+          if block_given?
+            repo.each_statement { |st| yield st unless ontologies.include?(st.subject) }
+          else
+            filtered = RDF::Repository.new
+            repo.each_statement { |st| filtered << st unless ontologies.include?(st.subject) }
+            filtered
+          end
+        end
+
+        # Blank-node-blind canonical form of a graph: every bnode is
+        # replaced by a structural signature (fixpoint over its outgoing
+        # (predicate, object) pairs), so graphs are compared by content,
+        # not by parse-generated node labels.
+        def canonical_rows(repo)
+          stmts = repo.statements
+          bnodes = Set.new
+          stmts.each do |st|
+            bnodes << st.subject if st.subject.node?
+            bnodes << st.object if st.object.node?
+          end
+
+          signatures = bnodes.to_h { |b| [b, ""] }
+          (bnodes.length + 1).times do
+            next_signatures = {}
+            bnodes.each do |b|
+              parts = repo.query([b, nil, nil]).map do |st|
+                obj = st.object.node? ? "bnode(#{signatures[st.object]})" : st.object.to_s
+                "#{st.predicate} #{obj}"
+              end
+              next_signatures[b] = parts.sort.join(" | ")
+            end
+            break if next_signatures == signatures
+            signatures = next_signatures
+          end
+
+          stmts.map do |st|
+            subject = st.subject.node? ? "bnode(#{signatures[st.subject]})" : st.subject.to_s
+            object = st.object.node? ? "bnode(#{signatures[st.object]})" : st.object.to_s
+            "#{subject} #{st.predicate} #{object}"
+          end.sort
+        end
+
+        def read_graph(path)
+          repo = RDF::Repository.new
+          RDF::Reader.open(path) { |r| r.each_statement { |s| repo << s } }
+          repo
         end
       end
     end
