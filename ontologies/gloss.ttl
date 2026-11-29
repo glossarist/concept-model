@@ -484,13 +484,35 @@ gloss:presence a owl:ObjectProperty ;
   rdfs:domain gloss:ConceptSystemMember ;
   rdfs:range skos:Concept ;
   rdfs:label "presence"@en ;
-  rdfs:comment "ISO 704:2022 member presence: required (solid line) or optional (dashed line). Whether the member must exist or may exist."@en .
+  rdfs:comment """
+    ISO 704:2022 member presence: required (solid line) or optional
+    (dashed line). Whether the member must exist or may exist.
+
+    Lineage decision (concept-model#99): values are skos:Concept IRIs of
+    the gloss:partitivePresence scheme, not class instances — the v3.1.x
+    lineage modeled this notation as gloss:hasPluralityMarker with
+    rdfs:range gloss:PluralityMarker; the emitted data (vocabulary-emitter
+    pattern) and the shapes both carry it as a skos:Concept enumeration
+    member, so the class range was the stale side and the property was
+    replaced by this one (dashed-line half).
+  """@en .
 
 gloss:count a owl:ObjectProperty ;
   rdfs:domain gloss:ConceptSystemMember ;
   rdfs:range skos:Concept ;
   rdfs:label "count"@en ;
-  rdfs:comment "ISO 704:2022 member count: exactly_one (single line), at_least_one (1 solid + 1 dashed), multiple (double line)."@en .
+  rdfs:comment """
+    ISO 704:2022 member count: exactly_one (single line), at_least_one
+    (1 solid + 1 dashed), multiple (double line).
+
+    Lineage decision (concept-model#99): values are skos:Concept IRIs of
+    the gloss:partitiveCount scheme — the v3.1.x lineage modeled the
+    close-set double-line notation as gloss:hasPluralityMarker with
+    rdfs:range gloss:PluralityMarker; the emitted data and the shapes both
+    carry it as a skos:Concept enumeration member, so the class range was
+    the stale side and the property was replaced by this one
+    (double-line half).
+  """@en .
 
 gloss:isDelimiting a owl:DatatypeProperty ;
   rdfs:domain gloss:ConceptSystemMember ;
@@ -502,7 +524,19 @@ gloss:completeness a owl:ObjectProperty ;
   rdfs:domain gloss:PartitiveRelation ;
   rdfs:range skos:Concept ;
   rdfs:label "completeness"@en ;
-  rdfs:comment "Whether the encoded partitives fitted together constitute the comprehensive (complete) or only some of it (partial)."@en .
+  rdfs:comment """
+    Whether the encoded partitives fitted together constitute the
+    comprehensive (complete) or only some of it (partial).
+
+    Lineage decision (concept-model#99): values are skos:Concept IRIs of
+    the gloss:completeness scheme, not gloss:PartitiveEnumeration
+    instances — the v3.1.x lineage declared gloss:enumeration with
+    rdfs:range gloss:PartitiveEnumeration on gloss:PartitiveHyperedge;
+    the emitted data carries enumeration members as skos:Concept IRIs
+    (vocabulary-emitter pattern) and the shapes constrain them with
+    sh:valuesFrom, so the OWL class range was the stale side and the
+    property was replaced by this one.
+  """@en .
 
 gloss:criterion a owl:DatatypeProperty ;
   rdfs:domain gloss:PartitiveRelation ;
@@ -1275,7 +1309,19 @@ gloss:hasSubfigure a owl:ObjectProperty ;
   rdfs:domain gloss:Figure ;
   rdfs:range gloss:Figure ;
   rdfs:label "has subfigure"@en ;
-  rdfs:comment "Recursive composite subfigure."@en .
+  rdfs:comment """
+    Recursive composite subfigure.
+
+    Lineage decision (concept-model#99): the range is gloss:Figure.
+    Subfigures are full recursive Figures (models/concepts/Figure.lutaml
+    declares subfigures as Figure [0..*]), and glossarist-js types each
+    emitted subfigure node rdf:type gloss:Figure; gloss:FigureImage is an
+    image VARIANT within a figure and never carries subfigures. The
+    K-shapes v3.1.0 placement of this path under FigureImageShape with
+    sh:class gloss:FigureImage was the stale side; the shapes derive the
+    single constraint (FigureShape, sh:class gloss:Figure) from the OWL
+    range declared here.
+  """@en .
 
 gloss:src a owl:DatatypeProperty ;
   rdfs:domain gloss:FigureImage ;
