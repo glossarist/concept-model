@@ -1590,21 +1590,21 @@ gloss:FigureImage a owl:Class ;
 
 gloss:caption a owl:DatatypeProperty ;
   rdfs:domain gloss:NonVerbalEntity ;
-  rdfs:range rdf:langString ;
+  rdfs:range xsd:string ;
   rdfs:label "caption"@en ;
-  rdfs:comment "Localized title/caption."@en .
+  rdfs:comment "Caption. Typed xsd:string to match the JSON-LD context and shapes (localized rendering is the surface's concern)."@en .
 
 gloss:altText a owl:DatatypeProperty ;
   rdfs:domain gloss:NonVerbalEntity ;
-  rdfs:range rdf:langString ;
+  rdfs:range xsd:string ;
   rdfs:label "alt text"@en ;
-  rdfs:comment "Localized short alt text for screen readers."@en .
+  rdfs:comment "Short alt text for screen readers. Typed xsd:string to match the JSON-LD context and shapes."@en .
 
 gloss:description a owl:DatatypeProperty ;
   rdfs:domain gloss:NonVerbalEntity ;
-  rdfs:range rdf:langString ;
+  rdfs:range xsd:string ;
   rdfs:label "description"@en ;
-  rdfs:comment "Localized long description (aria-describedby)."@en .
+  rdfs:comment "Long description (aria-describedby). Typed xsd:string to match the JSON-LD context and shapes."@en .
 
 gloss:image a owl:ObjectProperty ;
   rdfs:domain gloss:Figure ;

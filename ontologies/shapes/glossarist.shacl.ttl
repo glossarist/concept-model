@@ -538,7 +538,7 @@ gloss:FigureShape a sh:NodeShape ;
     sh:datatype xsd:anyURI ;
     sh:minCount 1 ;
   ] ;
-  # OWL range is rdf:langString; the JSON-LD context types caption as xsd:string — shapes follow the context; OWL flagged for correction.
+  # xsd:string per the JSON-LD context; OWL range corrected from rdf:langString to match (concept-model#99).
   sh:property [
     sh:path gloss:caption ;
     sh:datatype xsd:string ;
@@ -561,7 +561,7 @@ gloss:TableShape a sh:NodeShape ;
     sh:datatype xsd:string ;
     sh:minCount 1 ;
   ] ;
-  # OWL range is rdf:langString; the JSON-LD context types caption as xsd:string — shapes follow the context; OWL flagged for correction.
+  # xsd:string per the JSON-LD context; OWL range corrected from rdf:langString to match (concept-model#99).
   sh:property [
     sh:path gloss:caption ;
     sh:datatype xsd:string ;
@@ -1043,7 +1043,7 @@ gloss:NonVerbalEntityShape a sh:NodeShape ;
     sh:path gloss:hasSource ;
     sh:class gloss:ConceptSource ;
   ] ;
-  # OWL range is rdf:langString; the JSON-LD context types caption as xsd:string — shapes follow the context; OWL flagged for correction.
+  # xsd:string per the JSON-LD context; OWL range corrected from rdf:langString to match (concept-model#99).
   sh:property [
     sh:path gloss:caption ;
     sh:datatype xsd:string ;
