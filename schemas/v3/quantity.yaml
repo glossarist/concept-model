@@ -1,0 +1,133 @@
+# Quantity Kind Schema (unitsdb-aligned; concept-model#97 increment 2)
+#
+# Wire format for a quantity-kind register item (item class "quantity"
+# in glossarist-server src/items.ts). Field names follow the lutaml
+# model (models/units/QuantityKind.lutaml) and unitsdb's
+# quantities-schema.yaml. Multilingual strings key by ISO 639-2 codes
+# (tenant convention).
+
+$schema: "http://json-schema.org/draft-07/schema#"
+$id: "https://glossarist.org/concept-model/v3/quantity"
+title: QuantityKind
+description: A quantity kind (ISQ) register item (unitsdb/QUDT-aligned).
+
+type: object
+required:
+  - id
+  - name
+  - quantity_type
+  - dimension
+additionalProperties: false
+
+properties:
+  id:
+    type: string
+    description: >-
+      Management identifier. Convention: the UnitsML code
+      (unitsdb identifiers[type=unitsml], e.g. "q:length").
+
+  name:
+    type: object
+    description: Multilingual quantity name (unitsdb names[]; French
+      from BIPM). Keys are ISO 639-2 codes.
+    propertyNames:
+      pattern: "^[a-z]{3}$"
+    additionalProperties:
+      type: string
+
+  symbol:
+    type: string
+    description: ISQ quantity symbol (ISO 80000), e.g. "l" for length.
+
+  notations:
+    type: array
+    description: External scheme codes (unitsdb identifiers[]).
+      Serialized as skos:notation.
+    items:
+      type: string
+
+  exact_matches:
+    type: array
+    description: IRIs of aligned external counterparts (qudt:QuantityKind,
+      SI Digital Framework). Serialized as skos:exactMatch.
+    items:
+      type: string
+      format: uri
+
+  quantity_type:
+    type: string
+    enum: [base, derived]
+    description: Base or derived quantity (unitsdb quantity_type).
+
+  dimension:
+    $ref: "#/$defs/item_ref"
+    description: The ISQ dimension vector (unitsdb dimension_reference,
+      required; QUDT qudt:hasDimensionVector).
+
+  units:
+    type: array
+    description: Units that measure this quantity kind — the SI coherent
+      unit first (QUDT qudt:applicableUnit; isq hasUnit).
+    items:
+      $ref: "#/$defs/item_ref"
+
+  broader:
+    type: array
+    description: Superordinate quantity kinds (QUDT qudt:broader).
+      Serialized as skos:broader.
+    items:
+      $ref: "#/$defs/item_ref"
+
+  narrower:
+    type: array
+    description: Subordinate quantity kinds (QUDT qudt:narrower);
+      inverse of broader.
+    items:
+      $ref: "#/$defs/item_ref"
+
+  references:
+    type: array
+    description: External references and citations (unitsdb references[]).
+    items:
+      $ref: "#/$defs/reference"
+
+$defs:
+  item_ref:
+    type: object
+    description: Reference to another units-module register item.
+      source is the register id when the target lives in another
+      register.
+    required: [id]
+    additionalProperties: false
+    properties:
+      source:
+        type: string
+        description: Register id of the target register; omit for
+          same-register targets.
+      id:
+        type: string
+        description: Target item id (UnitsML code convention).
+
+  reference:
+    type: object
+    description: External reference/citation (unitsdb references[]).
+    required: [ref_type]
+    additionalProperties: false
+    properties:
+      ref_type:
+        type: string
+        enum: [informative, normative]
+        description: Normativity of the reference (unitsdb type).
+      source:
+        type: string
+        description: Authority (si-digital-framework, qudt, ucum, nist).
+      id:
+        type: string
+        description: Reference identifier within the authority.
+      link:
+        type: string
+        format: uri
+        description: IRI of the referenced resource (unitsdb uri).
+      term:
+        type: string
+        description: Title of the reference (unitsdb title).

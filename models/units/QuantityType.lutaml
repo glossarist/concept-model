@@ -1,0 +1,22 @@
+enum QuantityType {
+  definition {
+    Whether a quantity is an ISQ base quantity or a derived quantity
+    (unitsdb quantity_type enum: base | derived).
+
+    Kept out of the SKOS taxonomies for now: only two values, anchored
+    in unitsdb's own enum; wired into ontologies/taxonomies/ when a
+    scheme consumer appears.
+  }
+  base {
+    definition {
+      One of the base quantities of the ISQ (length, mass, time,
+      electric current, thermodynamic temperature, amount of substance,
+      luminous intensity — plus unitsdb's distance and monetary_value).
+    }
+  }
+  derived {
+    definition {
+      A quantity derived from base quantities (volume, velocity, ...).
+    }
+  }
+}

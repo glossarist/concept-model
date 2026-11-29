@@ -9,13 +9,14 @@ module Glossarist
     # ShaclGenerator — generates ontologies/shapes/glossarist.shacl.ttl from
     # the same SSOTs that drive the rest of the artifact chain:
     #
-    #   1. ontologies/core.ttl + ontologies/gloss.ttl — the ontology module
-    #      split (core = deployment-independent register machinery, gloss =
-    #      the glossary concept domain; gloss owl:imports core). Classes,
-    #      properties, rdfs:domain, rdfs:range (drives sh:targetClass,
-    #      sh:path, sh:datatype, sh:class). The flattened combination
-    #      ontologies/glossarist.ttl is kept graph-equal to the union of
-    #      the modules by exe/validate-ontologies.
+    #   1. ontologies/core.ttl + ontologies/gloss.ttl + ontologies/units.ttl
+    #      — the ontology module split (core = deployment-independent
+    #      register machinery, gloss = the glossary concept domain, units =
+    #      units/quantity kinds/prefixes/dimensions; gloss and units
+    #      owl:imports core). Classes, properties, rdfs:domain, rdfs:range
+    #      (drives sh:targetClass, sh:path, sh:datatype, sh:class). The
+    #      flattened combination ontologies/glossarist.ttl is kept
+    #      graph-equal to the union of the modules by exe/validate-ontologies.
     #   2. ontologies/prefixes.ttl     — canonical prefix bindings
     #   3. ontologies/shapes/shacl-model.yml — the SHACL-specific constraint
     #      layer OWL cannot express: cardinalities, sh:valuesFrom scheme
@@ -66,6 +67,7 @@ module Glossarist
         # Sources of truth:
         #   - ontologies/core.ttl                 (core module: classes, properties, domains, ranges)
         #   - ontologies/gloss.ttl                (gloss module: classes, properties, domains, ranges)
+        #   - ontologies/units.ttl                (units module: units, quantity kinds, prefixes, dimensions)
         #   - ontologies/shapes/shacl-model.yml   (SHACL constraint layer)
         #   - ontologies/prefixes.ttl             (prefix bindings)
         # Regenerate with: bundle exec exe/generate-shacl
@@ -187,7 +189,7 @@ module Glossarist
           expanded = expand_gloss(path)
           if expanded.start_with?(GLOSS_NS) && !@props.key?(expanded)
             @warnings << "shacl-model.yml: path #{path} on #{decl['target_class'] || decl['target_subjects_of']} " \
-                         "is not declared in ontologies/core.ttl or ontologies/gloss.ttl"
+                         "is not declared in ontologies/core.ttl, ontologies/gloss.ttl, or ontologies/units.ttl"
           end
           # datatype/class fall back to the OWL range unless explicitly
           # overridden on the declared path; an explicit class_ excludes the
@@ -292,9 +294,10 @@ module Glossarist
 
       # ── OWL extraction ────────────────────────────────────────────────
 
-      # Merged graph of the ontology module split: core.ttl + gloss.ttl.
-      # The flattened glossarist.ttl mirrors their union (enforced by
-      # exe/validate-ontologies); the modules are the read source.
+      # Merged graph of the ontology module split: core.ttl + gloss.ttl +
+      # units.ttl. The flattened glossarist.ttl mirrors their union
+      # (enforced by exe/validate-ontologies); the modules are the read
+      # source.
       def load_module_graph
         repo = RDF::Repository.new
         Repo::MODULE_ONTOLOGIES.each do |path|
@@ -410,7 +413,11 @@ module Glossarist
         p.note ? "# #{p.note}\n  sh:property #{body}" : "sh:property #{body}"
       end
 
+      # sh:in members: <IRI> form stays angle-bracketed, strings are
+      # quoted literals, non-string scalars (integers from YAML) are
+      # emitted as bare Turtle literals.
       def quote_if_literal(value)
+        return value.to_s unless value.is_a?(String)
         value.start_with?("<") ? value : "\"#{value}\""
       end
 

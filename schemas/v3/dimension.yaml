@@ -1,0 +1,110 @@
+# Dimension Schema (unitsdb-aligned; concept-model#97 increment 2)
+#
+# Wire format for a dimension-vector register item — the carrier of the
+# dimension fields on unit and quantity-kind documents. Field names
+# follow the lutaml model (models/units/Dimension.lutaml) and unitsdb's
+# dimensions-schema.yaml, which flattens the vector into one optional
+# exponent per base dimension.
+
+$schema: "http://json-schema.org/draft-07/schema#"
+$id: "https://glossarist.org/concept-model/v3/dimension"
+title: Dimension
+description: An ISQ dimension vector over the base dimensions
+  (unitsdb-aligned; QUDT dimension-vector counterparts stay external).
+
+type: object
+required:
+  - id
+  - name
+additionalProperties: false
+
+properties:
+  id:
+    type: string
+    description: >-
+      Management identifier. Convention: the UnitsML code
+      (unitsdb identifiers[type=unitsml], e.g. "d:length").
+
+  name:
+    type: object
+    description: Dimension name (unitsdb names[]). Keys are ISO 639-2
+      codes.
+    propertyNames:
+      pattern: "^[a-z]{3}$"
+    additionalProperties:
+      type: string
+
+  dimensionless:
+    type: boolean
+    description: Whether this is the dimension of a dimensionless
+      quantity (unitsdb dimensionless).
+
+  length:
+    type: integer
+    description: Exponent of the length dimension (L).
+
+  mass:
+    type: integer
+    description: Exponent of the mass dimension (M).
+
+  time:
+    type: integer
+    description: Exponent of the time dimension (T).
+
+  electric_current:
+    type: integer
+    description: Exponent of the electric-current dimension (I).
+
+  thermodynamic_temperature:
+    type: integer
+    description: Exponent of the thermodynamic-temperature dimension (Θ).
+
+  amount_of_substance:
+    type: integer
+    description: Exponent of the amount-of-substance dimension (N).
+
+  luminous_intensity:
+    type: integer
+    description: Exponent of the luminous-intensity dimension (J).
+
+  plane_angle:
+    type: integer
+    description: Exponent of the plane-angle dimension (unitsdb
+      supplementary component).
+
+  currency:
+    type: integer
+    description: Exponent of the currency dimension (unitsdb's ISO 4217
+      monetary-value component).
+
+  references:
+    type: array
+    description: External references and citations (unitsdb references[]
+      — typically the informative QUDT dimension-vector IRI).
+    items:
+      $ref: "#/$defs/reference"
+
+$defs:
+  reference:
+    type: object
+    description: External reference/citation (unitsdb references[]).
+    required: [ref_type]
+    additionalProperties: false
+    properties:
+      ref_type:
+        type: string
+        enum: [informative, normative]
+        description: Normativity of the reference (unitsdb type).
+      source:
+        type: string
+        description: Authority (si-digital-framework, qudt, ucum, nist).
+      id:
+        type: string
+        description: Reference identifier within the authority.
+      link:
+        type: string
+        format: uri
+        description: IRI of the referenced resource (unitsdb uri).
+      term:
+        type: string
+        description: Title of the reference (unitsdb title).

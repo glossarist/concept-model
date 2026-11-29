@@ -116,7 +116,9 @@ module Glossarist
 
         it "reports YAML-declared gloss paths missing from the ontology modules as warnings" do
           warnings = described_class.new.warnings_after_render
-          expect(warnings).to all(include("not declared in ontologies/core.ttl or ontologies/gloss.ttl"))
+          expect(warnings).to all(
+            include("not declared in ontologies/core.ttl, ontologies/gloss.ttl, or ontologies/units.ttl"),
+          )
         end
       end
 

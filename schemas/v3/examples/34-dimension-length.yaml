@@ -1,0 +1,17 @@
+# 34 — Dimension: length (L¹)
+#
+# An ISQ dimension-vector register item — the target of the dimension
+# field on unit and quantity-kind documents. Field values are the
+# unitsdb dimensions.yaml facts: only the nonzero component (length: 1)
+# is carried; zero components are omitted, dimensionless stays unset.
+# The QUDT dimension-vector counterpart is an informative reference —
+# mapped, not restated.
+---
+id: d:length
+name:
+  eng: length
+length: 1
+references:
+  - ref_type: informative
+    source: qudt
+    link: http://qudt.org/vocab/dimensionvector/A0E0L1I0M0H0T0D0

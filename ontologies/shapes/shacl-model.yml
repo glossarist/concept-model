@@ -92,6 +92,13 @@ sections:
       - DatasetRegisterShape
       - SectionShape
 
+  - title: Units and quantities shapes (unitsdb / QUDT-aligned, concept-model#97)
+    shapes:
+      - UnitShape
+      - QuantityKindShape
+      - UnitPrefixShape
+      - DimensionShape
+
 shapes:
 
   # ── Concept shapes ────────────────────────────────────────────────────
@@ -760,6 +767,109 @@ shapes:
       gloss:sectionOrdering:
         values_from: orderingmethod
         max_count: 1
+
+  # ── Units and quantities (unitsdb / QUDT-aligned, concept-model#97) ───
+  #
+  # QUDT stays external: these shapes target the gloss-local classes
+  # (ontologies/units.ttl); instance data maps to qudt: via skos:exactMatch.
+  # skos:prefLabel / skos:notation / skos:exactMatch / skos:broader /
+  # skos:narrower carry names, codes, external counterparts, and the
+  # quantity-kind hierarchy — they are not OWL-declared in the units
+  # module, so they appear here as fully declared (external) paths.
+
+  UnitShape:
+    target_class: gloss:Unit
+    cotypes: [skos:Concept]
+    paths:
+      gloss:unitsId:
+        min_count: 1
+        max_count: 1
+      gloss:symbol:
+        max_count: 1
+      gloss:hasDimension:
+        max_count: 1
+      gloss:hasQuantityKind:
+        class_: gloss:QuantityKind
+      gloss:applicablePrefix:
+        class_: gloss:UnitPrefix
+      gloss:hasExternalReference:
+        class_: gloss:Reference
+      skos:notation:
+        note: >-
+          external path — external scheme codes (nist/unitsml/ucum/
+          si-digital-framework); not OWL-declared in the units module.
+      skos:exactMatch:
+        note: >-
+          external path — the mapping-not-restating hook to qudt:Unit /
+          SI Digital Framework IRIs.
+
+  QuantityKindShape:
+    target_class: gloss:QuantityKind
+    cotypes: [skos:Concept]
+    paths:
+      gloss:unitsId:
+        min_count: 1
+        max_count: 1
+      gloss:symbol:
+        max_count: 1
+      gloss:quantityType:
+        max_count: 1
+        in: ["base", "derived"]
+      gloss:hasDimension:
+        min_count: 1
+        max_count: 1
+        class_: gloss:Dimension
+      gloss:applicableUnit:
+        class_: gloss:Unit
+      gloss:hasExternalReference:
+        class_: gloss:Reference
+      skos:broader:
+        class_: gloss:QuantityKind
+        note: >-
+          external path — quantity-kind hierarchy (QUDT qudt:broader);
+          skos:broader reused directly per the reuse-not-duplicate
+          principle.
+      skos:narrower:
+        class_: gloss:QuantityKind
+        note: external path — inverse of skos:broader (QUDT qudt:narrower).
+      skos:notation:
+        note: external path — external scheme codes.
+      skos:exactMatch:
+        note: external path — mapping to qudt:QuantityKind / SDF IRIs.
+
+  UnitPrefixShape:
+    target_class: gloss:UnitPrefix
+    cotypes: [skos:Concept]
+    paths:
+      gloss:unitsId:
+        min_count: 1
+        max_count: 1
+      gloss:symbol:
+        max_count: 1
+      gloss:prefixBase:
+        min_count: 1
+        max_count: 1
+        in: [2, 10]
+      gloss:prefixPower:
+        min_count: 1
+        max_count: 1
+      gloss:hasExternalReference:
+        class_: gloss:Reference
+      skos:notation:
+        note: external path — external scheme codes.
+      skos:exactMatch:
+        note: external path — mapping to qudt:Prefix / SDF IRIs.
+
+  DimensionShape:
+    target_class: gloss:Dimension
+    paths:
+      gloss:unitsId:
+        min_count: 1
+        max_count: 1
+      gloss:dimensionless:
+        max_count: 1
+      gloss:hasExternalReference:
+        class_: gloss:Reference
 
 # Extra constraints on OWL-derived paths, keyed by short path name; the
 # datatype/class still come from OWL. Applied wherever the path is derived

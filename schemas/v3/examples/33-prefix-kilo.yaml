@@ -1,0 +1,26 @@
+# 33 — Unit prefix: kilo
+#
+# An SI decimal prefix register item. Field values are the SI Brochure
+# (Chapter 3, Table: prefixes) / unitsdb facts: symbol k, 10³
+# (base 10, power 3 — the multiplier itself is derived, never stored).
+---
+id: p:kilo
+name:
+  eng: kilo
+  fra: kilo
+symbol: k
+notations:
+  - NISTp10_3
+  - p:kilo
+base: 10
+power: 3
+references:
+  - ref_type: normative
+    source: si-digital-framework
+    link: http://si-digital-framework.org/SI/prefixes/kilo
+  - ref_type: informative
+    source: ucum
+    link: ucum:prefix:code:k
+  - ref_type: informative
+    source: qudt
+    link: http://qudt.org/vocab/unit/Kilo

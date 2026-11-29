@@ -12,7 +12,10 @@ module Glossarist
       ONTOLOGY            = ROOT / "ontologies/glossarist.ttl"
       CORE_ONTOLOGY       = ROOT / "ontologies/core.ttl"
       GLOSS_ONTOLOGY      = ROOT / "ontologies/gloss.ttl"
-      MODULE_ONTOLOGIES   = [CORE_ONTOLOGY, GLOSS_ONTOLOGY].freeze
+      UNITS_ONTOLOGY      = ROOT / "ontologies/units.ttl"
+      # Module split, in dependency order: each module may reference
+      # terms of EARLIER modules only (core ← gloss ← units).
+      MODULE_ONTOLOGIES   = [CORE_ONTOLOGY, GLOSS_ONTOLOGY, UNITS_ONTOLOGY].freeze
       SHACL               = ROOT / "ontologies/shapes/glossarist.shacl.ttl"
       TAXONOMIES_DIR      = ROOT / "ontologies/taxonomies"
       ONTOLOGIES_DIR      = ROOT / "ontologies"

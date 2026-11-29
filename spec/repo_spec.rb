@@ -20,8 +20,14 @@ module Glossarist
         expect(described_class::CORE_ONTOLOGY).to exist
         expect(described_class::GLOSS_ONTOLOGY.to_s).to end_with("ontologies/gloss.ttl")
         expect(described_class::GLOSS_ONTOLOGY).to exist
+        expect(described_class::UNITS_ONTOLOGY.to_s).to end_with("ontologies/units.ttl")
+        expect(described_class::UNITS_ONTOLOGY).to exist
         expect(described_class::MODULE_ONTOLOGIES).to eq(
-          [described_class::CORE_ONTOLOGY, described_class::GLOSS_ONTOLOGY],
+          [
+            described_class::CORE_ONTOLOGY,
+            described_class::GLOSS_ONTOLOGY,
+            described_class::UNITS_ONTOLOGY,
+          ],
         )
       end
 
