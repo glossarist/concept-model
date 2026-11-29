@@ -698,12 +698,16 @@ shapes:
 
   FigureImageShape:
     target_class: gloss:FigureImage
-    paths:
-      gloss:hasSubfigure:
-        class_: gloss:FigureImage
-        note: >-
-          declared here historically; OWL rdfs:domain is Figure (where it is
-          also derived).
+    note: >-
+      concept-model#99: the historical manual gloss:hasSubfigure path
+      (sh:class gloss:FigureImage) was removed — subfigures are recursive
+      gloss:Figure nodes (models/concepts/Figure.lutaml declares
+      subfigures as Figure [0..*], and glossarist-js types each emitted
+      subfigure rdf:type gloss:Figure), so the OWL range gloss:Figure
+      derives the single gloss:hasSubfigure constraint onto FigureShape.
+      The remaining paths below are OWL-derived
+      (rdfs:domain gloss:FigureImage).
+    paths: {}
 
   GrammarInfoShape:
     target_class: gloss:GrammarInfo
