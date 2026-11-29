@@ -1,7 +1,20 @@
-# Glossarist Ontology — Core
+# Glossarist Ontology — Combined artifact
 #
 # IRI:    https://www.glossarist.org/ontologies/glossarist
 # Prefix: gloss:
+#
+# The flattened combination of the two ontology modules:
+#   - ontologies/core.ttl  — deployment-independent register machinery
+#     (register/dataset, sections, typed references, citation provenance);
+#     stands alone.
+#   - ontologies/gloss.ttl — the glossary concept domain (concepts,
+#     localizations, designations, definitions, relations, concept
+#     sources, non-verbal entities); imports core.
+#
+# This file carries every triple of both modules under the single
+# glossarist ontology IRI so single-file consumers keep working unchanged;
+# exe/validate-ontologies enforces that it stays equal to the union of
+# the modules (minus the per-module ontology headers).
 #
 # An OWL ontology for the Glossarist concept model. Builds on and extends
 # multiple ISO standards: ISO 10241-1 (terminology entries), ISO 30042/TBX
@@ -57,6 +70,381 @@
   dcterms:description "OWL ontology for terminology management (ISO 10241-1, 30042, 12620, 25964/SKOS)."@en ;
   dcterms:license <https://creativecommons.org/licenses/by/4.0/> ;
   dcterms:created "2025-05-14"^^xsd:date .
+
+
+# ════════════════════════════════════════════════════════════════════════════
+# MODULE: core — verbatim body of ontologies/core.ttl
+# ════════════════════════════════════════════════════════════════════════════
+
+# ══════════════════════════════════════════════════════════════════════════
+# CLASSES
+# ══════════════════════════════════════════════════════════════════════════
+
+# ── Source / Citation machinery ──────────────────────────────────────────
+
+gloss:Citation a owl:Class ;
+  rdfs:label "Citation"@en ;
+  rdfs:comment """
+    A bibliographic citation. The ref field is always a structured CitationRef
+    hash (source + id + optional version). Never a plain string in V3.
+    Used as the origin of ConceptSource.
+    Corresponds to Citation in glossarist-ruby.
+  """@en .
+
+gloss:CitationRef a owl:Class ;
+  rdfs:label "Citation Reference"@en ;
+  rdfs:comment """
+    Inner reference of a Citation — always a structured hash with source,
+    id, and optional version. Never a plain string in V3.
+    Corresponds to Citation::Ref in glossarist-ruby.
+  """@en .
+
+gloss:Locality a owl:Class ;
+  rdfs:label "Locality"@en ;
+  rdfs:comment "A locality within a cited document (section, clause, page, etc.)."@en .
+
+# ── Reference (typed classification — domains, typed references) ────────
+
+gloss:Reference a owl:Class ;
+  rdfs:label "Reference"@en ;
+  rdfs:comment """
+    A typed reference to an item within a collection. Used for domain
+    classification (ManagedConceptData#domains) and typed references
+    (ConceptData#references). For bibliographic citations, use gloss:Citation.
+    For concept links in relationships, use gloss:ConceptRef.
+  """@en .
+
+# ── Dataset Register Layer ────────────────────────────────────────────────
+
+gloss:DatasetRegister a owl:Class ;
+  rdfs:label "Dataset Register"@en ;
+  rdfs:comment """
+    Self-describing dataset metadata (register.yaml). Each dataset directory
+    contains a register.yaml that carries identity, structure, and relationship
+    metadata. Corresponds to DatasetRegister in the Lutaml model.
+  """@en .
+
+gloss:Section a owl:Class ;
+  rdfs:label "Section"@en ;
+  rdfs:comment """
+    A structural division within a dataset. Sections can be hierarchical:
+    a section may contain child sections (e.g. Part > Section > Subsection)
+    via gloss:hasChildSection.
+  """@en .
+
+# ══════════════════════════════════════════════════════════════════════════
+# OBJECT/DATATYPE PROPERTIES — Reference (typed classification)
+# ══════════════════════════════════════════════════════════════════════════
+
+gloss:source a owl:DatatypeProperty ;
+  rdfs:domain gloss:Reference ;
+  rdfs:range xsd:string ;
+  rdfs:label "source"@en ;
+  rdfs:comment "Collection identifier (document series, termbase, vocabulary)."@en .
+
+gloss:refId a owl:DatatypeProperty ;
+  rdfs:domain gloss:Reference ;
+  rdfs:range xsd:string ;
+  rdfs:label "reference identifier"@en ;
+  rdfs:comment "Item identifier within the collection (document ID, concept ID)."@en .
+
+gloss:refVersion a owl:DatatypeProperty ;
+  rdfs:domain gloss:Reference ;
+  rdfs:range xsd:string ;
+  rdfs:label "reference version"@en ;
+  rdfs:comment "Version of the item or collection."@en .
+
+gloss:refLink a owl:DatatypeProperty ;
+  rdfs:domain gloss:Reference ;
+  rdfs:range xsd:anyURI ;
+  rdfs:label "reference link"@en ;
+  rdfs:comment "URL link to the source document or concept."@en .
+
+gloss:refType a owl:DatatypeProperty ;
+  rdfs:domain gloss:Reference ;
+  rdfs:range xsd:string ;
+  rdfs:label "reference type"@en ;
+  rdfs:comment "Type qualifier: local, designation, urn, domain."@en .
+
+gloss:term a owl:DatatypeProperty ;
+  rdfs:domain gloss:Reference ;
+  rdfs:range xsd:string ;
+  rdfs:label "term"@en ;
+  rdfs:comment "Term text when referencing a concept."@en .
+
+gloss:hasLocality a owl:ObjectProperty ;
+  rdfs:domain gloss:Reference ;
+  rdfs:range gloss:Locality ;
+  rdfs:label "has locality"@en .
+
+# ══════════════════════════════════════════════════════════════════════════
+# OBJECT/DATATYPE PROPERTIES — Citation
+# ══════════════════════════════════════════════════════════════════════════
+
+# ── Citation resolution ────────────────────────────────────────────────────
+#
+# An inline `{{cite:id}}` mention in a concept's text
+# resolves to a Citation (ConceptSource#origin) in the same
+# concept's sources list. The resolution is deployment-
+# dependent:
+#
+#   1. Self-contained: the inline Citation is rendered as a
+#      flat citation (the source's origin.ref, locality, link).
+#   2. Co-deployed: if the deployment has a bibliographic
+#      dataset registered under the same `Citation::Ref.source`
+#      (e.g. 'bibliography:ISO'), the citation is resolved to
+#      the rich bibliographic record. The inline locality
+#      (if any) is shown as the specific point of reference.
+#   3. External: a URI form (e.g. `urn:iso:std:iso:7301:2024`)
+#      with no co-deployed match renders as the URI as a link.
+#
+# The Reference data structure (extracted by glossarist-js or
+# glossarist-ruby) carries the URI/lookupKey/cite-key;
+# resolution against the deployment's bibliography registry
+# happens at render time.
+
+# ── Citation properties ────────────────────────────────────────────────────
+
+gloss:hasCitationRef a owl:ObjectProperty ;
+  rdfs:domain gloss:Citation ;
+  rdfs:range gloss:CitationRef ;
+  rdfs:label "has citation ref"@en ;
+  rdfs:comment "Structured inner reference (source + id + optional version)."@en .
+
+gloss:hasCitationLocality a owl:ObjectProperty ;
+  rdfs:domain gloss:Citation ;
+  rdfs:range gloss:Locality ;
+  rdfs:label "has citation locality"@en ;
+  rdfs:comment "Locality within the cited document."@en .
+
+gloss:citationOriginal a owl:DatatypeProperty ;
+  rdfs:domain gloss:Citation ;
+  rdfs:range xsd:string ;
+  rdfs:label "citation original"@en ;
+  rdfs:comment "Pre-parsed original citation text."@en .
+
+gloss:hasCustomLocality a owl:ObjectProperty ;
+  rdfs:domain gloss:Citation ;
+  rdfs:range gloss:CustomLocality ;
+  rdfs:label "has custom locality"@en ;
+  rdfs:comment "Custom name-value locality pairs."@en .
+
+# ── CitationRef properties ────────────────────────────────────────────────
+
+gloss:citationRefSource a owl:DatatypeProperty ;
+  rdfs:domain gloss:CitationRef ;
+  rdfs:range xsd:string ;
+  rdfs:label "citation ref source"@en ;
+  rdfs:comment "Document series or termbase (e.g. ISO, IEC)."@en .
+
+gloss:citationRefId a owl:DatatypeProperty ;
+  rdfs:domain gloss:CitationRef ;
+  rdfs:range xsd:string ;
+  rdfs:label "citation ref identifier"@en ;
+  rdfs:comment "Document identifier within the series."@en .
+
+gloss:citationRefVersion a owl:DatatypeProperty ;
+  rdfs:domain gloss:CitationRef ;
+  rdfs:range xsd:string ;
+  rdfs:label "citation ref version"@en ;
+  rdfs:comment "Version of the document."@en .
+
+# ── CustomLocality ─────────────────────────────────────────────────────────
+
+gloss:CustomLocality a owl:Class ;
+  rdfs:label "Custom Locality"@en ;
+  rdfs:comment "A custom name-value locality pair within a citation."@en .
+
+gloss:customLocalityName a owl:DatatypeProperty ;
+  rdfs:domain gloss:CustomLocality ;
+  rdfs:range xsd:string ;
+  rdfs:label "custom locality name"@en .
+
+gloss:customLocalityValue a owl:DatatypeProperty ;
+  rdfs:domain gloss:CustomLocality ;
+  rdfs:range xsd:string ;
+  rdfs:label "custom locality value"@en .
+
+gloss:citationLink a owl:DatatypeProperty ;
+  rdfs:domain gloss:Citation ;
+  rdfs:range xsd:anyURI ;
+  rdfs:label "citation link"@en ;
+  rdfs:comment "URL link to the source document."@en .
+
+# ══════════════════════════════════════════════════════════════════════════
+# OBJECT/DATATYPE PROPERTIES — Locality
+# ══════════════════════════════════════════════════════════════════════════
+
+gloss:localityType a owl:DatatypeProperty ;
+  rdfs:domain gloss:Locality ;
+  rdfs:range xsd:string ;
+  rdfs:label "locality type"@en ;
+  rdfs:comment "Type of locality: section, clause, page, etc."@en .
+
+gloss:referenceFrom a owl:DatatypeProperty ;
+  rdfs:domain gloss:Locality ;
+  rdfs:range xsd:string ;
+  rdfs:label "reference from"@en ;
+  rdfs:comment "Starting point of the locality reference."@en .
+
+gloss:referenceTo a owl:DatatypeProperty ;
+  rdfs:domain gloss:Locality ;
+  rdfs:range xsd:string ;
+  rdfs:label "reference to"@en ;
+  rdfs:comment "Ending point of the locality reference (for ranges)."@en .
+
+# ══════════════════════════════════════════════════════════════════════════
+# OBJECT/DATATYPE PROPERTIES — Dataset Register
+# ══════════════════════════════════════════════════════════════════════════
+
+gloss:datasetId a owl:DatatypeProperty ;
+  rdfs:domain gloss:DatasetRegister ;
+  rdfs:range xsd:string ;
+  rdfs:label "dataset id"@en ;
+  rdfs:comment "Dataset identifier, unique within the deployment."@en .
+
+gloss:datasetRef a owl:DatatypeProperty ;
+  rdfs:domain gloss:DatasetRegister ;
+  rdfs:range xsd:string ;
+  rdfs:label "dataset ref"@en ;
+  rdfs:comment "Publication reference string (e.g. OIML V 1:2022)."@en .
+
+gloss:datasetYear a owl:DatatypeProperty ;
+  rdfs:domain gloss:DatasetRegister ;
+  rdfs:range xsd:integer ;
+  rdfs:label "dataset year"@en ;
+  rdfs:comment "Publication year."@en .
+
+gloss:datasetUrn a owl:DatatypeProperty ;
+  rdfs:domain gloss:DatasetRegister ;
+  rdfs:range xsd:anyURI ;
+  rdfs:label "dataset URN"@en ;
+  rdfs:comment "Primary URN for the dataset."@en .
+
+gloss:datasetUrnAlias a owl:DatatypeProperty ;
+  rdfs:domain gloss:DatasetRegister ;
+  rdfs:range xsd:anyURI ;
+  rdfs:label "dataset URN alias"@en ;
+  rdfs:comment "Additional URN patterns for resolution."@en .
+
+gloss:datasetRefAlias a owl:DatatypeProperty ;
+  rdfs:domain gloss:DatasetRegister ;
+  rdfs:range xsd:string ;
+  rdfs:label "dataset ref alias"@en ;
+  rdfs:comment "Alternative publication references."@en .
+
+gloss:datasetStatus a owl:DatatypeProperty ;
+  rdfs:domain gloss:DatasetRegister ;
+  rdfs:range xsd:string ;
+  rdfs:label "dataset status"@en ;
+  rdfs:comment "Dataset lifecycle status: current, superseded, or retired."@en .
+
+gloss:supersedesDataset a owl:DatatypeProperty ;
+  rdfs:domain gloss:DatasetRegister ;
+  rdfs:range xsd:string ;
+  rdfs:label "supersedes dataset"@en ;
+  rdfs:comment "ID of the dataset edition that this one supersedes."@en .
+
+gloss:owner a owl:DatatypeProperty ;
+  rdfs:domain gloss:DatasetRegister ;
+  rdfs:range xsd:string ;
+  rdfs:label "owner"@en ;
+  rdfs:comment "Owning organization (e.g. ISO, IEC, OIML)."@en .
+
+gloss:sourceRepo a owl:DatatypeProperty ;
+  rdfs:domain gloss:DatasetRegister ;
+  rdfs:range xsd:anyURI ;
+  rdfs:label "source repository"@en ;
+  rdfs:comment "URL of the source repository."@en .
+
+gloss:datasetLanguage a owl:DatatypeProperty ;
+  rdfs:domain gloss:DatasetRegister ;
+  rdfs:range xsd:string ;
+  rdfs:label "dataset language"@en ;
+  rdfs:comment "ISO 639-2 language code available in this dataset."@en .
+
+gloss:languageOrder a owl:DatatypeProperty ;
+  rdfs:domain gloss:DatasetRegister ;
+  rdfs:range xsd:string ;
+  rdfs:label "language order"@en ;
+  rdfs:comment "Preferred display order for languages."@en .
+
+gloss:hasSection a owl:ObjectProperty ;
+  rdfs:domain gloss:DatasetRegister ;
+  rdfs:range gloss:Section ;
+  rdfs:label "has section"@en ;
+  rdfs:comment "Top-level section in the dataset's hierarchical section tree."@en .
+
+gloss:hasDefaultOrdering a owl:ObjectProperty ;
+  rdfs:domain gloss:DatasetRegister ;
+  rdfs:range skos:Concept ;
+  rdfs:label "default ordering"@en ;
+  rdfs:comment "Default concept ordering method for the dataset."@en .
+
+gloss:datasetDescription a owl:DatatypeProperty ;
+  rdfs:domain gloss:DatasetRegister ;
+  rdfs:range xsd:string ;
+  rdfs:label "dataset description"@en ;
+  rdfs:comment "Localized dataset description."@en .
+
+gloss:aboutPath a owl:DatatypeProperty ;
+  rdfs:domain gloss:DatasetRegister ;
+  rdfs:range xsd:string ;
+  rdfs:label "about path"@en ;
+  rdfs:comment "Localized path to about-page document."@en .
+
+gloss:logo a owl:DatatypeProperty ;
+  rdfs:domain gloss:DatasetRegister ;
+  rdfs:range xsd:anyURI ;
+  rdfs:label "logo"@en ;
+  rdfs:comment "Relative path to the dataset logo image."@en .
+
+# ══════════════════════════════════════════════════════════════════════════
+# OBJECT/DATATYPE PROPERTIES — Section
+# ══════════════════════════════════════════════════════════════════════════
+
+gloss:sectionId a owl:DatatypeProperty ;
+  rdfs:domain gloss:Section ;
+  rdfs:range xsd:string ;
+  rdfs:label "section id"@en ;
+  rdfs:comment "Section identifier used in concept references and URL routing."@en .
+
+gloss:sectionName a owl:DatatypeProperty ;
+  rdfs:domain gloss:Section ;
+  rdfs:range xsd:string ;
+  rdfs:label "section name"@en ;
+  rdfs:comment "Localized section title."@en .
+
+gloss:hasChildSection a owl:TransitiveProperty ;
+  owl:inverseOf gloss:hasParentSection ;
+  rdfs:domain gloss:Section ;
+  rdfs:range gloss:Section ;
+  rdfs:label "has child section"@en ;
+  rdfs:comment """
+    Hierarchical containment — parent section contains child sections.
+    Transitive: selecting a parent section includes all descendants.
+    This enables cascading membership at any depth (Part > Section > Subsection).
+  """@en .
+
+gloss:hasParentSection a owl:TransitiveProperty ;
+  owl:inverseOf gloss:hasChildSection ;
+  rdfs:domain gloss:Section ;
+  rdfs:range gloss:Section ;
+  rdfs:label "has parent section"@en ;
+  rdfs:comment """
+    Inverse of hasChildSection. Transitive: a section inherits membership
+    from all its ancestors. Used for upward traversal in SPARQL queries.
+  """@en .
+
+gloss:sectionOrdering a owl:ObjectProperty ;
+  rdfs:domain gloss:Section ;
+  rdfs:range skos:Concept ;
+  rdfs:label "section ordering"@en ;
+  rdfs:comment "Per-section ordering override; if absent, inherits dataset default."@en .
+
+# ════════════════════════════════════════════════════════════════════════════
+# MODULE: gloss — verbatim body of ontologies/gloss.ttl
+# ════════════════════════════════════════════════════════════════════════════
 
 # ══════════════════════════════════════════════════════════════════════════
 # CLASSES
@@ -221,15 +609,6 @@ gloss:ConceptSource a owl:Class ;
     (identical/modified/...), and an origin citation.
   """@en .
 
-gloss:Reference a owl:Class ;
-  rdfs:label "Reference"@en ;
-  rdfs:comment """
-    A typed reference to an item within a collection. Used for domain
-    classification (ManagedConceptData#domains) and typed references
-    (ConceptData#references). For bibliographic citations, use gloss:Citation.
-    For concept links in relationships, use gloss:ConceptRef.
-  """@en .
-
 gloss:RelatedConcept a owl:Class ;
   rdfs:label "Related Concept"@en ;
   rdfs:comment """
@@ -361,24 +740,6 @@ gloss:NonVerbalRepresentation a owl:Class ;
     (ISO 10241-1 §6.5).
   """@en .
 
-
-gloss:Citation a owl:Class ;
-  rdfs:label "Citation"@en ;
-  rdfs:comment """
-    A bibliographic citation. The ref field is always a structured CitationRef
-    hash (source + id + optional version). Never a plain string in V3.
-    Used as the origin of ConceptSource.
-    Corresponds to Citation in glossarist-ruby.
-  """@en .
-
-gloss:CitationRef a owl:Class ;
-  rdfs:label "Citation Reference"@en ;
-  rdfs:comment """
-    Inner reference of a Citation — always a structured hash with source,
-    id, and optional version. Never a plain string in V3.
-    Corresponds to Citation::Ref in glossarist-ruby.
-  """@en .
-
 gloss:ConceptRef a owl:Class ;
   rdfs:label "Concept Reference"@en ;
   rdfs:comment """
@@ -386,28 +747,6 @@ gloss:ConceptRef a owl:Class ;
     Has source, id, and optional text. No version, locality, or link.
     Used as the ref of RelatedConcept.
     Corresponds to ConceptRef in glossarist-ruby.
-  """@en .
-
-gloss:Locality a owl:Class ;
-  rdfs:label "Locality"@en ;
-  rdfs:comment "A locality within a cited document (section, clause, page, etc.)."@en .
-
-# ── Dataset Register Layer ────────────────────────────────────────────────
-
-gloss:DatasetRegister a owl:Class ;
-  rdfs:label "Dataset Register"@en ;
-  rdfs:comment """
-    Self-describing dataset metadata (register.yaml). Each dataset directory
-    contains a register.yaml that carries identity, structure, and relationship
-    metadata. Corresponds to DatasetRegister in the Lutaml model.
-  """@en .
-
-gloss:Section a owl:Class ;
-  rdfs:label "Section"@en ;
-  rdfs:comment """
-    A structural division within a dataset. Sections can be hierarchical:
-    a section may contain child sections (e.g. Part > Section > Subsection)
-    via gloss:hasChildSection.
   """@en .
 
 # ══════════════════════════════════════════════════════════════════════════
@@ -881,7 +1220,7 @@ gloss:pronunciationSystem a owl:DatatypeProperty ;
   rdfs:comment "ISO 24229 conversion system code or simple identifier (e.g. IPA)."@en .
 
 # ══════════════════════════════════════════════════════════════════════════
-# OBJECT PROPERTIES — Relationship / Reference (unified)
+# OBJECT PROPERTIES — Relationship (RelatedConcept)
 # ══════════════════════════════════════════════════════════════════════════
 
 gloss:relationshipType a owl:ObjectProperty ;
@@ -902,37 +1241,7 @@ gloss:relationshipRef a owl:ObjectProperty ;
   rdfs:label "relationship reference"@en ;
   rdfs:comment "Reference for the related concept (source + id)."@en .
 
-# ── Reference (typed classification — domains, typed references) ────────
-
-gloss:source a owl:DatatypeProperty ;
-  rdfs:domain gloss:Reference ;
-  rdfs:range xsd:string ;
-  rdfs:label "source"@en ;
-  rdfs:comment "Collection identifier (document series, termbase, vocabulary)."@en .
-
-gloss:refId a owl:DatatypeProperty ;
-  rdfs:domain gloss:Reference ;
-  rdfs:range xsd:string ;
-  rdfs:label "reference identifier"@en ;
-  rdfs:comment "Item identifier within the collection (document ID, concept ID)."@en .
-
-gloss:refVersion a owl:DatatypeProperty ;
-  rdfs:domain gloss:Reference ;
-  rdfs:range xsd:string ;
-  rdfs:label "reference version"@en ;
-  rdfs:comment "Version of the item or collection."@en .
-
-gloss:refLink a owl:DatatypeProperty ;
-  rdfs:domain gloss:Reference ;
-  rdfs:range xsd:anyURI ;
-  rdfs:label "reference link"@en ;
-  rdfs:comment "URL link to the source document or concept."@en .
-
-gloss:refType a owl:DatatypeProperty ;
-  rdfs:domain gloss:Reference ;
-  rdfs:range xsd:string ;
-  rdfs:label "reference type"@en ;
-  rdfs:comment "Type qualifier: local, designation, urn, domain."@en .
+# ── Reference cross-links (concept side) ────────────────────────────────
 
 gloss:urn a owl:DatatypeProperty ;
   rdfs:domain [
@@ -952,14 +1261,8 @@ gloss:urn a owl:DatatypeProperty ;
     as concept URN resolution.
   """@en .
 
-gloss:term a owl:DatatypeProperty ;
-  rdfs:domain gloss:Reference ;
-  rdfs:range xsd:string ;
-  rdfs:label "term"@en ;
-  rdfs:comment "Term text when referencing a concept."@en .
-
 # ══════════════════════════════════════════════════════════════════════════
-# OBJECT PROPERTIES — Source
+# OBJECT PROPERTIES — ConceptSource
 # ══════════════════════════════════════════════════════════════════════════
 
 gloss:sourceId a owl:DatatypeProperty ;
@@ -1006,74 +1309,6 @@ gloss:sourcedFrom a owl:ObjectProperty ;
     terminal. When present, status and modification describe how
     origin relates to these upstream sources.
   """@en .
-
-# ── Citation resolution ────────────────────────────────────────────────────
-#
-# An inline `{{cite:id}}` mention in a concept's text
-# resolves to a Citation (ConceptSource#origin) in the same
-# concept's sources list. The resolution is deployment-
-# dependent:
-#
-#   1. Self-contained: the inline Citation is rendered as a
-#      flat citation (the source's origin.ref, locality, link).
-#   2. Co-deployed: if the deployment has a bibliographic
-#      dataset registered under the same `Citation::Ref.source`
-#      (e.g. 'bibliography:ISO'), the citation is resolved to
-#      the rich bibliographic record. The inline locality
-#      (if any) is shown as the specific point of reference.
-#   3. External: a URI form (e.g. `urn:iso:std:iso:7301:2024`)
-#      with no co-deployed match renders as the URI as a link.
-#
-# The Reference data structure (extracted by glossarist-js or
-# glossarist-ruby) carries the URI/lookupKey/cite-key;
-# resolution against the deployment's bibliography registry
-# happens at render time.
-
-# ── Citation properties ────────────────────────────────────────────────────
-
-gloss:hasCitationRef a owl:ObjectProperty ;
-  rdfs:domain gloss:Citation ;
-  rdfs:range gloss:CitationRef ;
-  rdfs:label "has citation ref"@en ;
-  rdfs:comment "Structured inner reference (source + id + optional version)."@en .
-
-gloss:hasCitationLocality a owl:ObjectProperty ;
-  rdfs:domain gloss:Citation ;
-  rdfs:range gloss:Locality ;
-  rdfs:label "has citation locality"@en ;
-  rdfs:comment "Locality within the cited document."@en .
-
-gloss:citationOriginal a owl:DatatypeProperty ;
-  rdfs:domain gloss:Citation ;
-  rdfs:range xsd:string ;
-  rdfs:label "citation original"@en ;
-  rdfs:comment "Pre-parsed original citation text."@en .
-
-gloss:hasCustomLocality a owl:ObjectProperty ;
-  rdfs:domain gloss:Citation ;
-  rdfs:range gloss:CustomLocality ;
-  rdfs:label "has custom locality"@en ;
-  rdfs:comment "Custom name-value locality pairs."@en .
-
-# ── CitationRef properties ────────────────────────────────────────────────
-
-gloss:citationRefSource a owl:DatatypeProperty ;
-  rdfs:domain gloss:CitationRef ;
-  rdfs:range xsd:string ;
-  rdfs:label "citation ref source"@en ;
-  rdfs:comment "Document series or termbase (e.g. ISO, IEC)."@en .
-
-gloss:citationRefId a owl:DatatypeProperty ;
-  rdfs:domain gloss:CitationRef ;
-  rdfs:range xsd:string ;
-  rdfs:label "citation ref identifier"@en ;
-  rdfs:comment "Document identifier within the series."@en .
-
-gloss:citationRefVersion a owl:DatatypeProperty ;
-  rdfs:domain gloss:CitationRef ;
-  rdfs:range xsd:string ;
-  rdfs:label "citation ref version"@en ;
-  rdfs:comment "Version of the document."@en .
 
 # ── ConceptRef properties ────────────────────────────────────────────────
 
@@ -1124,33 +1359,6 @@ gloss:ellipsis a owl:DatatypeProperty ;
     beyond completeness: partial.
   """@en .
 
-# ── CustomLocality ─────────────────────────────────────────────────────────
-
-gloss:CustomLocality a owl:Class ;
-  rdfs:label "Custom Locality"@en ;
-  rdfs:comment "A custom name-value locality pair within a citation."@en .
-
-gloss:customLocalityName a owl:DatatypeProperty ;
-  rdfs:domain gloss:CustomLocality ;
-  rdfs:range xsd:string ;
-  rdfs:label "custom locality name"@en .
-
-gloss:customLocalityValue a owl:DatatypeProperty ;
-  rdfs:domain gloss:CustomLocality ;
-  rdfs:range xsd:string ;
-  rdfs:label "custom locality value"@en .
-
-gloss:citationLink a owl:DatatypeProperty ;
-  rdfs:domain gloss:Citation ;
-  rdfs:range xsd:anyURI ;
-  rdfs:label "citation link"@en ;
-  rdfs:comment "URL link to the source document."@en .
-
-gloss:hasLocality a owl:ObjectProperty ;
-  rdfs:domain gloss:Reference ;
-  rdfs:range gloss:Locality ;
-  rdfs:label "has locality"@en .
-
 # ══════════════════════════════════════════════════════════════════════════
 # OBJECT PROPERTIES — Date
 # ══════════════════════════════════════════════════════════════════════════
@@ -1193,29 +1401,6 @@ gloss:representationText a owl:DatatypeProperty ;
   rdfs:range xsd:string ;
   rdfs:label "representation text"@en ;
   rdfs:comment "Alt text or description of the representation."@en .
-
-
-# ══════════════════════════════════════════════════════════════════════════
-# OBJECT PROPERTIES — Locality
-# ══════════════════════════════════════════════════════════════════════════
-
-gloss:localityType a owl:DatatypeProperty ;
-  rdfs:domain gloss:Locality ;
-  rdfs:range xsd:string ;
-  rdfs:label "locality type"@en ;
-  rdfs:comment "Type of locality: section, clause, page, etc."@en .
-
-gloss:referenceFrom a owl:DatatypeProperty ;
-  rdfs:domain gloss:Locality ;
-  rdfs:range xsd:string ;
-  rdfs:label "reference from"@en ;
-  rdfs:comment "Starting point of the locality reference."@en .
-
-gloss:referenceTo a owl:DatatypeProperty ;
-  rdfs:domain gloss:Locality ;
-  rdfs:range xsd:string ;
-  rdfs:label "reference to"@en ;
-  rdfs:comment "Ending point of the locality reference (for ranges)."@en .
 
 # ══════════════════════════════════════════════════════════════════════════
 # OBJECT PROPERTIES — Grammar
@@ -1385,155 +1570,6 @@ gloss:shortFormFor a owl:ObjectProperty ;
   rdfs:range gloss:Designation ;
   rdfs:label "short form for"@en ;
   rdfs:comment "This designation is a short form of the target designation."@en .
-
-# ══════════════════════════════════════════════════════════════════════════
-# DATAPROPERTIES — Dataset Register
-# ══════════════════════════════════════════════════════════════════════════
-
-gloss:datasetId a owl:DatatypeProperty ;
-  rdfs:domain gloss:DatasetRegister ;
-  rdfs:range xsd:string ;
-  rdfs:label "dataset id"@en ;
-  rdfs:comment "Dataset identifier, unique within the deployment."@en .
-
-gloss:datasetRef a owl:DatatypeProperty ;
-  rdfs:domain gloss:DatasetRegister ;
-  rdfs:range xsd:string ;
-  rdfs:label "dataset ref"@en ;
-  rdfs:comment "Publication reference string (e.g. OIML V 1:2022)."@en .
-
-gloss:datasetYear a owl:DatatypeProperty ;
-  rdfs:domain gloss:DatasetRegister ;
-  rdfs:range xsd:integer ;
-  rdfs:label "dataset year"@en ;
-  rdfs:comment "Publication year."@en .
-
-gloss:datasetUrn a owl:DatatypeProperty ;
-  rdfs:domain gloss:DatasetRegister ;
-  rdfs:range xsd:anyURI ;
-  rdfs:label "dataset URN"@en ;
-  rdfs:comment "Primary URN for the dataset."@en .
-
-gloss:datasetUrnAlias a owl:DatatypeProperty ;
-  rdfs:domain gloss:DatasetRegister ;
-  rdfs:range xsd:anyURI ;
-  rdfs:label "dataset URN alias"@en ;
-  rdfs:comment "Additional URN patterns for resolution."@en .
-
-gloss:datasetRefAlias a owl:DatatypeProperty ;
-  rdfs:domain gloss:DatasetRegister ;
-  rdfs:range xsd:string ;
-  rdfs:label "dataset ref alias"@en ;
-  rdfs:comment "Alternative publication references."@en .
-
-gloss:datasetStatus a owl:DatatypeProperty ;
-  rdfs:domain gloss:DatasetRegister ;
-  rdfs:range xsd:string ;
-  rdfs:label "dataset status"@en ;
-  rdfs:comment "Dataset lifecycle status: current, superseded, or retired."@en .
-
-gloss:supersedesDataset a owl:DatatypeProperty ;
-  rdfs:domain gloss:DatasetRegister ;
-  rdfs:range xsd:string ;
-  rdfs:label "supersedes dataset"@en ;
-  rdfs:comment "ID of the dataset edition that this one supersedes."@en .
-
-gloss:owner a owl:DatatypeProperty ;
-  rdfs:domain gloss:DatasetRegister ;
-  rdfs:range xsd:string ;
-  rdfs:label "owner"@en ;
-  rdfs:comment "Owning organization (e.g. ISO, IEC, OIML)."@en .
-
-gloss:sourceRepo a owl:DatatypeProperty ;
-  rdfs:domain gloss:DatasetRegister ;
-  rdfs:range xsd:anyURI ;
-  rdfs:label "source repository"@en ;
-  rdfs:comment "URL of the source repository."@en .
-
-gloss:datasetLanguage a owl:DatatypeProperty ;
-  rdfs:domain gloss:DatasetRegister ;
-  rdfs:range xsd:string ;
-  rdfs:label "dataset language"@en ;
-  rdfs:comment "ISO 639-2 language code available in this dataset."@en .
-
-gloss:languageOrder a owl:DatatypeProperty ;
-  rdfs:domain gloss:DatasetRegister ;
-  rdfs:range xsd:string ;
-  rdfs:label "language order"@en ;
-  rdfs:comment "Preferred display order for languages."@en .
-
-gloss:hasSection a owl:ObjectProperty ;
-  rdfs:domain gloss:DatasetRegister ;
-  rdfs:range gloss:Section ;
-  rdfs:label "has section"@en ;
-  rdfs:comment "Top-level section in the dataset's hierarchical section tree."@en .
-
-gloss:hasDefaultOrdering a owl:ObjectProperty ;
-  rdfs:domain gloss:DatasetRegister ;
-  rdfs:range skos:Concept ;
-  rdfs:label "default ordering"@en ;
-  rdfs:comment "Default concept ordering method for the dataset."@en .
-
-gloss:datasetDescription a owl:DatatypeProperty ;
-  rdfs:domain gloss:DatasetRegister ;
-  rdfs:range xsd:string ;
-  rdfs:label "dataset description"@en ;
-  rdfs:comment "Localized dataset description."@en .
-
-gloss:aboutPath a owl:DatatypeProperty ;
-  rdfs:domain gloss:DatasetRegister ;
-  rdfs:range xsd:string ;
-  rdfs:label "about path"@en ;
-  rdfs:comment "Localized path to about-page document."@en .
-
-gloss:logo a owl:DatatypeProperty ;
-  rdfs:domain gloss:DatasetRegister ;
-  rdfs:range xsd:anyURI ;
-  rdfs:label "logo"@en ;
-  rdfs:comment "Relative path to the dataset logo image."@en .
-
-# ══════════════════════════════════════════════════════════════════════════
-# DATAPROPERTIES — Section
-# ══════════════════════════════════════════════════════════════════════════
-
-gloss:sectionId a owl:DatatypeProperty ;
-  rdfs:domain gloss:Section ;
-  rdfs:range xsd:string ;
-  rdfs:label "section id"@en ;
-  rdfs:comment "Section identifier used in concept references and URL routing."@en .
-
-gloss:sectionName a owl:DatatypeProperty ;
-  rdfs:domain gloss:Section ;
-  rdfs:range xsd:string ;
-  rdfs:label "section name"@en ;
-  rdfs:comment "Localized section title."@en .
-
-gloss:hasChildSection a owl:TransitiveProperty ;
-  owl:inverseOf gloss:hasParentSection ;
-  rdfs:domain gloss:Section ;
-  rdfs:range gloss:Section ;
-  rdfs:label "has child section"@en ;
-  rdfs:comment """
-    Hierarchical containment — parent section contains child sections.
-    Transitive: selecting a parent section includes all descendants.
-    This enables cascading membership at any depth (Part > Section > Subsection).
-  """@en .
-
-gloss:hasParentSection a owl:TransitiveProperty ;
-  owl:inverseOf gloss:hasChildSection ;
-  rdfs:domain gloss:Section ;
-  rdfs:range gloss:Section ;
-  rdfs:label "has parent section"@en ;
-  rdfs:comment """
-    Inverse of hasChildSection. Transitive: a section inherits membership
-    from all its ancestors. Used for upward traversal in SPARQL queries.
-  """@en .
-
-gloss:sectionOrdering a owl:ObjectProperty ;
-  rdfs:domain gloss:Section ;
-  rdfs:range skos:Concept ;
-  rdfs:label "section ordering"@en ;
-  rdfs:comment "Per-section ordering override; if absent, inherits dataset default."@en .
 
 # ── Non-Concept Entities (ISO 10241-1 §6.5) ───────────────────────────
 

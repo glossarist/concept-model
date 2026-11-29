@@ -10,6 +10,9 @@ module Glossarist
       ROOT = Pathname.new(GEM_ROOT).expand_path
 
       ONTOLOGY            = ROOT / "ontologies/glossarist.ttl"
+      CORE_ONTOLOGY       = ROOT / "ontologies/core.ttl"
+      GLOSS_ONTOLOGY      = ROOT / "ontologies/gloss.ttl"
+      MODULE_ONTOLOGIES   = [CORE_ONTOLOGY, GLOSS_ONTOLOGY].freeze
       SHACL               = ROOT / "ontologies/shapes/glossarist.shacl.ttl"
       TAXONOMIES_DIR      = ROOT / "ontologies/taxonomies"
       ONTOLOGIES_DIR      = ROOT / "ontologies"

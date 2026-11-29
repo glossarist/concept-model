@@ -13,12 +13,31 @@ A comprehensive OWL ontology for the [Glossarist concept model](https://github.c
 | `dcterms:` | `http://purl.org/dc/terms/` | Language, bibliographic citation |
 | `prov:` | `http://www.w3.org/ns/prov#` | Source provenance |
 
+## Module split
+
+The ontology is organized in two modules with a one-way dependency:
+
+| Module | IRI | File | Scope |
+|--------|-----|------|-------|
+| **core** | `https://www.glossarist.org/ontologies/glossarist/core` | `core.ttl` | Deployment-independent register machinery: registers/datasets (`DatasetRegister`), sections, typed item references (`Reference`), and citation provenance (`Citation`, `CitationRef`, `Locality`, `CustomLocality`). Stands alone. |
+| **gloss** | `https://www.glossarist.org/ontologies/glossarist/gloss` | `gloss.ttl` | The glossary concept domain: concepts, localizations, designations, definitions, relations (binary + n-ary concept-system machinery), concept sources, non-verbal entities. `owl:imports` core. |
+
+`glossarist.ttl` is the **flattened combination** of both modules under the
+single `https://www.glossarist.org/ontologies/glossarist` IRI; single-file
+consumers (concept-browser vendoring, glossarist-ruby sync) keep fetching it
+unchanged. `exe/validate-ontologies` enforces that core references no
+gloss-defined term (the dependency arrow points one way) and that the
+combined artifact stays equal to the union of the modules (modulo the
+per-module ontology headers).
+
 ## File Layout
 
 ```
 ontologies/
 ├── prefixes.ttl                  # Canonical prefix declarations (SSOT for all serializers)
-├── glossarist.ttl                # Core OWL ontology — classes and properties
+├── glossarist.ttl                # Combined ontology (flattened core + gloss) — classes and properties
+├── core.ttl                      # Core module — register machinery (stands alone)
+├── gloss.ttl                     # Gloss module — glossary concept domain (imports core)
 ├── glossarist.context.jsonld     # JSON-LD @context for the namespace
 ├── README.md                     # This file
 ├── reference-docs/               # W3C reference ontology copies
@@ -103,7 +122,7 @@ The ontology separates two orthogonal concerns:
 
 `gloss:ConceptDate` is a MANAGEMENT event with a `gloss:dateType` (accepted, amended, retired, review, review_decision) and optional `gloss:eventDescription`. Review dates are represented as `ConceptDate(type: "review")`, review decisions as `ConceptDate(type: "review_decision", eventDescription: "...")` — not as standalone fields.
 
-## Core Classes
+## Principal Classes (gloss module)
 
 ### Concept Management
 
@@ -196,8 +215,11 @@ Glossarist-specific relationships are defined as `gloss:` properties:
 The SHACL shapes are **generated**, not hand-maintained. They are rendered
 from the same sources that drive the OWL ontology:
 
-- `glossarist.ttl` — classes, properties, `rdfs:domain`/`rdfs:range`
-  (drives `sh:targetClass`, `sh:path`, `sh:datatype`, `sh:class`)
+- `core.ttl` + `gloss.ttl` — the ontology module split; classes,
+  properties, `rdfs:domain`/`rdfs:range` (drives `sh:targetClass`,
+  `sh:path`, `sh:datatype`, `sh:class`). The flattened combination
+  `glossarist.ttl` mirrors their union (enforced by
+  `exe/validate-ontologies`)
 - `shapes/shacl-model.yml` — the SHACL-specific constraint layer OWL
   cannot express: cardinalities, `sh:valuesFrom` scheme bindings,
   `sh:in` enumerations, SPARQL constraints, severities, node co-types,
@@ -216,8 +238,9 @@ bundle exec exe/package-shacl           # write dist/gloss-shacl.ttl (+ .sha256)
 bundle exec exe/package-shacl --check   # CI gate for the packaged artifact
 ```
 
-Regenerate after any `glossarist.ttl` or `shacl-model.yml` edit; both the
-shapes file and `dist/` artifacts are committed and CI checks freshness.
+Regenerate after any `core.ttl`/`gloss.ttl` (or `glossarist.ttl`, or
+`shacl-model.yml`) edit; both the shapes file and `dist/` artifacts are
+committed and CI checks freshness.
 
 ### Validating instance data
 

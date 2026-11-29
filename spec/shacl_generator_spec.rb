@@ -114,9 +114,9 @@ module Glossarist
           expect(sectioned).to contain_exactly(*declared)
         end
 
-        it "reports YAML-declared gloss paths missing from glossarist.ttl as warnings" do
+        it "reports YAML-declared gloss paths missing from the ontology modules as warnings" do
           warnings = described_class.new.warnings_after_render
-          expect(warnings).to all(include("not declared in glossarist.ttl"))
+          expect(warnings).to all(include("not declared in ontologies/core.ttl or ontologies/gloss.ttl"))
         end
       end
 

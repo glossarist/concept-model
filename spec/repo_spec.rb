@@ -15,6 +15,16 @@ module Glossarist
         expect(described_class::ONTOLOGY).to exist
       end
 
+      it "points at the ontology module split" do
+        expect(described_class::CORE_ONTOLOGY.to_s).to end_with("ontologies/core.ttl")
+        expect(described_class::CORE_ONTOLOGY).to exist
+        expect(described_class::GLOSS_ONTOLOGY.to_s).to end_with("ontologies/gloss.ttl")
+        expect(described_class::GLOSS_ONTOLOGY).to exist
+        expect(described_class::MODULE_ONTOLOGIES).to eq(
+          [described_class::CORE_ONTOLOGY, described_class::GLOSS_ONTOLOGY],
+        )
+      end
+
       it "points at the SHACL shapes file" do
         expect(described_class::SHACL.to_s).to end_with("ontologies/shapes/glossarist.shacl.ttl")
         expect(described_class::SHACL).to exist

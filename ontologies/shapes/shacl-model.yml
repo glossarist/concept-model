@@ -1,8 +1,9 @@
 # Glossarist SHACL constraint model
 #
 # Declarative SSOT for the SHACL-specific semantics that OWL cannot
-# express. Consumed by exe/generate-shacl together with
-# ontologies/glossarist.ttl (classes, property domains/ranges) and
+# express. Consumed by exe/generate-shacl together with the ontology
+# module split (ontologies/core.ttl + ontologies/gloss.ttl — classes,
+# property domains/ranges; glossarist.ttl is their flattened mirror) and
 # ontologies/prefixes.ttl (prefix bindings) to produce
 # ontologies/shapes/glossarist.shacl.ttl.
 #
