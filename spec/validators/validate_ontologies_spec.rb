@@ -70,6 +70,39 @@ module Glossarist
           expect(offending).to be_empty
         end
 
+        it "defines the agent machinery in core only" do
+          # concept-model#97 increment 4: Agent/Person/Organization are
+          # register machinery, so they live in the CORE module. No later
+          # module (gloss, units) may define them, and neither later
+          # module may reference them (the generic one-way check above
+          # covers the reference direction for gloss→core terms; this
+          # pins the definition site).
+          agent_terms = %w[
+            https://www.glossarist.org/ontologies/Agent
+            https://www.glossarist.org/ontologies/Person
+            https://www.glossarist.org/ontologies/Organization
+            https://www.glossarist.org/ontologies/agentName
+            https://www.glossarist.org/ontologies/agentRole
+            https://www.glossarist.org/ontologies/agentEmail
+            https://www.glossarist.org/ontologies/agentUri
+            https://www.glossarist.org/ontologies/hasAffiliation
+          ]
+
+          core = RDF::Graph.load(Repo::CORE_ONTOLOGY.to_s)
+          core_defined = agent_terms.select do |term|
+            core.query([RDF::URI(term), nil, nil]).any?
+          end
+          expect(core_defined).to eq(agent_terms)
+
+          [Repo::GLOSS_ONTOLOGY, Repo::UNITS_ONTOLOGY].each do |path|
+            mod = RDF::Graph.load(path.to_s)
+            offending = agent_terms.select do |term|
+              mod.query([RDF::URI(term), nil, nil]).any?
+            end
+            expect(offending).to be_empty, "#{path.basename} defines agent terms: #{offending.join(', ')}"
+          end
+        end
+
         it "detects malformed Turtle when given a broken file", :broken_turtle do
           pending "no hermetic fixture support yet — needs --repo-root flag"
           raise "not implemented"

@@ -1,0 +1,52 @@
+# Organization Schema (concept-model#97 increment 4)
+#
+# Wire format for an organizational agent — the body a contributor acts
+# on behalf of, or the publisher of a register. The SSOT of the
+# deduplicated org nodes glossarist-js's agents emitter writes
+# (foaf:Organization + prov:Organization + prov:Agent) and of
+# glossarist-server's dcat:Dataset publisher (foaf:Agent + foaf:name +
+# foaf:homepage). Field names follow the lutaml model
+# (models/agents/Organization.lutaml; shared payload on the abstract
+# Agent base).
+
+$schema: "http://json-schema.org/draft-07/schema#"
+$id: "https://glossarist.org/concept-model/v3/organization"
+title: Organization
+description: An organizational agent in a register-build context
+  (contributor's affiliation or register publisher).
+
+type: object
+required:
+  - name
+additionalProperties: false
+
+properties:
+  name:
+    type: string
+    description: >-
+      Full name of the organization (foaf:name in the emitted org
+      nodes; glossarist-server's dcat publisher carries the same
+      predicate).
+
+  role:
+    type: string
+    enum: [contributor, maintainer, publisher]
+    description: >-
+      The organization's role in the register-build context (Agent#role)
+      — publisher for the body issuing the register. Serialized as a
+      skos:Concept IRI of the gloss:agentRole scheme.
+
+  email:
+    type: string
+    format: idn-email
+    description: >-
+      Contact email (Agent#email — optional contact point on the Agent
+      base; not yet emitted by any organization emitter).
+
+  url:
+    type: string
+    format: uri
+    description: >-
+      Organizational homepage (glossarist-server's dcat publisher
+      carries it as foaf:homepage; persons carry the same field as
+      rdfs:seeAlso). Serialized as gloss:agentUri.

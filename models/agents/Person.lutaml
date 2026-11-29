@@ -1,0 +1,45 @@
+class Person < Agent {
+  definition {
+    A human agent contributing to a register (concept-model#97
+    increment 4). Core-module class per #97's core inventory; gloss and
+    units must not reference it upward.
+
+    Field alignment decisions (concept-browser Contributor,
+    src/config/types.ts → this model; the fields shared with every
+    agent live on the abstract Agent base):
+      name         → inherited (Agent#name)
+      role         → inherited (Agent#role → gloss:agentRole taxonomy)
+      email        → inherited (Agent#email)
+      url          → inherited (Agent#url)
+      organization → affiliation (see below)
+
+    organization mapping: site-config contributors carry the
+    organization as a plain STRING (the display name). The SSOT form is
+    the structured link: affiliation → Organization. The emitter
+    resolves the string by slugifying it into an org IRI
+    (agentsToQuads deduplicates orgs by slug), links the person with
+    prov:actedOnBehalfOf, and types the org node foaf:Organization +
+    prov:Organization + prov:Agent. Wire format keeps the string
+    (schemas/v3/agent.yaml property `organization`) — the flattening to
+    a linked node happens at RDF emission, not in authoring.
+
+    External-vocabulary alignment (mapping, not restating; foaf/prov
+    stay external per the #104 qudt rule): gloss:Person
+    rdfs:subClassOf gloss:Agent, foaf:Person, and prov:Person — exactly
+    the triple typing the browser emitter writes
+    (foaf:Person + prov:Person + prov:Agent, the last via the Agent
+    superclass).
+
+    Deliberately NOT modeled: orcid — the increment brief names it, but
+    no emitter or provenance record carries an ORCID today (verified
+    workspace-wide); add the field when a consumer emits one.
+  }
+  +affiliation: Organization [0..1] {
+    definition {
+      The organization this person acts on behalf of
+      (concept-browser Contributor#organization, string form; glossarist-js
+      agentsToQuads emits prov:actedOnBehalfOf). Absent for
+      unaffiliated contributors.
+    }
+  }
+}

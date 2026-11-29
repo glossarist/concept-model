@@ -1,0 +1,43 @@
+# Agent Role Taxonomy
+#
+# SKOS ConceptScheme for an Agent's role in a register-build context
+# (concept-model#97 increment 4). Three values: contributor (supplied
+# content), maintainer (governs the register), publisher (issues the
+# register).
+#
+# Consumers: concept-browser site-config contributors (Contributor#role,
+# emitted today as free-text dcterms:description — this scheme is the
+# migration target), glossarist-server's dcat:Dataset publisher.
+#
+# Source: concept-model#97 core inventory ("core
+# Register/Item/Edition/Status/Source/Agent"); completeness.ttl pattern
+# (#103).
+
+@prefix gloss:   <https://www.glossarist.org/ontologies/> .
+@prefix skos:    <http://www.w3.org/2004/02/skos/core#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+
+gloss:agentRole a skos:ConceptScheme ;
+  skos:prefLabel "Agent Role"@en ;
+  skos:definition "The role an Agent (Person or Organization) plays in a register-build context: contributor, maintainer, or publisher."@en ;
+  dcterms:source <https://www.glossarist.org/schemas/v3/agent> .
+
+<https://www.glossarist.org/ontologies/agentRole/contributor> a skos:Concept ;
+  skos:inScheme gloss:agentRole ;
+  skos:prefLabel "contributor"@en ;
+  skos:definition "Supplied content to the register — terms, definitions, translations, or review input (concept-browser site-config contributors)."@en .
+
+<https://www.glossarist.org/ontologies/agentRole/maintainer> a skos:Concept ;
+  skos:inScheme gloss:agentRole ;
+  skos:prefLabel "maintainer"@en ;
+  skos:definition "Governs the register's ongoing correctness and structure — curates entries, adjudicates review decisions."@en .
+
+<https://www.glossarist.org/ontologies/agentRole/publisher> a skos:Concept ;
+  skos:inScheme gloss:agentRole ;
+  skos:prefLabel "publisher"@en ;
+  skos:definition "Issues the register for public use (glossarist-server's dcat:Dataset publisher; DatasetRegister gloss:owner)."@en .
+
+gloss:agentRole skos:hasTopConcept
+    <https://www.glossarist.org/ontologies/agentRole/contributor> ,
+    <https://www.glossarist.org/ontologies/agentRole/maintainer> ,
+    <https://www.glossarist.org/ontologies/agentRole/publisher> .

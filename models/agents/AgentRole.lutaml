@@ -1,0 +1,33 @@
+enum AgentRole {
+  definition {
+    An Agent's role in a register-build context (concept-model#97
+    increment 4): contributor, maintainer, or publisher.
+
+    Serialized as skos:Concept IRIs of the gloss:agentRole scheme —
+    ontologies/taxonomies/agent-role.ttl (completeness.ttl pattern), so
+    the SHACL shapes bind gloss:agentRole with sh:valuesFrom. The wire
+    format (schemas/v3/agent.yaml, organization.yaml) carries the same
+    three values as a closed enum. concept-browser today emits
+    Contributor#role as free-text dcterms:description; that usage is the
+    migration target, not the normative form.
+  }
+  contributor {
+    definition {
+      Supplied content to the register — terms, definitions,
+      translations, or review input (concept-browser site-config
+      contributors).
+    }
+  }
+  maintainer {
+    definition {
+      Governs the register's ongoing correctness and structure — curates
+      entries, adjudicates review decisions.
+    }
+  }
+  publisher {
+    definition {
+      Issues the register for public use (glossarist-server's dcat:Dataset
+      publisher; DatasetRegister gloss:owner).
+    }
+  }
+}

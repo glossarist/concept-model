@@ -5,8 +5,8 @@
 #
 # The flattened combination of the three ontology modules:
 #   - ontologies/core.ttl  — deployment-independent register machinery
-#     (register/dataset, sections, typed references, citation provenance);
-#     stands alone.
+#     (register/dataset, sections, typed references, citation provenance,
+#     agents); stands alone.
 #   - ontologies/gloss.ttl — the glossary concept domain (concepts,
 #     localizations, designations, definitions, relations, concept
 #     sources, non-verbal entities); imports core.
@@ -138,6 +138,63 @@ gloss:Section a owl:Class ;
     a section may contain child sections (e.g. Part > Section > Subsection)
     via gloss:hasChildSection.
   """@en .
+
+# ── Agent machinery (concept-model#97 increment 4) ────────────────────────
+#
+# The contributor records of the ecosystem: concept-browser emits
+# agents.ttl from site-config contributors (foaf:Person / prov:Organization
+# via glossarist-js's agents emitter) and glossarist-server types its
+# dcat:Dataset publisher as foaf:Agent. Before this module the SSOT had no
+# Agent model, so every consumer reinvented the contributor shape.
+#
+# Mapping-not-restating (the #104 qudt rule applied to foaf/prov): the
+# gloss-local classes below subclass their external counterparts by full
+# IRI — foaf: and prov: are bound in ontologies/prefixes.ttl for
+# serialization, never imported here.
+
+gloss:Agent a owl:Class ;
+  rdfs:subClassOf <http://www.w3.org/ns/prov#Agent> ;
+  rdfs:label "Agent"@en ;
+  rdfs:comment """
+    Abstract agent — a person or organization that contributes to,
+    maintains, or publishes a register. Maps to prov:Agent (external —
+    see http://www.w3.org/ns/prov#Agent); glossarist-server's dcat
+    publisher additionally types instances foaf:Agent
+    (http://xmlns.com/foaf/0.1/Agent). Instance data always types the
+    concrete gloss:Person / gloss:Organization subclasses. Field
+    structure follows the concept-browser contributor record
+    (Contributor: name, role, organization, url, email) and the shared
+    properties carry gloss-local names (agentName, agentRole, agentEmail,
+    agentUri) per the core module's domain-scoped convention. The lutaml
+    model is models/agents/Agent.lutaml.
+  """@en ;
+  rdfs:seeAlso <http://xmlns.com/foaf/0.1/Agent> .
+
+gloss:Person a owl:Class ;
+  rdfs:subClassOf gloss:Agent , <http://xmlns.com/foaf/0.1/Person> , <http://www.w3.org/ns/prov#Person> ;
+  rdfs:label "Person"@en ;
+  rdfs:comment """
+    A human agent — a register contributor. Maps to foaf:Person and
+    prov:Person (external), mirroring exactly the triple typing the
+    browser emitter writes (foaf:Person + prov:Person + prov:Agent; the
+    last via the gloss:Agent superclass). Role values come from the
+    gloss:agentRole taxonomy (ontologies/taxonomies/agent-role.ttl).
+    The lutaml model is models/agents/Person.lutaml.
+  """@en ;
+  rdfs:seeAlso <http://xmlns.com/foaf/0.1/Person> , <http://www.w3.org/ns/prov#Person> .
+
+gloss:Organization a owl:Class ;
+  rdfs:subClassOf gloss:Agent , <http://xmlns.com/foaf/0.1/Organization> , <http://www.w3.org/ns/prov#Organization> ;
+  rdfs:label "Organization"@en ;
+  rdfs:comment """
+    An organizational agent — the body a contributor acts on behalf of,
+    or the publisher of a register. Maps to foaf:Organization and
+    prov:Organization (external), the typing the browser emitter writes
+    for deduplicated org nodes. glossarist-server's dcat publisher types
+    its org foaf:Agent — covered by the prov:Agent chain via gloss:Agent.
+    The lutaml model is models/agents/Organization.lutaml.
+  """@en ;
+  rdfs:seeAlso <http://xmlns.com/foaf/0.1/Organization> , <http://www.w3.org/ns/prov#Organization> .
 
 # ══════════════════════════════════════════════════════════════════════════
 # OBJECT/DATATYPE PROPERTIES — Reference (typed classification)
@@ -448,6 +505,54 @@ gloss:sectionOrdering a owl:ObjectProperty ;
   rdfs:range skos:Concept ;
   rdfs:label "section ordering"@en ;
   rdfs:comment "Per-section ordering override; if absent, inherits dataset default."@en .
+
+# ══════════════════════════════════════════════════════════════════════════
+# OBJECT/DATATYPE PROPERTIES — Agent
+# ══════════════════════════════════════════════════════════════════════════
+#
+# Shared payload carries the gloss:Agent domain (both concrete subclasses
+# inherit it); the domain-scoped names follow the core convention
+# (datasetId, sectionId → agentName, agentEmail, ...) and avoid collision
+# with the gloss module's gloss:uri / gloss:role (Concept URI /
+# FigureImage variant role). foaf/prov counterpart predicates stay
+# external — named in the comments, never restated.
+
+gloss:agentName a owl:DatatypeProperty ;
+  rdfs:domain gloss:Agent ;
+  rdfs:range xsd:string ;
+  rdfs:label "agent name"@en ;
+  rdfs:comment "Full name of the agent (concept-browser Contributor#name, the only required contributor field). Serialized as foaf:name (external — http://xmlns.com/foaf/0.1/name)."@en .
+
+gloss:agentRole a owl:ObjectProperty ;
+  rdfs:domain gloss:Agent ;
+  rdfs:range skos:Concept ;
+  rdfs:label "agent role"@en ;
+  rdfs:comment """
+    The agent's role in a register-build context: contributor,
+    maintainer, or publisher — skos:Concept IRIs of the gloss:agentRole
+    scheme (ontologies/taxonomies/agent-role.ttl; completeness.ttl
+    pattern). concept-browser today emits Contributor#role as a
+    free-text dcterms:description; this taxonomy is the migration
+    target. Same name-as-scheme convention as gloss:completeness.
+  """@en .
+
+gloss:agentEmail a owl:DatatypeProperty ;
+  rdfs:domain gloss:Agent ;
+  rdfs:range xsd:string ;
+  rdfs:label "agent email"@en ;
+  rdfs:comment "Contact email (concept-browser Contributor#email). Serialized as foaf:mbox (external — http://xmlns.com/foaf/0.1/mbox) with the mailto: scheme."@en .
+
+gloss:agentUri a owl:DatatypeProperty ;
+  rdfs:domain gloss:Agent ;
+  rdfs:range xsd:anyURI ;
+  rdfs:label "agent URI"@en ;
+  rdfs:comment "Web address for the agent — personal or organizational homepage (concept-browser Contributor#url → rdfs:seeAlso on persons; glossarist-server's dcat publisher → foaf:homepage, external — http://xmlns.com/foaf/0.1/homepage)."@en .
+
+gloss:hasAffiliation a owl:ObjectProperty ;
+  rdfs:domain gloss:Person ;
+  rdfs:range gloss:Organization ;
+  rdfs:label "has affiliation"@en ;
+  rdfs:comment "The organization a person acts on behalf of (concept-browser Contributor#organization — a string in the wire format, resolved by slug into a gloss:Organization node at emission). Serialized as prov:actedOnBehalfOf (external — http://www.w3.org/ns/prov#actedOnBehalfOf)."@en .
 
 # ════════════════════════════════════════════════════════════════════════════
 # MODULE: gloss — verbatim body of ontologies/gloss.ttl

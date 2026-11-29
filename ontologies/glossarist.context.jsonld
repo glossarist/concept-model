@@ -61,6 +61,9 @@
     "Locality":            "gloss:Locality",
     "DatasetRegister":     "gloss:DatasetRegister",
     "Section":             "gloss:Section",
+    "Agent":               "gloss:Agent",
+    "Person":              "gloss:Person",
+    "Organization":        "gloss:Organization",
 
     "identifier":          { "@id": "gloss:identifier",    "@type": "xsd:string" },
     "uri":                 { "@id": "gloss:uri",           "@type": "xsd:anyURI" },
@@ -297,6 +300,12 @@
     "hasChildSection":     { "@id": "gloss:hasChildSection",  "@type": "@id" },
     "hasParentSection":    { "@id": "gloss:hasParentSection", "@type": "@id" },
     "sectionOrdering":     { "@id": "gloss:sectionOrdering",  "@type": "@id" },
+
+    "agentName":           { "@id": "gloss:agentName",        "@type": "xsd:string" },
+    "agentRole":           { "@id": "gloss:agentRole",        "@type": "@id" },
+    "agentEmail":          { "@id": "gloss:agentEmail",       "@type": "xsd:string" },
+    "agentUri":            { "@id": "gloss:agentUri",         "@type": "xsd:anyURI" },
+    "hasAffiliation":      { "@id": "gloss:hasAffiliation",   "@type": "@id" },
 
     "Unit":                "gloss:Unit",
     "QuantityKind":        "gloss:QuantityKind",
