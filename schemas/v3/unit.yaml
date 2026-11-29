@@ -1,0 +1,134 @@
+# Unit Schema (unitsdb-aligned; concept-model#97 increment 2)
+#
+# Wire format for a unit register item (item class "unit" in
+# glossarist-server src/items.ts). Field names follow the lutaml model
+# (models/units/Unit.lutaml) and unitsdb's units-schema.yaml; see the
+# model for per-field alignment decisions.
+#
+# A unit document is a standalone register entity (figure.yaml pattern),
+# not a concept envelope. Multilingual strings key by ISO 639-2 codes
+# (eng/fra — the tenant convention; unitsdb's 639-1 en/fr map to these).
+
+$schema: "http://json-schema.org/draft-07/schema#"
+$id: "https://glossarist.org/concept-model/v3/unit"
+title: Unit
+description: A unit of measurement register item (unitsdb/QUDT-aligned).
+
+type: object
+required:
+  - id
+  - name
+additionalProperties: false
+
+properties:
+  id:
+    type: string
+    description: >-
+      Management identifier. Convention: the UnitsML code
+      (unitsdb identifiers[type=unitsml], e.g. "u:ampere").
+
+  name:
+    type: object
+    description: Multilingual unit name (unitsdb names[]; French from
+      BIPM via the SI Digital Framework). Keys are ISO 639-2 codes.
+    propertyNames:
+      pattern: "^[a-z]{3}$"
+    additionalProperties:
+      type: string
+
+  symbol:
+    type: string
+    description: Canonical symbol (SI Brochure; unitsdb symbols[].unicode),
+      e.g. "A" for ampere.
+
+  notations:
+    type: array
+    description: >-
+      External scheme codes (unitsdb identifiers[]: nist, unitsml, ucum, si-digital-framework). Serialized as skos:notation.
+    items:
+      type: string
+
+  exact_matches:
+    type: array
+    description: IRIs of aligned external counterparts (qudt:Unit, SI
+      Digital Framework). Serialized as skos:exactMatch — the mapping-
+      not-restating mechanism for the external QUDT vocabulary.
+    items:
+      type: string
+      format: uri
+
+  quantity_kinds:
+    type: array
+    description: Quantity kinds this unit measures (unitsdb
+      quantity_references[]; QUDT qudt:hasQuantityKind).
+    items:
+      $ref: "#/$defs/item_ref"
+
+  prefixes:
+    type: array
+    description: Unit prefixes applicable when forming multiples and
+      submultiples of this unit (QUDT qudt:applicablePrefix).
+    items:
+      $ref: "#/$defs/item_ref"
+
+  dimension:
+    $ref: "#/$defs/item_ref"
+    description: Dimension vector of the unit (QUDT
+      qudt:hasDimensionVector). Optional — derivable from the unit's
+      composition where absent.
+
+  root:
+    type: boolean
+    description: Whether this unit is a root (base) unit in its system
+      (unitsdb root).
+
+  references:
+    type: array
+    description: External references and citations (unitsdb references[]).
+    items:
+      $ref: "#/$defs/reference"
+
+$defs:
+  item_ref:
+    type: object
+    description: Reference to another units-module register item
+      (unit, quantity kind, prefix, or dimension document). source is
+      the register id when the target lives in another register.
+    required: [id]
+    additionalProperties: false
+    properties:
+      source:
+        type: string
+        description: Register id of the target register (e.g.
+          "si-quantities"); omit for same-register targets.
+      id:
+        type: string
+        description: Target item id (UnitsML code convention).
+
+  reference:
+    type: object
+    description: External reference/citation (unitsdb references[];
+      serialized through the core gloss:Reference machinery).
+    required: [ref_type]
+    additionalProperties: false
+    properties:
+      ref_type:
+        type: string
+        enum: [informative, normative]
+        description: Normativity of the reference (unitsdb type).
+      source:
+        type: string
+        description: >-
+          Authority (unitsdb authority: si-digital-framework,
+          qudt, ucum, nist).
+      id:
+        type: string
+        description: Reference identifier within the authority, where
+          one exists.
+      link:
+        type: string
+        format: uri
+        description: IRI of the referenced resource (unitsdb uri).
+      term:
+        type: string
+        description: Title of the reference (unitsdb title).

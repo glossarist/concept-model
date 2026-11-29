@@ -1,0 +1,99 @@
+class Dimension {
+  definition {
+    A dimension vector over the ISQ base dimensions — the carrier for
+    the "dimension" field of Unit and QuantityKind. Aligned with the
+    unitsdb dimensions-schema.yaml
+    (https://unitsml.org/schemas/dimensions-schema.yaml), which models
+    dimensions as first-class entities with per-component exponents,
+    and with QUDT's dimension vectors
+    (http://qudt.org/vocab/dimensionvector/A0E0L1I0M0H0T0D0 style).
+
+    Field alignment: unitsdb flattens the vector into one optional
+    component field per base dimension (length, mass, time, ...) each
+    carrying {power, symbol}. This model keeps the same flattened
+    fields; each holds the EXPONENT of that base dimension (the
+    symbols L, M, T, I, Θ, N, J are fixed per dimension and documented
+    here rather than duplicated per entry). The nine unitsdb component
+    fields are kept verbatim — including plane_angle (ISO 80000-3
+    supplementary dimension) and currency (unitsdb's ISO 4217
+    monetary-value extension) — so unitsdb dimensions map 1:1.
+
+    RDF: gloss:Dimension (ontologies/units.ttl). Each component is an
+    owl:DatatypeProperty (gloss:dimensionLength etc.). The QUDT
+    dimension-vector IRI stays external and is mapped via references
+    (e.g. an informative reference to
+    http://qudt.org/vocab/dimensionvector/A0E0L1I0M0H0T0D0).
+  }
+  +id: String [1] {
+    definition {
+      Management identifier, dataset-unique. Convention: the UnitsML
+      code (unitsdb identifiers[type=unitsml], e.g. "d:length",
+      NIST id "NISTd1").
+    }
+  }
+  +name: <<BasicDocument>> LocalizedString [1] {
+    definition {
+      Dimension name (unitsdb names[]), e.g. "length".
+    }
+  }
+  +dimensionless: Boolean [0..1] {
+    definition {
+      Whether this is a dimensionless quantity's dimension
+      (unitsdb dimensionless) — all component exponents zero.
+    }
+  }
+  +length: Integer [0..1] {
+    definition {
+      Exponent of the length dimension (symbol L).
+    }
+  }
+  +mass: Integer [0..1] {
+    definition {
+      Exponent of the mass dimension (symbol M).
+    }
+  }
+  +time: Integer [0..1] {
+    definition {
+      Exponent of the time dimension (symbol T).
+    }
+  }
+  +electric_current: Integer [0..1] {
+    definition {
+      Exponent of the electric-current dimension (symbol I).
+    }
+  }
+  +thermodynamic_temperature: Integer [0..1] {
+    definition {
+      Exponent of the thermodynamic-temperature dimension (symbol Θ).
+    }
+  }
+  +amount_of_substance: Integer [0..1] {
+    definition {
+      Exponent of the amount-of-substance dimension (symbol N).
+    }
+  }
+  +luminous_intensity: Integer [0..1] {
+    definition {
+      Exponent of the luminous-intensity dimension (symbol J).
+    }
+  }
+  +plane_angle: Integer [0..1] {
+    definition {
+      Exponent of the plane-angle dimension (unitsdb supplementary
+      component; symbol for the radian measure).
+    }
+  }
+  +currency: Integer [0..1] {
+    definition {
+      Exponent of the currency dimension (unitsdb's ISO 4217
+      monetary-value component).
+    }
+  }
+  +references: <<StandardDocument>> ReferenceToTermbase [0..*] {
+    definition {
+      External references and citations (unitsdb references[] —
+      typically the informative QUDT dimension-vector IRI). Uses the
+      core module's gloss:Reference class.
+    }
+  }
+}

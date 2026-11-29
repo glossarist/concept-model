@@ -1,0 +1,92 @@
+# Unit Prefix Schema (unitsdb-aligned; concept-model#97 increment 2)
+#
+# Wire format for a unit-prefix register item. Field names follow the
+# lutaml model (models/units/UnitPrefix.lutaml) and unitsdb's
+# prefixes-schema.yaml. The multiplier is base^power — derived, never
+# stored (DRY: one fact, one location).
+
+$schema: "http://json-schema.org/draft-07/schema#"
+$id: "https://glossarist.org/concept-model/v3/prefix"
+title: UnitPrefix
+description: A unit prefix (SI decimal / IEC binary) register item
+  (unitsdb/QUDT-aligned).
+
+type: object
+required:
+  - id
+  - name
+  - base
+  - power
+additionalProperties: false
+
+properties:
+  id:
+    type: string
+    description: >-
+      Management identifier. Convention: the UnitsML code
+      (unitsdb identifiers[type=unitsml], e.g. "p:kilo").
+
+  name:
+    type: object
+    description: Prefix name (unitsdb names[]; SI Brochure prefix
+      names). Keys are ISO 639-2 codes.
+    propertyNames:
+      pattern: "^[a-z]{3}$"
+    additionalProperties:
+      type: string
+
+  symbol:
+    type: string
+    description: Prefix symbol (SI Brochure prefix symbols), e.g. "k"
+      for kilo.
+
+  notations:
+    type: array
+    description: External scheme codes (unitsdb identifiers[]).
+      Serialized as skos:notation.
+    items:
+      type: string
+
+  base:
+    type: integer
+    enum: [2, 10]
+    description: >-
+      Base of the multiplier (unitsdb base): 10 for decimal
+      SI prefixes, 2 for binary prefixes.
+
+  power:
+    type: integer
+    description: >-
+      Exponent of the multiplier (unitsdb power): kilo is
+      10^3. The multiplier is base^power.
+
+  references:
+    type: array
+    description: External references and citations (unitsdb references[]).
+    items:
+      $ref: "#/$defs/reference"
+
+$defs:
+  reference:
+    type: object
+    description: External reference/citation (unitsdb references[]).
+    required: [ref_type]
+    additionalProperties: false
+    properties:
+      ref_type:
+        type: string
+        enum: [informative, normative]
+        description: Normativity of the reference (unitsdb type).
+      source:
+        type: string
+        description: Authority (si-digital-framework, qudt, ucum, nist).
+      id:
+        type: string
+        description: Reference identifier within the authority.
+      link:
+        type: string
+        format: uri
+        description: IRI of the referenced resource (unitsdb uri).
+      term:
+        type: string
+        description: Title of the reference (unitsdb title).

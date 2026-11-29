@@ -296,6 +296,32 @@
     "sectionName":         { "@id": "gloss:sectionName",      "@type": "xsd:string" },
     "hasChildSection":     { "@id": "gloss:hasChildSection",  "@type": "@id" },
     "hasParentSection":    { "@id": "gloss:hasParentSection", "@type": "@id" },
-    "sectionOrdering":     { "@id": "gloss:sectionOrdering",  "@type": "@id" }
+    "sectionOrdering":     { "@id": "gloss:sectionOrdering",  "@type": "@id" },
+
+    "Unit":                "gloss:Unit",
+    "QuantityKind":        "gloss:QuantityKind",
+    "UnitPrefix":          "gloss:UnitPrefix",
+    "Dimension":           "gloss:Dimension",
+
+    "unitsId":             { "@id": "gloss:unitsId",          "@type": "xsd:string" },
+    "symbol":              { "@id": "gloss:symbol",           "@type": "xsd:string" },
+    "quantityType":        { "@id": "gloss:quantityType",     "@type": "xsd:string" },
+    "prefixBase":          { "@id": "gloss:prefixBase",       "@type": "xsd:integer" },
+    "prefixPower":         { "@id": "gloss:prefixPower",      "@type": "xsd:integer" },
+    "hasQuantityKind":     { "@id": "gloss:hasQuantityKind",  "@type": "@id" },
+    "applicablePrefix":    { "@id": "gloss:applicablePrefix", "@type": "@id" },
+    "applicableUnit":      { "@id": "gloss:applicableUnit",   "@type": "@id" },
+    "hasDimension":        { "@id": "gloss:hasDimension",     "@type": "@id" },
+    "hasExternalReference": { "@id": "gloss:hasExternalReference", "@type": "@id" },
+    "dimensionless":       { "@id": "gloss:dimensionless",    "@type": "xsd:boolean" },
+    "dimensionLength":     { "@id": "gloss:dimensionLength",  "@type": "xsd:integer" },
+    "dimensionMass":       { "@id": "gloss:dimensionMass",    "@type": "xsd:integer" },
+    "dimensionTime":       { "@id": "gloss:dimensionTime",    "@type": "xsd:integer" },
+    "dimensionElectricCurrent": { "@id": "gloss:dimensionElectricCurrent", "@type": "xsd:integer" },
+    "dimensionThermodynamicTemperature": { "@id": "gloss:dimensionThermodynamicTemperature", "@type": "xsd:integer" },
+    "dimensionAmountOfSubstance": { "@id": "gloss:dimensionAmountOfSubstance", "@type": "xsd:integer" },
+    "dimensionLuminousIntensity": { "@id": "gloss:dimensionLuminousIntensity", "@type": "xsd:integer" },
+    "dimensionPlaneAngle": { "@id": "gloss:dimensionPlaneAngle", "@type": "xsd:integer" },
+    "dimensionCurrency":   { "@id": "gloss:dimensionCurrency", "@type": "xsd:integer" }
   }
 }

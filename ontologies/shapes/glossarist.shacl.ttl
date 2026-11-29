@@ -4,6 +4,7 @@
 # Sources of truth:
 #   - ontologies/core.ttl                 (core module: classes, properties, domains, ranges)
 #   - ontologies/gloss.ttl                (gloss module: classes, properties, domains, ranges)
+#   - ontologies/units.ttl                (units module: units, quantity kinds, prefixes, dimensions)
 #   - ontologies/shapes/shacl-model.yml   (SHACL constraint layer)
 #   - ontologies/prefixes.ttl             (prefix bindings)
 # Regenerate with: bundle exec exe/generate-shacl
@@ -1252,4 +1253,194 @@ gloss:SectionShape a sh:NodeShape ;
   sh:property [
     sh:path gloss:sectionName ;
     sh:datatype xsd:string ;
+  ] .
+# ════════════════════════════════════════════════════════════════════════════
+# Units and quantities shapes (unitsdb / QUDT-aligned, concept-model#97)
+# ════════════════════════════════════════════════════════════════════════════
+
+gloss:UnitShape a sh:NodeShape ;
+  sh:targetClass gloss:Unit ;
+  sh:class skos:Concept ;
+  sh:property [
+    sh:path gloss:unitsId ;
+    sh:datatype xsd:string ;
+    sh:minCount 1 ;
+    sh:maxCount 1 ;
+  ] ;
+  sh:property [
+    sh:path gloss:symbol ;
+    sh:datatype xsd:string ;
+    sh:maxCount 1 ;
+  ] ;
+  sh:property [
+    sh:path gloss:hasDimension ;
+    sh:class gloss:Dimension ;
+    sh:maxCount 1 ;
+  ] ;
+  sh:property [
+    sh:path gloss:hasQuantityKind ;
+    sh:class gloss:QuantityKind ;
+  ] ;
+  sh:property [
+    sh:path gloss:applicablePrefix ;
+    sh:class gloss:UnitPrefix ;
+  ] ;
+  sh:property [
+    sh:path gloss:hasExternalReference ;
+    sh:class gloss:Reference ;
+  ] ;
+  # external path — external scheme codes (nist/unitsml/ucum/ si-digital-framework); not OWL-declared in the units module.
+  sh:property [
+    sh:path skos:notation ;
+  ] ;
+  # external path — the mapping-not-restating hook to qudt:Unit / SI Digital Framework IRIs.
+  sh:property [
+    sh:path skos:exactMatch ;
+  ] .
+
+gloss:QuantityKindShape a sh:NodeShape ;
+  sh:targetClass gloss:QuantityKind ;
+  sh:class skos:Concept ;
+  sh:property [
+    sh:path gloss:unitsId ;
+    sh:datatype xsd:string ;
+    sh:minCount 1 ;
+    sh:maxCount 1 ;
+  ] ;
+  sh:property [
+    sh:path gloss:symbol ;
+    sh:datatype xsd:string ;
+    sh:maxCount 1 ;
+  ] ;
+  sh:property [
+    sh:path gloss:quantityType ;
+    sh:datatype xsd:string ;
+    sh:maxCount 1 ;
+    sh:in ( "base" "derived" ) ;
+  ] ;
+  sh:property [
+    sh:path gloss:hasDimension ;
+    sh:class gloss:Dimension ;
+    sh:minCount 1 ;
+    sh:maxCount 1 ;
+  ] ;
+  sh:property [
+    sh:path gloss:applicableUnit ;
+    sh:class gloss:Unit ;
+  ] ;
+  sh:property [
+    sh:path gloss:hasExternalReference ;
+    sh:class gloss:Reference ;
+  ] ;
+  # external path — quantity-kind hierarchy (QUDT qudt:broader); skos:broader reused directly per the reuse-not-duplicate principle.
+  sh:property [
+    sh:path skos:broader ;
+    sh:class gloss:QuantityKind ;
+  ] ;
+  # external path — inverse of skos:broader (QUDT qudt:narrower).
+  sh:property [
+    sh:path skos:narrower ;
+    sh:class gloss:QuantityKind ;
+  ] ;
+  # external path — external scheme codes.
+  sh:property [
+    sh:path skos:notation ;
+  ] ;
+  # external path — mapping to qudt:QuantityKind / SDF IRIs.
+  sh:property [
+    sh:path skos:exactMatch ;
+  ] .
+
+gloss:UnitPrefixShape a sh:NodeShape ;
+  sh:targetClass gloss:UnitPrefix ;
+  sh:class skos:Concept ;
+  sh:property [
+    sh:path gloss:unitsId ;
+    sh:datatype xsd:string ;
+    sh:minCount 1 ;
+    sh:maxCount 1 ;
+  ] ;
+  sh:property [
+    sh:path gloss:symbol ;
+    sh:datatype xsd:string ;
+    sh:maxCount 1 ;
+  ] ;
+  sh:property [
+    sh:path gloss:prefixBase ;
+    sh:datatype xsd:integer ;
+    sh:minCount 1 ;
+    sh:maxCount 1 ;
+    sh:in ( 2 10 ) ;
+  ] ;
+  sh:property [
+    sh:path gloss:prefixPower ;
+    sh:datatype xsd:integer ;
+    sh:minCount 1 ;
+    sh:maxCount 1 ;
+  ] ;
+  sh:property [
+    sh:path gloss:hasExternalReference ;
+    sh:class gloss:Reference ;
+  ] ;
+  # external path — external scheme codes.
+  sh:property [
+    sh:path skos:notation ;
+  ] ;
+  # external path — mapping to qudt:Prefix / SDF IRIs.
+  sh:property [
+    sh:path skos:exactMatch ;
+  ] .
+
+gloss:DimensionShape a sh:NodeShape ;
+  sh:targetClass gloss:Dimension ;
+  sh:property [
+    sh:path gloss:unitsId ;
+    sh:datatype xsd:string ;
+    sh:minCount 1 ;
+    sh:maxCount 1 ;
+  ] ;
+  sh:property [
+    sh:path gloss:dimensionless ;
+    sh:datatype xsd:boolean ;
+    sh:maxCount 1 ;
+  ] ;
+  sh:property [
+    sh:path gloss:hasExternalReference ;
+    sh:class gloss:Reference ;
+  ] ;
+  sh:property [
+    sh:path gloss:dimensionAmountOfSubstance ;
+    sh:datatype xsd:integer ;
+  ] ;
+  sh:property [
+    sh:path gloss:dimensionCurrency ;
+    sh:datatype xsd:integer ;
+  ] ;
+  sh:property [
+    sh:path gloss:dimensionElectricCurrent ;
+    sh:datatype xsd:integer ;
+  ] ;
+  sh:property [
+    sh:path gloss:dimensionLength ;
+    sh:datatype xsd:integer ;
+  ] ;
+  sh:property [
+    sh:path gloss:dimensionLuminousIntensity ;
+    sh:datatype xsd:integer ;
+  ] ;
+  sh:property [
+    sh:path gloss:dimensionMass ;
+    sh:datatype xsd:integer ;
+  ] ;
+  sh:property [
+    sh:path gloss:dimensionPlaneAngle ;
+    sh:datatype xsd:integer ;
+  ] ;
+  sh:property [
+    sh:path gloss:dimensionThermodynamicTemperature ;
+    sh:datatype xsd:integer ;
+  ] ;
+  sh:property [
+    sh:path gloss:dimensionTime ;
+    sh:datatype xsd:integer ;
   ] .

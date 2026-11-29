@@ -9,13 +9,15 @@ module Glossarist
       #   1. Per-file Turtle parse — every .ttl must parse.
       #   2. Cross-file sh:targetClass integrity — every sh:targetClass
       #      gloss:X must resolve to an owl:Class gloss:X somewhere.
-      #   3. Module-split integrity — ontologies/core.ttl (register
-      #      machinery) and ontologies/gloss.ttl (glossary concept domain)
-      #      with a ONE-WAY dependency: core must not reference any term
-      #      defined by gloss. And ontologies/glossarist.ttl (the flattened
-      #      combination that single-file consumers fetch) must stay equal
-      #      to the union of the two modules, modulo the per-module OWL
-      #      ontology-header triples.
+      #   3. Module-split integrity — the ontology modules
+      #      (Repo::MODULE_ONTOLOGIES, dependency order: core → gloss →
+      #      units) with a ONE-WAY dependency chain: a module must not
+      #      reference any term defined by a LATER module (core references
+      #      neither gloss nor units; gloss does not reference units).
+      #      And ontologies/glossarist.ttl (the flattened combination that
+      #      single-file consumers fetch) must stay equal to the union of
+      #      all modules, modulo the per-module OWL ontology-header
+      #      triples.
       class ValidateOntologies < Glossarist::ConceptModel::Validator
         GLOSS_PREFIX = "https://www.glossarist.org/ontologies/".freeze
         SHACL_TARGET_CLASS = RDF::URI("http://www.w3.org/ns/shacl#targetClass").freeze
@@ -54,7 +56,7 @@ module Glossarist
 
           if details.empty?
             ok("OK: #{ttl_files.length} Turtle files parse, all sh:targetClass resolve, " \
-               "core/gloss module split intact (one-way dependency, combined = union)")
+               "core/gloss/units module split intact (one-way dependency, combined = union)")
           else
             fail_with(
               "FAIL: #{parse_failures.length + cross_failures.length + module_failures.length} ontology errors",
@@ -99,34 +101,41 @@ module Glossarist
         # ── Module-split integrity ──────────────────────────────────────
 
         def module_split_failures
-          core = read_graph(Repo::CORE_ONTOLOGY.to_s)
-          gloss = read_graph(Repo::GLOSS_ONTOLOGY.to_s)
+          modules = Repo::MODULE_ONTOLOGIES.map { |p| read_graph(p.to_s) }
           combined = read_graph(Repo::ONTOLOGY.to_s)
 
-          dependency_failures(core, gloss) + union_failures(core, gloss, combined)
+          dependency_failures(modules) + union_failures(modules, combined)
         end
 
-        # The dependency arrow points one way: gloss imports core, so core
-        # must not reference any term defined by gloss.
-        def dependency_failures(core, gloss)
-          gloss_terms = defined_terms(gloss)
+        # The dependency arrows point one way through the module chain
+        # (Repo::MODULE_ONTOLOGIES order): a module must not reference
+        # any term defined by a LATER module. gloss imports core, units
+        # imports core; neither core nor gloss may reach into a module
+        # that depends on them.
+        def dependency_failures(modules)
           failures = []
-          core.each_statement do |st|
-            next unless st.object.uri?
-            next unless st.object.to_s.start_with?(GLOSS_PREFIX)
-            next unless gloss_terms.include?(st.object.to_s)
-            failures << "#{Repo::CORE_ONTOLOGY.basename} must not reference gloss-module term " \
-                        "<#{st.object}> (object of #{st.predicate})"
+          modules.each_with_index do |mod, i|
+            later_terms = modules[(i + 1)..].flat_map { |m| defined_terms(m) }.to_set
+            mod.each_statement do |st|
+              next unless st.object.uri?
+              next unless st.object.to_s.start_with?(GLOSS_PREFIX)
+              next unless later_terms.include?(st.object.to_s)
+              failures << "#{module_names[i]} must not reference later-module term " \
+                          "<#{st.object}> (object of #{st.predicate})"
+            end
           end
           failures
         end
 
+        def module_names
+          @module_names ||= Repo::MODULE_ONTOLOGIES.map(&:basename)
+        end
+
         # The flattened combined artifact must stay equal to the union of
         # the modules, modulo the per-module ontology-header triples.
-        def union_failures(core, gloss, combined)
+        def union_failures(modules, combined)
           union = RDF::Repository.new
-          strip_ontology_headers(core) { |st| union << st }
-          strip_ontology_headers(gloss) { |st| union << st }
+          modules.each { |m| strip_ontology_headers(m) { |st| union << st } }
 
           combined_rows = canonical_rows(strip_ontology_headers(combined))
           union_rows = canonical_rows(union)
@@ -138,7 +147,7 @@ module Glossarist
             []
           else
             failures = ["#{Repo::ONTOLOGY.basename} is not the union of " \
-                        "#{Repo::CORE_ONTOLOGY.basename} + #{Repo::GLOSS_ONTOLOGY.basename} " \
+                        "#{module_names.join(' + ')} " \
                         "(ontology headers excluded):"]
             only_combined.first(10).each { |row| failures << "only in combined: #{row}" }
             only_modules.first(10).each { |row| failures << "only in modules: #{row}" }

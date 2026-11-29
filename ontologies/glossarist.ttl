@@ -3,15 +3,18 @@
 # IRI:    https://www.glossarist.org/ontologies/glossarist
 # Prefix: gloss:
 #
-# The flattened combination of the two ontology modules:
+# The flattened combination of the three ontology modules:
 #   - ontologies/core.ttl  — deployment-independent register machinery
 #     (register/dataset, sections, typed references, citation provenance);
 #     stands alone.
 #   - ontologies/gloss.ttl — the glossary concept domain (concepts,
 #     localizations, designations, definitions, relations, concept
 #     sources, non-verbal entities); imports core.
+#   - ontologies/units.ttl — units, quantity kinds, unit prefixes, and
+#     dimension vectors (unitsdb/QUDT-aligned; the qudt: vocabulary
+#     stays external and is mapped, not restated); imports core.
 #
-# This file carries every triple of both modules under the single
+# This file carries every triple of all three modules under the single
 # glossarist ontology IRI so single-file consumers keep working unchanged;
 # exe/validate-ontologies enforces that it stays equal to the union of
 # the modules (minus the per-module ontology headers).
@@ -23,7 +26,8 @@
 # identifiers). Aligns with SKOS (concepts, labels, relationships), SKOS-XL
 # (reified lexical labels for designations), ISO 25964 SKOS-Thes (hierarchical
 # relationship subtypes, concept groups), PROV-O (source provenance), and
-# Dublin Core Terms (language, bibliographic citation).
+# Dublin Core Terms (language, bibliographic citation). The units module
+# aligns with unitsdb (UnitsML schemas) and maps to QUDT.
 #
 # Every class and property here has a direct correspondence to a field in the
 # Glossarist YAML schema (schemas/v3/concept.yaml, localized-concept.yaml).
@@ -62,6 +66,9 @@
   """@en ;
   vann:preferredNamespacePrefix "gloss" ;
   vann:preferredNamespaceUri "https://www.glossarist.org/ontologies/" ;
+  owl:imports <https://www.glossarist.org/ontologies/glossarist/core> ;
+  owl:imports <https://www.glossarist.org/ontologies/glossarist/gloss> ;
+  owl:imports <https://www.glossarist.org/ontologies/glossarist/units> ;
   owl:imports <http://www.w3.org/2004/02/skos/core> ;
   owl:imports <http://www.w3.org/2008/05/skos-xl> ;
   owl:imports <http://purl.org/iso25964/skos-thes> ;
@@ -1735,3 +1742,259 @@ gloss:latexForm a owl:DatatypeProperty ;
   rdfs:range xsd:string ;
   rdfs:label "LaTeX form"@en ;
   rdfs:comment "LaTeX rendering of the formula expression for downstream typesetting."@en .
+
+# ════════════════════════════════════════════════════════════════════════════
+# MODULE: units — verbatim body of ontologies/units.ttl
+# ════════════════════════════════════════════════════════════════════════════
+
+# ══════════════════════════════════════════════════════════════════════════
+# CLASSES
+# ══════════════════════════════════════════════════════════════════════════
+
+# ── Units and quantities ──────────────────────────────────────────────────
+#
+# All three item classes take the skos:Concept instance shape: names via
+# skos:prefLabel, external codes via skos:notation, hierarchy via
+# skos:broader/narrower, external counterparts via skos:exactMatch. This
+# mirrors sdu-smart, whose isq::Unit / isq::Quantity are smart:TermEntry
+# subtypes serialized with SKOS predicates, and matches the deployed
+# si-units / si-quantities tenant data (skos:Concept + qudt type tags).
+
+gloss:Unit a owl:Class ;
+  rdfs:subClassOf skos:Concept ;
+  rdfs:label "Unit"@en ;
+  rdfs:comment """
+    A unit of measurement. QUDT-aligned: maps to qudt:Unit (external —
+    see http://qudt.org/schema/qudt/Unit), never restated here; instance
+    data carries skos:exactMatch to the qudt.org unit IRI (e.g.
+    http://qudt.org/vocab/unit/A) and the SI Digital Framework IRI.
+    Field structure follows unitsdb units-schema.yaml. Corresponds to
+    the "unit" item class in glossarist-server and the Unit lutaml
+    model (models/units/Unit.lutaml).
+  """@en ;
+  rdfs:seeAlso <http://qudt.org/schema/qudt/Unit> .
+
+gloss:QuantityKind a owl:Class ;
+  rdfs:subClassOf skos:Concept ;
+  rdfs:label "Quantity Kind"@en ;
+  rdfs:comment """
+    A kind of physical quantity — an ISQ (ISO 80000) node. QUDT-aligned:
+    maps to qudt:QuantityKind (external — see
+    http://qudt.org/schema/qudt/QuantityKind), never restated. The
+    hierarchy uses skos:broader / skos:narrower directly (QUDT's
+    qudt:broader / qudt:narrower correspond). Field structure follows
+    unitsdb quantities-schema.yaml. Corresponds to the "quantity" item
+    class in glossarist-server and the QuantityKind lutaml model.
+  """@en ;
+  rdfs:seeAlso <http://qudt.org/schema/qudt/QuantityKind> .
+
+gloss:UnitPrefix a owl:Class ;
+  rdfs:subClassOf skos:Concept ;
+  rdfs:label "Unit Prefix"@en ;
+  rdfs:comment """
+    A unit prefix — a multiplier prepended to a unit (SI decimal
+    prefixes, binary prefixes). QUDT-aligned: maps to qudt:Prefix
+    (external). NOT gloss:Prefix — that class is the gloss module's
+    prefix designation (ISO 12620), a different concept; the rename
+    keeps designation prefixes and multiplier prefixes MECE. Field
+    structure follows unitsdb prefixes-schema.yaml (base, power; the
+    multiplier is base^power and is derived, never stored).
+  """@en ;
+  rdfs:seeAlso <http://qudt.org/schema/qudt/Prefix> .
+
+gloss:Dimension a owl:Class ;
+  rdfs:label "Dimension"@en ;
+  rdfs:comment """
+    An ISQ dimension vector over the base dimensions. QUDT-aligned:
+    corresponds to the qudt dimension-vector resources (e.g.
+    http://qudt.org/vocab/dimensionvector/A0E0L1I0M0H0T0D0), which stay
+    external and are mapped via references. Field structure follows
+    unitsdb dimensions-schema.yaml: one optional exponent property per
+    base dimension (gloss:dimensionLength ... gloss:dimensionCurrency).
+  """@en .
+
+# ══════════════════════════════════════════════════════════════════════════
+# OBJECT PROPERTIES
+# ══════════════════════════════════════════════════════════════════════════
+
+gloss:hasQuantityKind a owl:ObjectProperty ;
+  rdfs:domain gloss:Unit ;
+  rdfs:range gloss:QuantityKind ;
+  rdfs:label "has quantity kind"@en ;
+  rdfs:comment """
+    The quantity kind(s) a unit measures (unitsdb quantity_references[];
+    QUDT qudt:hasQuantityKind).
+  """@en .
+
+gloss:applicablePrefix a owl:ObjectProperty ;
+  rdfs:domain gloss:Unit ;
+  rdfs:range gloss:UnitPrefix ;
+  rdfs:label "applicable prefix"@en ;
+  rdfs:comment """
+    A unit prefix applicable when forming multiples and submultiples of
+    this unit (QUDT qudt:applicablePrefix).
+  """@en .
+
+gloss:applicableUnit a owl:ObjectProperty ;
+  rdfs:domain gloss:QuantityKind ;
+  rdfs:range gloss:Unit ;
+  rdfs:label "applicable unit"@en ;
+  rdfs:comment """
+    A unit that measures this quantity kind — the SI coherent unit
+    first (QUDT qudt:applicableUnit; isq hasUnit).
+  """@en .
+
+gloss:hasDimension a owl:ObjectProperty ;
+  rdfs:domain [
+    a owl:Class ;
+    owl:unionOf ( gloss:Unit gloss:QuantityKind )
+  ] ;
+  rdfs:range gloss:Dimension ;
+  rdfs:label "has dimension"@en ;
+  rdfs:comment """
+    The dimension vector of a unit or quantity kind (unitsdb
+    dimension_reference / root_units composition; QUDT
+    qudt:hasDimensionVector). Required on quantity kinds, optional on
+    units (derivable from composition where absent).
+  """@en .
+
+gloss:hasExternalReference a owl:ObjectProperty ;
+  rdfs:domain [
+    a owl:Class ;
+    owl:unionOf ( gloss:Unit gloss:QuantityKind gloss:UnitPrefix gloss:Dimension )
+  ] ;
+  rdfs:range gloss:Reference ;
+  rdfs:label "has external reference"@en ;
+  rdfs:comment """
+    External references and citations (unitsdb references[]: authority
+    si-digital-framework/qudt/ucum/nist, uri, title, type
+    informative/normative). Range is the CORE module's gloss:Reference
+    (authority → source, uri → refLink, title → term, type → refType) —
+    the units module's reuse of the shared register machinery. Distinct
+    from the gloss module's gloss:hasReference, whose domain is
+    LocalizedConcept.
+  """@en .
+
+# ══════════════════════════════════════════════════════════════════════════
+# DATATYPE PROPERTIES
+# ══════════════════════════════════════════════════════════════════════════
+#
+# Names follow the core module's domain-scoped convention (datasetId,
+# sectionId → unitsId, prefixBase, ...). Multilingual names, external
+# codes, exact matches, and the quantity-kind hierarchy do NOT get gloss
+# properties: they serialize through the SKOS predicates the classes
+# already carry (skos:prefLabel, skos:notation, skos:exactMatch,
+# skos:broader, skos:narrower) — see the classes' rdfs:comment blocks.
+
+gloss:unitsId a owl:DatatypeProperty ;
+  rdfs:domain [
+    a owl:Class ;
+    owl:unionOf ( gloss:Unit gloss:QuantityKind gloss:UnitPrefix gloss:Dimension )
+  ] ;
+  rdfs:range xsd:string ;
+  rdfs:label "units item identifier"@en ;
+  rdfs:comment """
+    Management identifier of a units-module register item. Convention:
+    the UnitsML code (unitsdb identifiers[type=unitsml], e.g. "u:ampere",
+    "q:length", "p:kilo"). NIST and UCUM codes ride on skos:notation.
+    Domain-scoped name (core datasetId/sectionId convention) — do not
+    confuse with the gloss module's gloss:identifier (concepts).
+  """@en .
+
+gloss:symbol a owl:DatatypeProperty ;
+  rdfs:domain [
+    a owl:Class ;
+    owl:unionOf ( gloss:Unit gloss:QuantityKind gloss:UnitPrefix )
+  ] ;
+  rdfs:range xsd:string ;
+  rdfs:comment """
+    Canonical symbol: unit symbol per the SI Brochure ("A", "m"),
+    ISQ quantity symbol ("l"), prefix symbol ("k") (unitsdb
+    symbols[].unicode). Lowercase property — distinct IRI from the
+    gloss module's gloss:Symbol designation class.
+  """@en .
+
+gloss:quantityType a owl:DatatypeProperty ;
+  rdfs:domain gloss:QuantityKind ;
+  rdfs:range xsd:string ;
+  rdfs:label "quantity type"@en ;
+  rdfs:comment "base | derived (unitsdb quantity_type)."@en .
+
+gloss:prefixBase a owl:DatatypeProperty ;
+  rdfs:domain gloss:UnitPrefix ;
+  rdfs:range xsd:integer ;
+  rdfs:label "prefix base"@en ;
+  rdfs:comment "Base of the prefix multiplier: 10 (decimal) or 2 (binary) (unitsdb base)."@en .
+
+gloss:prefixPower a owl:DatatypeProperty ;
+  rdfs:domain gloss:UnitPrefix ;
+  rdfs:range xsd:integer ;
+  rdfs:label "prefix power"@en ;
+  rdfs:comment "Exponent of the prefix multiplier: kilo is base 10, power 3 (unitsdb power). The multiplier is base^power — derived, never stored."@en .
+
+gloss:dimensionless a owl:DatatypeProperty ;
+  rdfs:domain gloss:Dimension ;
+  rdfs:range xsd:boolean ;
+  rdfs:label "dimensionless"@en ;
+  rdfs:comment "True for the dimension of a dimensionless quantity (unitsdb dimensionless)."@en .
+
+# ── Dimension vector components ───────────────────────────────────────────
+#
+# One optional exponent per base dimension, flattened exactly like the
+# unitsdb dimensions-schema.yaml Dimension definition. Base-dimension
+# symbols (L M T I Θ N J) are fixed and documented in the lutaml model,
+# not duplicated per entry.
+
+gloss:dimensionLength a owl:DatatypeProperty ;
+  rdfs:domain gloss:Dimension ;
+  rdfs:range xsd:integer ;
+  rdfs:label "length exponent"@en ;
+  rdfs:comment "Exponent of the length dimension (L) in the vector."@en .
+
+gloss:dimensionMass a owl:DatatypeProperty ;
+  rdfs:domain gloss:Dimension ;
+  rdfs:range xsd:integer ;
+  rdfs:label "mass exponent"@en ;
+  rdfs:comment "Exponent of the mass dimension (M) in the vector."@en .
+
+gloss:dimensionTime a owl:DatatypeProperty ;
+  rdfs:domain gloss:Dimension ;
+  rdfs:range xsd:integer ;
+  rdfs:label "time exponent"@en ;
+  rdfs:comment "Exponent of the time dimension (T) in the vector."@en .
+
+gloss:dimensionElectricCurrent a owl:DatatypeProperty ;
+  rdfs:domain gloss:Dimension ;
+  rdfs:range xsd:integer ;
+  rdfs:label "electric current exponent"@en ;
+  rdfs:comment "Exponent of the electric-current dimension (I) in the vector."@en .
+
+gloss:dimensionThermodynamicTemperature a owl:DatatypeProperty ;
+  rdfs:domain gloss:Dimension ;
+  rdfs:range xsd:integer ;
+  rdfs:label "thermodynamic temperature exponent"@en ;
+  rdfs:comment "Exponent of the thermodynamic-temperature dimension (Θ) in the vector."@en .
+
+gloss:dimensionAmountOfSubstance a owl:DatatypeProperty ;
+  rdfs:domain gloss:Dimension ;
+  rdfs:range xsd:integer ;
+  rdfs:label "amount of substance exponent"@en ;
+  rdfs:comment "Exponent of the amount-of-substance dimension (N) in the vector."@en .
+
+gloss:dimensionLuminousIntensity a owl:DatatypeProperty ;
+  rdfs:domain gloss:Dimension ;
+  rdfs:range xsd:integer ;
+  rdfs:label "luminous intensity exponent"@en ;
+  rdfs:comment "Exponent of the luminous-intensity dimension (J) in the vector."@en .
+
+gloss:dimensionPlaneAngle a owl:DatatypeProperty ;
+  rdfs:domain gloss:Dimension ;
+  rdfs:range xsd:integer ;
+  rdfs:label "plane angle exponent"@en ;
+  rdfs:comment "Exponent of the plane-angle dimension (unitsdb supplementary component)."@en .
+
+gloss:dimensionCurrency a owl:DatatypeProperty ;
+  rdfs:domain gloss:Dimension ;
+  rdfs:range xsd:integer ;
+  rdfs:label "currency exponent"@en ;
+  rdfs:comment "Exponent of the currency dimension (unitsdb's ISO 4217 monetary-value component)."@en .

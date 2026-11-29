@@ -1,0 +1,38 @@
+# 31 — Unit: ampere
+#
+# A SI base unit register item (item class "unit"). Field values are
+# the SI Brochure / unitsdb facts: symbol A, English name "ampere",
+# French name "ampère" (BIPM), dimension I¹, no applicable prefixes on
+# the base unit entry itself. External counterparts are referenced via
+# exact_matches (skos:exactMatch) — the QUDT vocabulary is mapped, not
+# restated.
+---
+id: u:ampere
+name:
+  eng: ampere
+  fra: ampère
+symbol: A
+notations:
+  - NISTu4
+  - u:ampere
+  - ucum:unit:si:code:A
+exact_matches:
+  - http://si-digital-framework.org/SI/units/ampere
+  - http://qudt.org/vocab/unit/A
+quantity_kinds:
+  - source: si-quantities
+    id: q:electric_current
+dimension:
+  source: si-units
+  id: d:electric_current
+root: true
+references:
+  - ref_type: normative
+    source: si-digital-framework
+    link: http://si-digital-framework.org/SI/units/ampere
+  - ref_type: informative
+    source: ucum
+    link: ucum:unit:si:code:A
+  - ref_type: informative
+    source: qudt
+    link: http://qudt.org/vocab/unit/A

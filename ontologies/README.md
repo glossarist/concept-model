@@ -15,29 +15,32 @@ A comprehensive OWL ontology for the [Glossarist concept model](https://github.c
 
 ## Module split
 
-The ontology is organized in two modules with a one-way dependency:
+The ontology is organized in three modules with one-way dependencies:
 
 | Module | IRI | File | Scope |
 |--------|-----|------|-------|
 | **core** | `https://www.glossarist.org/ontologies/glossarist/core` | `core.ttl` | Deployment-independent register machinery: registers/datasets (`DatasetRegister`), sections, typed item references (`Reference`), and citation provenance (`Citation`, `CitationRef`, `Locality`, `CustomLocality`). Stands alone. |
 | **gloss** | `https://www.glossarist.org/ontologies/glossarist/gloss` | `gloss.ttl` | The glossary concept domain: concepts, localizations, designations, definitions, relations (binary + n-ary concept-system machinery), concept sources, non-verbal entities. `owl:imports` core. |
+| **units** | `https://www.glossarist.org/ontologies/glossarist/units` | `units.ttl` | Units and quantities: units of measurement (`Unit`), ISQ quantity kinds (`QuantityKind`), unit prefixes (`UnitPrefix`), and dimension vectors (`Dimension`). unitsdb/QUDT-aligned — the `qudt:` vocabulary stays external and is mapped via `skos:exactMatch`, not restated. `owl:imports` core (reuses `Reference` for unitsdb `references[]`). |
 
-`glossarist.ttl` is the **flattened combination** of both modules under the
-single `https://www.glossarist.org/ontologies/glossarist` IRI; single-file
+The dependency chain points one way — core ← gloss ← units: core references
+no gloss- or units-defined term, gloss references no units-defined term.
+`glossarist.ttl` is the **flattened combination** of all three modules under
+the single `https://www.glossarist.org/ontologies/glossarist` IRI; single-file
 consumers (concept-browser vendoring, glossarist-ruby sync) keep fetching it
-unchanged. `exe/validate-ontologies` enforces that core references no
-gloss-defined term (the dependency arrow points one way) and that the
-combined artifact stays equal to the union of the modules (modulo the
-per-module ontology headers).
+unchanged. `exe/validate-ontologies` enforces the dependency direction and
+that the combined artifact stays equal to the union of the modules (modulo
+the per-module ontology headers).
 
 ## File Layout
 
 ```
 ontologies/
 ├── prefixes.ttl                  # Canonical prefix declarations (SSOT for all serializers)
-├── glossarist.ttl                # Combined ontology (flattened core + gloss) — classes and properties
+├── glossarist.ttl                # Combined ontology (flattened core + gloss + units) — classes and properties
 ├── core.ttl                      # Core module — register machinery (stands alone)
 ├── gloss.ttl                     # Gloss module — glossary concept domain (imports core)
+├── units.ttl                     # Units module — units, quantity kinds, prefixes, dimensions (imports core)
 ├── glossarist.context.jsonld     # JSON-LD @context for the namespace
 ├── README.md                     # This file
 ├── reference-docs/               # W3C reference ontology copies
@@ -215,10 +218,10 @@ Glossarist-specific relationships are defined as `gloss:` properties:
 The SHACL shapes are **generated**, not hand-maintained. They are rendered
 from the same sources that drive the OWL ontology:
 
-- `core.ttl` + `gloss.ttl` — the ontology module split; classes,
-  properties, `rdfs:domain`/`rdfs:range` (drives `sh:targetClass`,
-  `sh:path`, `sh:datatype`, `sh:class`). The flattened combination
-  `glossarist.ttl` mirrors their union (enforced by
+- `core.ttl` + `gloss.ttl` + `units.ttl` — the ontology module split;
+  classes, properties, `rdfs:domain`/`rdfs:range` (drives
+  `sh:targetClass`, `sh:path`, `sh:datatype`, `sh:class`). The flattened
+  combination `glossarist.ttl` mirrors their union (enforced by
   `exe/validate-ontologies`)
 - `shapes/shacl-model.yml` — the SHACL-specific constraint layer OWL
   cannot express: cardinalities, `sh:valuesFrom` scheme bindings,
@@ -238,8 +241,8 @@ bundle exec exe/package-shacl           # write dist/gloss-shacl.ttl (+ .sha256)
 bundle exec exe/package-shacl --check   # CI gate for the packaged artifact
 ```
 
-Regenerate after any `core.ttl`/`gloss.ttl` (or `glossarist.ttl`, or
-`shacl-model.yml`) edit; both the shapes file and `dist/` artifacts are
+Regenerate after any `core.ttl`/`gloss.ttl`/`units.ttl` (or
+`glossarist.ttl`, or `shacl-model.yml`) edit; both the shapes file and `dist/` artifacts are
 committed and CI checks freshness.
 
 ### Validating instance data

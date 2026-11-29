@@ -10,13 +10,25 @@ module Glossarist
       # schemas/v3/examples/ against the appropriate schema.
       #
       # Schema choice:
-      #   - "*-localized*", "*-designation-*", etc. → localized-concept.yaml
-      #   - "*-register*"                            → register.yaml
-      #   - otherwise                                → concept.yaml
+      #   "*-dimension-*", "*-quantity-kind-*", "*-prefix-*",
+      #   "*-unit-*"                                 → units module schemas
+      #   "*-localized*", "*-designation-*", etc. → localized-concept.yaml
+      #   "*-register*"                            → register.yaml
+      #   otherwise                                → concept.yaml
       #
       # Multi-doc files: doc 0 uses the filename-indicated schema;
       # docs 1..N use localized-concept.
       class ValidateExamples < Glossarist::ConceptModel::Validator
+        # Units module (concept-model#97 increment 2). Checked before the
+        # glossary markers; the hyphenated suffixes cannot collide with
+        # existing example filenames.
+        UNITS_SCHEMA_MARKERS = {
+          "dimension"     => "dimension-",
+          "quantity"      => "quantity-kind-",
+          "prefix"        => "prefix-",
+          "unit"          => "unit-",
+        }.freeze
+
         def run
           files = Dir.glob("#{Repo::EXAMPLES_DIR}/*.yaml").sort
           return fail_with("no example files found under #{Repo::EXAMPLES_DIR}") if files.empty?
@@ -57,11 +69,18 @@ module Glossarist
             "localized-concept" => YAML.load_file(Repo::LOCALIZED_SCHEMA),
             "register"         => YAML.load_file(Repo::REGISTER_SCHEMA),
             "figure"           => YAML.load_file(Repo::SCHEMAS_DIR / "figure.yaml"),
+            "unit"             => YAML.load_file(Repo::SCHEMAS_DIR / "unit.yaml"),
+            "quantity"         => YAML.load_file(Repo::SCHEMAS_DIR / "quantity.yaml"),
+            "prefix"           => YAML.load_file(Repo::SCHEMAS_DIR / "prefix.yaml"),
+            "dimension"        => YAML.load_file(Repo::SCHEMAS_DIR / "dimension.yaml"),
           }
         end
 
         def schema_for_filename(name)
           lower = name.downcase
+          UNITS_SCHEMA_MARKERS.each do |schema, marker|
+            return schema if lower.include?(marker)
+          end
           return "figure"            if lower.include?("non-verbal-entit") || lower.include?("non-verbal-entities")
           return "register"          if Repo::REGISTER_MARKERS.any? { |m| lower.include?(m) }
           return "localized-concept" if Repo::LOCALIZED_MARKERS.any? { |m| lower.include?(m) }

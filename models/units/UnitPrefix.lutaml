@@ -1,0 +1,71 @@
+class UnitPrefix {
+  definition {
+    A unit prefix — a multiplier prepended to a unit to form multiples
+    and submultiples (SI Brochure, Chapter 3: decimal multiples and
+    submultiples; binary prefixes per IEC 80000-13). concept-model#97
+    increment 2, aligned with the unitsdb prefixes-schema.yaml
+    (https://unitsml.org/schemas/prefixes-schema.yaml) and QUDT's
+    qudt:Prefix.
+
+    RDF class name: gloss:UnitPrefix — deliberately NOT gloss:Prefix,
+    which is already taken by the gloss module's prefix DESIGNATION
+    class (a designation type, ISO 12620). The units-module prefix is
+    a multiplier entity, not a designation; the name collision is the
+    one forced rename in this module, documented here and in
+    ontologies/units.ttl.
+
+    Field alignment decisions (unitsdb prefixes-schema.yaml → this
+    model):
+      identifiers[]   → id + notations
+      names[]         → name (LocalizedString)
+      base            → base (10 decimal, 2 binary)
+      power           → power
+      short           → deliberately deferred (redundant with id)
+      symbols[]       → symbol (canonical unicode symbol)
+    The multiplier is base^power — derived, never stored (DRY: one
+    fact, one location).
+  }
+  +id: String [1] {
+    definition {
+      Management identifier, dataset-unique. Convention: the UnitsML
+      code (unitsdb identifiers[type=unitsml], e.g. "p:kilo").
+    }
+  }
+  +name: <<BasicDocument>> LocalizedString [1] {
+    definition {
+      Prefix name (unitsdb names[]; SI Brochure prefix names — kilo,
+      milli, ...).
+    }
+  }
+  +symbol: String [0..1] {
+    definition {
+      Prefix symbol (SI Brochure prefix symbols), e.g. "k" for kilo,
+      "m" for milli.
+    }
+  }
+  +notations: String [0..*] {
+    definition {
+      External scheme codes (unitsdb identifiers[]: nist, unitsml,
+      ucum, si-digital-framework), e.g. "NISTp10_3", "p:kilo".
+      Serialized as skos:notation.
+    }
+  }
+  +base: Integer [1] {
+    definition {
+      Base of the multiplier (unitsdb base): 10 for decimal SI
+      prefixes, 2 for binary prefixes.
+    }
+  }
+  +power: Integer [1] {
+    definition {
+      Exponent of the multiplier (unitsdb power): kilo is 10³ →
+      base 10, power 3. The multiplier is base^power — never store it.
+    }
+  }
+  +references: <<StandardDocument>> ReferenceToTermbase [0..*] {
+    definition {
+      External references and citations (unitsdb references[]).
+      Uses the core module's gloss:Reference class.
+    }
+  }
+}
