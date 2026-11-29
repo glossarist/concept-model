@@ -319,8 +319,8 @@ shapes:
         datatype: xsd:string
         max_count: 1
         note: >-
-          OWL range is rdf:langString; the JSON-LD context types caption as
-          xsd:string — shapes follow the context; OWL flagged for correction.
+          xsd:string per the JSON-LD context; OWL range corrected from
+          rdf:langString to match (concept-model#99).
       dcterms:description:
         datatype: xsd:string
         max_count: 1
@@ -334,8 +334,8 @@ shapes:
         datatype: xsd:string
         max_count: 1
         note: >-
-          OWL range is rdf:langString; the JSON-LD context types caption as
-          xsd:string — shapes follow the context; OWL flagged for correction.
+          xsd:string per the JSON-LD context; OWL range corrected from
+          rdf:langString to match (concept-model#99).
       dcterms:title:
         datatype: xsd:string
         max_count: 1
@@ -674,8 +674,8 @@ shapes:
         datatype: xsd:string
         max_count: 1
         note: >-
-          OWL range is rdf:langString; the JSON-LD context types caption as
-          xsd:string — shapes follow the context; OWL flagged for correction.
+          xsd:string per the JSON-LD context; OWL range corrected from
+          rdf:langString to match (concept-model#99).
       gloss:altText:
         datatype: xsd:string
         max_count: 1
