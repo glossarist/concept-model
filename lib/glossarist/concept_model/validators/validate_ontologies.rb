@@ -1,5 +1,6 @@
 # frozen_string_literal: true
 
+require "pathname"
 require "rdf/turtle"
 
 module Glossarist
@@ -10,14 +11,17 @@ module Glossarist
       #   2. Cross-file sh:targetClass integrity — every sh:targetClass
       #      gloss:X must resolve to an owl:Class gloss:X somewhere.
       #   3. Module-split integrity — the ontology modules
-      #      (Repo::MODULE_ONTOLOGIES, dependency order: core → gloss →
-      #      units) with a ONE-WAY dependency chain: a module must not
-      #      reference any term defined by a LATER module (core references
-      #      neither gloss nor units; gloss does not reference units).
+      #      (core → gloss → units, dependency order) with a ONE-WAY
+      #      dependency chain: a module must not reference any term
+      #      defined by a LATER module (core references neither gloss
+      #      nor units; gloss does not reference units).
       #      And ontologies/glossarist.ttl (the flattened combination that
       #      single-file consumers fetch) must stay equal to the union of
       #      all modules, modulo the per-module OWL ontology-header
       #      triples.
+      #
+      # +repo_root:+ resolves every path against an alternate checkout
+      # root (hermetic fixtures); default is the gem checkout, unchanged.
       class ValidateOntologies < Glossarist::ConceptModel::Validator
         GLOSS_PREFIX = "https://www.glossarist.org/ontologies/".freeze
         SHACL_TARGET_CLASS = RDF::URI("http://www.w3.org/ns/shacl#targetClass").freeze
@@ -33,8 +37,15 @@ module Glossarist
           http://www.w3.org/2002/07/owl#TransitiveProperty
         ].map { |u| RDF::URI(u) }.freeze
 
+        # Module files in dependency order (mirrors Repo::MODULE_ONTOLOGIES).
+        MODULE_FILENAMES = %w[core.ttl gloss.ttl units.ttl].freeze
+
+        def initialize(repo_root: nil)
+          @repo_root = repo_root
+        end
+
         def run
-          ttl_files = Dir.glob("#{Repo::ONTOLOGIES_DIR}/**/*.ttl").sort
+          ttl_files = Dir.glob("#{ontologies_dir}/**/*.ttl").sort
 
           parse_failures = parse_each(ttl_files)
           cross_failures = cross_check_target_classes(ttl_files)
@@ -101,8 +112,8 @@ module Glossarist
         # ── Module-split integrity ──────────────────────────────────────
 
         def module_split_failures
-          modules = Repo::MODULE_ONTOLOGIES.map { |p| read_graph(p.to_s) }
-          combined = read_graph(Repo::ONTOLOGY.to_s)
+          modules = module_files.map { |p| read_graph(p.to_s) }
+          combined = read_graph(ontology_file.to_s)
 
           dependency_failures(modules) + union_failures(modules, combined)
         end
@@ -115,7 +126,12 @@ module Glossarist
         def dependency_failures(modules)
           failures = []
           modules.each_with_index do |mod, i|
-            later_terms = modules[(i + 1)..].flat_map { |m| defined_terms(m) }.to_set
+            # defined_terms returns a Set; flat_map would nest those sets
+            # (Array#flatten skips Set elements), silently disabling the
+            # check — merge into one Set instead.
+            later_terms = modules[(i + 1)..].each_with_object(Set.new) do |m, acc|
+              acc.merge(defined_terms(m))
+            end
             mod.each_statement do |st|
               next unless st.object.uri?
               next unless st.object.to_s.start_with?(GLOSS_PREFIX)
@@ -128,7 +144,7 @@ module Glossarist
         end
 
         def module_names
-          @module_names ||= Repo::MODULE_ONTOLOGIES.map(&:basename)
+          @module_names ||= module_files.map(&:basename)
         end
 
         # The flattened combined artifact must stay equal to the union of
@@ -146,7 +162,7 @@ module Glossarist
           if only_combined.empty? && only_modules.empty?
             []
           else
-            failures = ["#{Repo::ONTOLOGY.basename} is not the union of " \
+            failures = ["#{ontology_file.basename} is not the union of " \
                         "#{module_names.join(' + ')} " \
                         "(ontology headers excluded):"]
             only_combined.first(10).each { |row| failures << "only in combined: #{row}" }
@@ -212,6 +228,23 @@ module Glossarist
           repo = RDF::Repository.new
           RDF::Reader.open(path) { |r| r.each_statement { |s| repo << s } }
           repo
+        end
+
+        # Fixture root for hermetic runs; the gem checkout by default.
+        def root
+          @root ||= @repo_root ? Pathname.new(@repo_root).expand_path : Repo::ROOT
+        end
+
+        def ontologies_dir
+          root / "ontologies"
+        end
+
+        def ontology_file
+          ontologies_dir / "glossarist.ttl"
+        end
+
+        def module_files
+          @module_files ||= MODULE_FILENAMES.map { |f| ontologies_dir / f }
         end
       end
     end

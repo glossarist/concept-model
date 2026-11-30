@@ -1,0 +1,9 @@
+# Minimal schema WITH a `role` $def enum — this scheme is schema-paired,
+# so it must flow through the schema checks only.
+$schema: "http://json-schema.org/draft-07/schema#"
+$defs:
+  role:
+    type: string
+    enum:
+      - alpha
+      - beta

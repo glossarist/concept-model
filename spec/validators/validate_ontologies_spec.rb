@@ -103,17 +103,50 @@ module Glossarist
           end
         end
 
+        # ── Hermetic fixture runs (repo_root:) ──────────────────────────
+
+        # Fixture roots mirror the checkout layout: <root>/ontologies/
+        # with the four Turtle artifacts the validator reads.
+        def ontology_fixture(name)
+          File.expand_path("../fixtures/ontologies/#{name}", __dir__)
+        end
+
+        it "passes on a minimal synthetic module split" do
+          exit_code, stdout, = run_validator(described_class, repo_root: ontology_fixture("passing"))
+          expect(exit_code).to eq(0), stderr_message(stdout)
+          expect(stdout).to match(/OK:/)
+          expect(stdout).to match(/core\/gloss\/units module split intact/)
+        end
+
+        it "flags core-references-gloss violations" do
+          # One-way dependency: core.ttl carries an rdfs:seeAlso of a
+          # term DEFINED by the later gloss module. The combined artifact
+          # includes the same triple, so ONLY the dependency check fires.
+          exit_code, _stdout, stderr = run_validator(
+            described_class, repo_root: ontology_fixture("core-references-gloss"),
+          )
+          expect(exit_code).to eq(1)
+          expect(stderr).to include("Module-split errors:")
+          expect(stderr).to match(
+            %r{core\.ttl must not reference later-module term .*GlossThing},
+          )
+        end
+
+        it "flags combined-artifact drift from the module union" do
+          # glossarist.ttl carries one extra triple (gloss:Ghost) found in
+          # no module — union parity broken, modules themselves clean.
+          exit_code, _stdout, stderr = run_validator(
+            described_class, repo_root: ontology_fixture("union-drift"),
+          )
+          expect(exit_code).to eq(1)
+          expect(stderr).to include("Module-split errors:")
+          expect(stderr).to match(
+            /glossarist\.ttl is not the union of core\.ttl \+ gloss\.ttl \+ units\.ttl/,
+          )
+          expect(stderr).to match(/only in combined: .*Ghost/)
+        end
+
         it "detects malformed Turtle when given a broken file", :broken_turtle do
-          pending "no hermetic fixture support yet — needs --repo-root flag"
-          raise "not implemented"
-        end
-
-        it "flags core-references-gloss violations", :broken_turtle do
-          pending "no hermetic fixture support yet — needs --repo-root flag"
-          raise "not implemented"
-        end
-
-        it "flags combined-artifact drift from the module union", :broken_turtle do
           pending "no hermetic fixture support yet — needs --repo-root flag"
           raise "not implemented"
         end

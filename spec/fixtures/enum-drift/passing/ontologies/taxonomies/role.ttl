@@ -1,0 +1,15 @@
+# Fixture taxonomy: scheme `role` with values alpha + beta — exactly
+# what the fixture Role lutaml enum declares (passing case).
+@prefix gloss: <https://www.glossarist.org/ontologies/> .
+@prefix skos:  <http://www.w3.org/2004/02/skos/core#> .
+
+gloss:role a skos:ConceptScheme ;
+  skos:prefLabel "Role"@en .
+
+<https://www.glossarist.org/ontologies/role/alpha> a skos:Concept ;
+  skos:inScheme gloss:role ;
+  skos:prefLabel "alpha"@en .
+
+<https://www.glossarist.org/ontologies/role/beta> a skos:Concept ;
+  skos:inScheme gloss:role ;
+  skos:prefLabel "beta"@en .

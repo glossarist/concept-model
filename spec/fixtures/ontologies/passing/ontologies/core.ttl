@@ -1,0 +1,11 @@
+# Minimal core module — the dependency chain's root. Defines one term,
+# imports nothing, references nothing outside itself.
+@prefix gloss: <https://www.glossarist.org/ontologies/> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+<https://www.glossarist.org/ontologies/glossarist/core> a owl:Ontology ;
+  rdfs:label "core module (fixture)" .
+
+gloss:CoreThing a owl:Class ;
+  rdfs:label "core thing" .

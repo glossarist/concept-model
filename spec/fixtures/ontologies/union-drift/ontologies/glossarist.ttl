@@ -1,0 +1,18 @@
+# Flattened combined artifact — the DRIFTING variant: carries one extra
+# triple (gloss:Ghost) found in no module, breaking union parity.
+@prefix gloss: <https://www.glossarist.org/ontologies/> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+gloss:CoreThing a owl:Class ;
+  rdfs:label "core thing" .
+
+gloss:GlossThing a owl:Class ;
+  rdfs:subClassOf gloss:CoreThing ;
+  rdfs:label "gloss thing" .
+
+gloss:UnitThing a owl:Class ;
+  rdfs:label "units thing" .
+
+gloss:Ghost a owl:Class ;
+  rdfs:label "ghost" .

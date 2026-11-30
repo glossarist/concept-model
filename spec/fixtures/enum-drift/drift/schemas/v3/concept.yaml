@@ -1,0 +1,4 @@
+# Minimal schema: no $defs enums, so the role enum is backed ONLY by
+# the taxonomy scheme + the lutaml model (the generalized pairing).
+$schema: "http://json-schema.org/draft-07/schema#"
+$defs: {}

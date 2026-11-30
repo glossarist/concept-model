@@ -1,0 +1,17 @@
+# Fixture model: enum Role with alpha + beta, mirroring the fixture
+# role taxonomy (passing case — taxonomy-backed, no concept.yaml enum).
+enum Role {
+  definition {
+    Fixture enum backed only by a taxonomy scheme.
+  }
+  alpha {
+    definition {
+      First value.
+    }
+  }
+  beta {
+    definition {
+      Second value.
+    }
+  }
+}
