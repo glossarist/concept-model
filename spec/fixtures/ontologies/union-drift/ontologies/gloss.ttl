@@ -1,0 +1,13 @@
+# Minimal gloss module — imports core and may reference core terms
+# (backward references are the allowed direction).
+@prefix gloss: <https://www.glossarist.org/ontologies/> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+<https://www.glossarist.org/ontologies/glossarist/gloss> a owl:Ontology ;
+  owl:imports <https://www.glossarist.org/ontologies/glossarist/core> ;
+  rdfs:label "gloss module (fixture)" .
+
+gloss:GlossThing a owl:Class ;
+  rdfs:subClassOf gloss:CoreThing ;
+  rdfs:label "gloss thing" .

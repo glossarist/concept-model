@@ -19,14 +19,16 @@ end
 # Helper: run a validator and capture stdout/stderr/exit code.
 # Captures by reassigning $stdout / $stderr — no mocks of framework
 # methods. The validator instance is the real object (no double).
-def run_validator(klass)
+# Options are forwarded to the validator constructor (e.g.
+# +repo_root:+ for hermetic fixture runs).
+def run_validator(klass, **options)
   stdout = StringIO.new
   stderr = StringIO.new
   original_out = $stdout
   original_err = $stderr
   $stdout = stdout
   $stderr = stderr
-  exit_code = klass.new.call
+  exit_code = klass.new(**options).call
   [exit_code, stdout.string, stderr.string]
 ensure
   $stdout = original_out

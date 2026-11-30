@@ -1,0 +1,13 @@
+# Minimal core module — the VIOLATING variant: CoreThing reaches into
+# the gloss module (seeAlso of a gloss-defined class). The dependency
+# arrows point one way (core ← gloss ← units), so this must be flagged.
+@prefix gloss: <https://www.glossarist.org/ontologies/> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+<https://www.glossarist.org/ontologies/glossarist/core> a owl:Ontology ;
+  rdfs:label "core module (fixture)" .
+
+gloss:CoreThing a owl:Class ;
+  rdfs:label "core thing" ;
+  rdfs:seeAlso gloss:GlossThing .

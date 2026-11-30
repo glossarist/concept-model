@@ -1,0 +1,11 @@
+# Minimal units module — imports core, defines its own term only.
+@prefix gloss: <https://www.glossarist.org/ontologies/> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+<https://www.glossarist.org/ontologies/glossarist/units> a owl:Ontology ;
+  owl:imports <https://www.glossarist.org/ontologies/glossarist/core> ;
+  rdfs:label "units module (fixture)" .
+
+gloss:UnitThing a owl:Class ;
+  rdfs:label "units thing" .
