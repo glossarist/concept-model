@@ -3,9 +3,13 @@ enum QuantityType {
     Whether a quantity is an ISQ base quantity or a derived quantity
     (unitsdb quantity_type enum: base | derived).
 
-    Kept out of the SKOS taxonomies for now: only two values, anchored
-    in unitsdb's own enum; wired into ontologies/taxonomies/ when a
-    scheme consumer appears.
+    Wired into the SKOS taxonomies (ontologies/taxonomies/
+    quantity-type.ttl, scheme gloss:quantityType) following the #106
+    enum-drift pattern: the scheme's values are drift-checked against
+    this model's members, and the SHACL gloss:quantityType path binds
+    sh:valuesFrom to the scheme. No concept.yaml $defs enum — the
+    schema enum lives in the per-type quantity.yaml, so the pairing is
+    the taxonomy-vs-LUTAML subset check.
   }
   base {
     definition {

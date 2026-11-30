@@ -1,0 +1,98 @@
+class Scale {
+  definition {
+    A measurement scale — the magnitude kind a unit's values live on
+    (ratio, interval, logarithmic, ...), per ISO 80000-1 / VIM scale
+    semantics. First-class in unitsdb (scales.yaml registry, e.g.
+    continuous_ratio, continuous_interval, logarithmic_ratio); units
+    point at their scale through Unit#scale. concept-model#97
+    increment 2 follow-up, aligned with the unitsdb scales-schema.yaml
+    (https://unitsml.org/schemas/scales-schema.yaml).
+
+    Storage: register items (like dimensions — the scales registry is
+    a small closed vocabulary every unit register shares).
+
+    Field alignment decisions (unitsdb scales-schema.yaml → this
+    model):
+      identifiers[]   → id + notations
+      names[]         → name (LocalizedString)
+      description[]   → description (LocalizedString)
+      short           → deliberately deferred (redundant with the id
+                        convention, same call as the other classes)
+      properties      → flattened to five boolean fields (continuous,
+                        ordered, logarithmic, interval, ratio) — the
+                        unitsdb ScaleProperties block, flattened like
+                        Dimension's vector components
+      operations[]    → operations (strings; unitsdb closes the set to
+                        addition | subtraction | scaling | multiplication |
+                        division | comparison per ISO 80000-1/VIM —
+                        carried as documented strings, not an enum, so
+                        VIM revisions extend without schema churn)
+      references[]    → references (core gloss:Reference)
+
+    RDF: gloss:Scale (ontologies/units.ttl). No skos:Concept co-type —
+    like Dimension, a registry metadata entity, not a concept.
+  }
+  +id: String [1] {
+    definition {
+      Management identifier, dataset-unique. Convention: the UnitsML
+      code (unitsdb identifiers[type=unitsml], e.g. "s:continuous_ratio").
+    }
+  }
+  +name: <<BasicDocument>> LocalizedString [1] {
+    definition {
+      Scale name (unitsdb names[]), e.g. "continuous ratio scale".
+    }
+  }
+  +description: <<BasicDocument>> LocalizedString [0..1] {
+    definition {
+      Prose definition of the scale semantics (unitsdb description[]).
+    }
+  }
+  +notations: String [0..*] {
+    definition {
+      External scheme codes (unitsdb identifiers[]), e.g.
+      "s:continuous_ratio". Serialized as skos:notation.
+    }
+  }
+  +continuous: Boolean [0..1] {
+    definition {
+      Whether the scale is continuous (unitsdb ScaleProperties).
+    }
+  }
+  +ordered: Boolean [0..1] {
+    definition {
+      Whether the scale has an ordering (unitsdb ScaleProperties).
+    }
+  }
+  +logarithmic: Boolean [0..1] {
+    definition {
+      Whether the scale is logarithmic (unitsdb ScaleProperties).
+    }
+  }
+  +interval: Boolean [0..1] {
+    definition {
+      Whether the scale has meaningful intervals (unitsdb
+      ScaleProperties).
+    }
+  }
+  +ratio: Boolean [0..1] {
+    definition {
+      Whether the scale has a true zero point, allowing ratio
+      comparisons (unitsdb ScaleProperties).
+    }
+  }
+  +operations: String [0..*] {
+    definition {
+      Arithmetic and comparison operations the scale permits (unitsdb
+      operations, per ISO 80000-1/VIM scale semantics): addition,
+      subtraction, scaling, multiplication, division, comparison.
+      Absence means the operation is not defined on the scale.
+    }
+  }
+  +references: <<StandardDocument>> ReferenceToTermbase [0..*] {
+    definition {
+      External references and citations (unitsdb references[]).
+      Uses the core module's gloss:Reference class.
+    }
+  }
+}

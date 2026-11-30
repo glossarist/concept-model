@@ -1,0 +1,29 @@
+# 39 — Measurement scale: continuous ratio
+#
+# A measurement-scale register item — the carrier of the scale field
+# on unit documents (unitsdb scales.yaml facts: the five scale
+# properties and the permitted operations per ISO 80000-1/VIM scale
+# semantics; absence of an operation means it is not defined on the
+# scale).
+---
+id: s:continuous_ratio
+name:
+  eng: continuous ratio scale
+description:
+  eng: A measurement scale with continuous values and a true zero
+    point, allowing for ratio comparisons
+notations:
+  - continuous_ratio
+  - s:continuous_ratio
+continuous: true
+ordered: true
+logarithmic: false
+interval: true
+ratio: true
+operations:
+  - addition
+  - subtraction
+  - scaling
+  - multiplication
+  - division
+  - comparison

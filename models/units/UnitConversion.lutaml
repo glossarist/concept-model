@@ -1,0 +1,44 @@
+class UnitConversion {
+  definition {
+    The affine conversion of a unit to its canonical (SI-referenced)
+    target: value_target = value × factor + offset (unitsdb
+    canonical_conversion; present only where the conversion is not
+    derivable from si_derived_bases or prefix composition, e.g. degree
+    Celsius: factor 1, offset 273.15).
+
+    Field alignment decisions (unitsdb CanonicalConversion → this
+    model):
+      factor      → factor (exact decimal or rational STRING — "5/9",
+                    "229835/900"; never a float, per unitsdb)
+      offset      → offset (same string convention; absent for pure
+                    proportional conversions)
+      root_units  → composition (same UnitFactor part structure as
+                    Unit#composition — one shared part class, MECE)
+
+    RDF: gloss:UnitConversion (ontologies/units.ttl) — an embedded
+    value node linked from gloss:hasConversion (max 1 per unit); its
+    parts ride the shared gloss:hasCompositionPart, its scalars
+    gloss:conversionFactor / gloss:conversionOffset.
+  }
+  +factor: String [1] {
+    definition {
+      Multiplicative factor of the affine conversion (unitsdb factor).
+      Exact decimal or rational string ("5/9") — exactness is the
+      contract; never a binary float.
+    }
+  }
+  +offset: String [0..1] {
+    definition {
+      Additive offset of the affine conversion (unitsdb offset), e.g.
+      "273.15" for degree Celsius. Same exact-string convention as
+      factor. Absent when the conversion is purely proportional.
+    }
+  }
+  +composition: UnitFactor [0..*] {
+    definition {
+      The canonical target expressed as a product of root-unit factors
+      (unitsdb canonical_conversion.root_units; same UnitFactor part
+      structure as Unit#composition).
+    }
+  }
+}

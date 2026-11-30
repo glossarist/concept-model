@@ -1,0 +1,67 @@
+# 37 — Unit: newton (compound unit)
+#
+# An SI derived special unit register item (item class "unit"). Field
+# values are the unitsdb facts: composition factors ride the two
+# #104-deferred structures — the SI-derived decomposition
+# (si_derived_bases: metre¹ · kilo·gram¹ · second⁻², factors may carry
+# prefixes because the SI base unit is the kilogram) and the canonical
+# conversion target (conversion.composition: metre¹ · gram¹ ·
+# second⁻², unitsdb's canonical root_units use the gram entry
+# directly). No Unit#composition here — unitsdb carries newton's
+# factorization through those two fields, not root_units. Quantity
+# kind force, continuous-ratio scale, SI-derived-special membership.
+---
+id: u:newton
+name:
+  eng: newton
+  fra: newton
+symbol: N
+notations:
+  - NISTu11
+  - u:newton
+  - ucum:unit:si:code:N
+exact_matches:
+  - http://si-digital-framework.org/SI/units/newton
+  - http://qudt.org/vocab/unit/N
+quantity_kinds:
+  - source: si-quantities
+    id: q:force
+root: true
+si_derived_bases:
+  - power: 1
+    unit:
+      id: u:meter
+  - power: 1
+    prefix:
+      id: p:kilo
+    unit:
+      id: u:gram
+  - power: -2
+    unit:
+      id: u:second
+conversion:
+  factor: "1"
+  composition:
+    - power: 1
+      unit:
+        id: u:meter
+    - power: 1
+      unit:
+        id: u:gram
+    - power: -2
+      unit:
+        id: u:second
+scale:
+  id: s:continuous_ratio
+unit_systems:
+  - id: us:si-derived-special
+references:
+  - ref_type: normative
+    source: si-digital-framework
+    link: http://si-digital-framework.org/SI/units/newton
+  - ref_type: informative
+    source: ucum
+    link: ucum:unit:si:code:N
+  - ref_type: informative
+    source: qudt
+    link: http://qudt.org/vocab/unit/N

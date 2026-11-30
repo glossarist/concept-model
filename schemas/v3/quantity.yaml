@@ -59,6 +59,17 @@ properties:
     enum: [base, derived]
     description: Base or derived quantity (unitsdb quantity_type).
 
+  equivalence_class:
+    type: string
+    description: >-
+      L1 equivalence class of the quantity (unitsdb
+      equivalence_class, verbatim string): quantities in the same
+      class are interchangeable for addition/subtraction arithmetic —
+      work, energy and heat share the "energy" class. Absent means
+      identity-only gating. Sparse by design (6 of 200 unitsdb
+      quantities carry it); carried where curated, never inferred from
+      the dimension.
+
   dimension:
     $ref: "#/$defs/item_ref"
     description: The ISQ dimension vector (unitsdb dimension_reference,

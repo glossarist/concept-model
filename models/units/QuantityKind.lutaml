@@ -20,8 +20,9 @@ class QuantityKind {
       quantity_type        → quantity_type (base | derived)
       short                → deliberately deferred (redundant with the
                              kebab-case id convention)
-      equivalence_class    → deliberately deferred (L1 arithmetic-
-                             gating detail; tenant-level concern)
+      equivalence_class    → equivalence_class (string; the #104
+                             deferral closed — L1 arithmetic-gating
+                             detail, now carried where curated)
       references[]         → references (core gloss:Reference)
     Quantity symbols (ISO 80000 symbols such as "l" for length) are not
     in unitsdb's quantity schema; carried here as symbol [0..1] because
@@ -73,6 +74,19 @@ class QuantityKind {
       Base or derived quantity (unitsdb quantity_type). The nine
       unitsdb "base" quantities are the seven canonical ISQ base
       quantities plus unitsdb's "distance" and "monetary_value".
+      Serialized through the quantityType scheme
+      (ontologies/taxonomies/quantity-type.ttl).
+    }
+  }
+  +equivalence_class: String [0..1] {
+    definition {
+      L1 equivalence class of the quantity (unitsdb
+      equivalence_class, verbatim string): quantities in the same
+      class are interchangeable for addition/subtraction arithmetic —
+      work, energy and heat share the "energy" class. Absent means
+      identity-only gating. Sparse in unitsdb (6 of 200 quantities
+      carry it); carried where curated, never inferred from the
+      dimension.
     }
   }
   +dimension: Dimension [1] {

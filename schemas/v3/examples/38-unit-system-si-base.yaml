@@ -1,0 +1,18 @@
+# 38 — Unit system: SI base units
+#
+# A unit-system register item — the carrier of the unit_systems
+# membership field on unit documents (unitsdb unit_systems.yaml
+# facts: name, acceptable, the informative QUDT system-of-units
+# counterpart, mapped not restated).
+---
+id: us:si-base
+name:
+  eng: SI base units
+notations:
+  - SI_base
+  - us:si-base
+acceptable: true
+references:
+  - ref_type: informative
+    source: qudt
+    link: http://qudt.org/vocab/sou/SI

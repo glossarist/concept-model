@@ -19,11 +19,21 @@ class Unit {
                                      stays in tenant data)
       quantity_references[]        → quantity_kinds
       root                         → root
-      root_units[] (composition),  → deliberately deferred to tenant
-      canonical_conversion,           data (derivable composition detail;
-      scale_reference,               not needed for register identity)
-      unit_system_reference[]      → deliberately deferred (an orthogonal
-                                     classification dimension)
+      root_units[] (composition)   → composition (UnitFactor parts) —
+                                     the #104 deferral closed (see
+                                     models/units/UnitFactor.lutaml)
+      si_derived_bases[]           → si_derived_bases (UnitFactor
+                                     parts; same follow-up)
+      canonical_conversion         → conversion (UnitConversion:
+                                     factor, offset, composition)
+      scale_reference              → scale (ref into the Scale
+                                     register)
+      unit_system_reference[]      → unit_systems (refs into the
+                                     UnitSystem register)
+      prefixed                     → prefixed (boolean; the unitsdb
+                                     gem model and 13 data entries
+                                     carry it, the schema yaml does
+                                     not — modeled from gem + data)
       references[]                 → references (gloss:Reference — core
                                      module class: authority → source,
                                      uri → refLink, title → term,
@@ -102,6 +112,58 @@ class Unit {
     definition {
       Whether this unit is a root (base) unit in its system
       (unitsdb root). True for the SI base units.
+    }
+  }
+  +composition: UnitFactor [0..*] {
+    definition {
+      The unit expressed as a product of root-unit factors — the
+      compound-unit composition (unitsdb root_units[], "Root units
+      that compose this unit"). newton = kilogram¹ · metre¹ · second⁻²
+      is three entries. Absent for root units (the factorization IS
+      the unit) and where only the conversion target carries the
+      composition.
+    }
+  }
+  +si_derived_bases: UnitFactor [0..*] {
+    definition {
+      The SI-derived decomposition of the unit (unitsdb
+      si_derived_bases[]) — like composition, but factors may carry
+      prefixes (newton's kilogram factor is decomposed as kilo · gram
+      because the SI base unit is the gram's kilogram counterpart).
+      Absent for non-SI-derived units.
+    }
+  }
+  +conversion: UnitConversion [0..1] {
+    definition {
+      Affine conversion to the canonical (SI-referenced) target —
+      value_target = value × factor + offset (unitsdb
+      canonical_conversion; single-valued). Present only where the
+      conversion is not derivable from si_derived_bases or prefix
+      composition (unitsdb: degree Celsius, degree Fahrenheit).
+    }
+  }
+  +scale: <<StandardDocument>> ReferenceToTermbase [0..1] {
+    definition {
+      The measurement scale the unit's values live on (unitsdb
+      scale_reference; e.g. s:continuous_ratio for most physical
+      units, logarithmic scales for dB). Reference into the Scale
+      register (models/units/Scale.lutaml).
+    }
+  }
+  +unit_systems: <<StandardDocument>> ReferenceToTermbase [0..*] {
+    definition {
+      Unit systems the unit belongs to (unitsdb
+      unit_system_reference[]; e.g. us:si-base for ampere,
+      us:si-derived-special for newton). References into the
+      UnitSystem register (models/units/UnitSystem.lutaml).
+    }
+  }
+  +prefixed: Boolean [0..1] {
+    definition {
+      Whether this entry itself is a prefixed unit form (unitsdb
+      prefixed — kilogram, kilometre, kilowatt hour, ...). True where
+      the register item is a prefix composition rather than a
+      coinable root unit.
     }
   }
   +references: <<StandardDocument>> ReferenceToTermbase [0..*] {

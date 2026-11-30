@@ -1,0 +1,90 @@
+# Unit System Schema (unitsdb-aligned; concept-model#97 increment 2
+# follow-up)
+#
+# Wire format for a unit-system register item — the carrier of the
+# unit_systems membership fields on unit documents. Field names follow
+# the lutaml model (models/units/UnitSystem.lutaml) and the unitsdb
+# gem's UnitSystem model with its unit_systems.yaml data (8 systems:
+# si-base, si-compatible, si-derived-nonspecial, si-derived-special,
+# nonsi-acceptable, nonsi-nist-acceptable, nonsi-unacceptable,
+# iso-4217).
+#
+# Re-deferred EXPLICITLY: unitsdb's unit_systems-schema.yaml also
+# declares base_units[] (BaseUnitReference) — but the unitsdb gem
+# model does not carry it and none of the 8 registry entries uses it,
+# so there is no data structure to model faithfully. Deferred until
+# unitsdb populates it.
+
+$schema: "http://json-schema.org/draft-07/schema#"
+$id: "https://glossarist.org/concept-model/v3/unit-system"
+title: UnitSystem
+description: A unit-system register item (unitsdb-aligned; QUDT
+  qudt:UnitSystem counterparts stay external, mapped via exact_matches
+  on instance data).
+
+type: object
+required:
+  - id
+  - name
+additionalProperties: false
+
+properties:
+  id:
+    type: string
+    description: >-
+      Management identifier. Convention: the UnitsML code
+      (unitsdb identifiers[type=unitsml], e.g. "us:si-base").
+
+  name:
+    type: object
+    description: System name (unitsdb names[]), e.g. "SI base units".
+      Keys are ISO 639-2 codes.
+    propertyNames:
+      pattern: "^[a-z]{3}$"
+    additionalProperties:
+      type: string
+
+  notations:
+    type: array
+    description: External scheme codes (unitsdb identifiers[]).
+      Serialized as skos:notation.
+    items:
+      type: string
+
+  acceptable:
+    type: boolean
+    description: Whether units of this system are acceptable for use
+      with SI (unitsdb acceptable; NIST SP 811 acceptable-unit policy
+      — false for nonsi-unacceptable and iso-4217).
+
+  references:
+    type: array
+    description: External references and citations (unitsdb references[]
+      — e.g. the informative qudt:SystemOfUnits IRI).
+    items:
+      $ref: "#/$defs/reference"
+
+$defs:
+  reference:
+    type: object
+    description: External reference/citation (unitsdb references[]).
+    required: [ref_type]
+    additionalProperties: false
+    properties:
+      ref_type:
+        type: string
+        enum: [informative, normative]
+        description: Normativity of the reference (unitsdb type).
+      source:
+        type: string
+        description: Authority (si-digital-framework, qudt, ucum, nist).
+      id:
+        type: string
+        description: Reference identifier within the authority.
+      link:
+        type: string
+        format: uri
+        description: IRI of the referenced resource (unitsdb uri).
+      term:
+        type: string
+        description: Title of the reference (unitsdb title).
