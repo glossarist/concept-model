@@ -1335,6 +1335,39 @@ gloss:UnitShape a sh:NodeShape ;
     sh:path gloss:hasExternalReference ;
     sh:class gloss:Reference ;
   ] ;
+  # compound-unit composition factors (unitsdb root_units[]); parts are gloss:UnitFactor value nodes.
+  sh:property [
+    sh:path gloss:hasCompositionPart ;
+    sh:class gloss:UnitFactor ;
+  ] ;
+  # SI-derived decomposition factors (unitsdb si_derived_bases[]); factors may carry prefixes via gloss:factorPrefix.
+  sh:property [
+    sh:path gloss:hasSiDerivedBase ;
+    sh:class gloss:UnitFactor ;
+  ] ;
+  # affine conversion to the canonical target (unitsdb canonical_conversion; single-valued).
+  sh:property [
+    sh:path gloss:hasConversion ;
+    sh:class gloss:UnitConversion ;
+    sh:maxCount 1 ;
+  ] ;
+  # measurement scale (unitsdb scale_reference).
+  sh:property [
+    sh:path gloss:hasScale ;
+    sh:class gloss:Scale ;
+    sh:maxCount 1 ;
+  ] ;
+  # system memberships (unitsdb unit_system_reference[]; e.g. us:si-base, us:si-derived-special).
+  sh:property [
+    sh:path gloss:inUnitSystem ;
+    sh:class gloss:UnitSystem ;
+  ] ;
+  # whether the entry itself is a prefixed unit form (unitsdb prefixed; the unitsdb gem model + data carry it, the schema yaml does not).
+  sh:property [
+    sh:path gloss:isPrefixed ;
+    sh:datatype xsd:boolean ;
+    sh:maxCount 1 ;
+  ] ;
   # external path — external scheme codes (nist/unitsml/ucum/ si-digital-framework); not OWL-declared in the units module.
   sh:property [
     sh:path skos:notation ;
@@ -1358,11 +1391,18 @@ gloss:QuantityKindShape a sh:NodeShape ;
     sh:datatype xsd:string ;
     sh:maxCount 1 ;
   ] ;
+  # base | derived — bound to the quantityType scheme (ontologies/taxonomies/quantity-type.ttl, the #106 wiring of the models/units/QuantityType enum).
   sh:property [
     sh:path gloss:quantityType ;
     sh:datatype xsd:string ;
     sh:maxCount 1 ;
-    sh:in ( "base" "derived" ) ;
+    sh:valuesFrom <https://www.glossarist.org/ontologies/quantityType> ;
+  ] ;
+  # L1 arithmetic-gating equivalence class (unitsdb equivalence_class, e.g. "energy"); sparse by design.
+  sh:property [
+    sh:path gloss:equivalenceClass ;
+    sh:datatype xsd:string ;
+    sh:maxCount 1 ;
   ] ;
   sh:property [
     sh:path gloss:hasDimension ;
@@ -1489,4 +1529,109 @@ gloss:DimensionShape a sh:NodeShape ;
   sh:property [
     sh:path gloss:dimensionTime ;
     sh:datatype xsd:integer ;
+  ] .
+
+# composition part — a unit reference raised to a power, optionally prefixed (unitsdb RootUnitReference). An embedded value node: no unitsId, no skos:Concept co-type.
+gloss:UnitFactorShape a sh:NodeShape ;
+  sh:targetClass gloss:UnitFactor ;
+  # exponent of the factor (e.g. -2 for the second^-2 factor of newton); distinct from gloss:prefixPower.
+  sh:property [
+    sh:path gloss:power ;
+    sh:datatype xsd:integer ;
+    sh:minCount 1 ;
+    sh:maxCount 1 ;
+  ] ;
+  sh:property [
+    sh:path gloss:factorUnit ;
+    sh:class gloss:Unit ;
+    sh:minCount 1 ;
+  ] ;
+  sh:property [
+    sh:path gloss:factorPrefix ;
+    sh:class gloss:UnitPrefix ;
+  ] .
+
+# affine conversion to the canonical (SI-referenced) target — value_target = value * factor + offset (unitsdb canonical_conversion). An embedded value node.
+gloss:UnitConversionShape a sh:NodeShape ;
+  sh:targetClass gloss:UnitConversion ;
+  # exact decimal or rational string ("5/9"); never a float.
+  sh:property [
+    sh:path gloss:conversionFactor ;
+    sh:datatype xsd:string ;
+    sh:minCount 1 ;
+    sh:maxCount 1 ;
+  ] ;
+  sh:property [
+    sh:path gloss:conversionOffset ;
+    sh:datatype xsd:string ;
+    sh:maxCount 1 ;
+  ] ;
+  # the conversion target's root-unit factors (unitsdb canonical_conversion.root_units) — same part class as Unit compositions.
+  sh:property [
+    sh:path gloss:hasCompositionPart ;
+    sh:class gloss:UnitFactor ;
+  ] .
+
+# measurement scale (unitsdb scales.yaml registry; ISO 80000-1/VIM scale semantics) — a register item like Dimension, not a skos:Concept.
+gloss:ScaleShape a sh:NodeShape ;
+  sh:targetClass gloss:Scale ;
+  sh:property [
+    sh:path gloss:unitsId ;
+    sh:datatype xsd:string ;
+    sh:minCount 1 ;
+    sh:maxCount 1 ;
+  ] ;
+  sh:property [
+    sh:path gloss:scaleContinuous ;
+    sh:datatype xsd:boolean ;
+    sh:maxCount 1 ;
+  ] ;
+  sh:property [
+    sh:path gloss:scaleOrdered ;
+    sh:datatype xsd:boolean ;
+    sh:maxCount 1 ;
+  ] ;
+  sh:property [
+    sh:path gloss:scaleLogarithmic ;
+    sh:datatype xsd:boolean ;
+    sh:maxCount 1 ;
+  ] ;
+  sh:property [
+    sh:path gloss:scaleInterval ;
+    sh:datatype xsd:boolean ;
+    sh:maxCount 1 ;
+  ] ;
+  sh:property [
+    sh:path gloss:scaleRatio ;
+    sh:datatype xsd:boolean ;
+    sh:maxCount 1 ;
+  ] ;
+  # one triple per permitted operation (addition, subtraction, scaling, multiplication, division, comparison).
+  sh:property [
+    sh:path gloss:scaleOperation ;
+    sh:datatype xsd:string ;
+  ] ;
+  sh:property [
+    sh:path gloss:hasExternalReference ;
+    sh:class gloss:Reference ;
+  ] .
+
+# unit system (unitsdb unit_systems.yaml registry: si-base, si-compatible, si-derived-special, nonsi-acceptable, iso-4217, ...) — a register item like Dimension, not a skos:Concept. QUDT's qudt:UnitSystem stays external (skos:exactMatch on instance data).
+gloss:UnitSystemShape a sh:NodeShape ;
+  sh:targetClass gloss:UnitSystem ;
+  sh:property [
+    sh:path gloss:unitsId ;
+    sh:datatype xsd:string ;
+    sh:minCount 1 ;
+    sh:maxCount 1 ;
+  ] ;
+  # whether units of the system are acceptable for use with SI (NIST SP 811 acceptable-unit policy).
+  sh:property [
+    sh:path gloss:acceptable ;
+    sh:datatype xsd:boolean ;
+    sh:maxCount 1 ;
+  ] ;
+  sh:property [
+    sh:path gloss:hasExternalReference ;
+    sh:class gloss:Reference ;
   ] .

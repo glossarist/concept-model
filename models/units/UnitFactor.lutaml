@@ -1,0 +1,43 @@
+class UnitFactor {
+  definition {
+    One factor of a unit composition — a unit reference raised to a
+    power, optionally carrying a prefix. The part type of Unit#composition
+    and UnitConversion#composition: newton = kilogram¹ · metre¹ · second⁻²
+    is three UnitFactor entries.
+
+    Field alignment decisions (unitsdb RootUnitReference /
+    units-schema.yaml RootUnit → this model):
+      power             → power
+      unit_reference    → unit (ConceptRef-style: source + id)
+      prefix_reference  → prefix (ConceptRef-style: source + id)
+
+    unitsdb attaches the prefix either as a sibling prefix_reference on
+    the part (the gem's RootUnitReference attribute layout, which this
+    model follows) or nested inside UnitReference (the schema yaml's
+    alternative encoding); the data uses the sibling form.
+
+    RDF: gloss:UnitFactor (ontologies/units.ttl) — an embedded value
+    node (no register identity of its own: no unitsId), referenced from
+    gloss:hasCompositionPart / gloss:hasSiDerivedBase. Unit and prefix
+    links ride gloss:factorUnit / gloss:factorPrefix.
+  }
+  +power: Integer [1] {
+    definition {
+      Exponent of this factor in the composition (unitsdb power),
+      e.g. -2 for the second⁻² factor of newton.
+    }
+  }
+  +unit: <<StandardDocument>> ReferenceToTermbase [1] {
+    definition {
+      The factored unit (unitsdb unit_reference). ConceptRef-style
+      (source + id) so cross-register factors resolve generically.
+    }
+  }
+  +prefix: <<StandardDocument>> ReferenceToTermbase [0..1] {
+    definition {
+      Prefix applied to the factored unit (unitsdb prefix_reference),
+      e.g. kilo on the gram factor of newton's si_derived_bases
+      (kilogram = kilo · gram). Absent for unprefixed factors.
+    }
+  }
+}

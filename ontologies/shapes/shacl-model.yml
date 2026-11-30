@@ -104,6 +104,10 @@ sections:
       - QuantityKindShape
       - UnitPrefixShape
       - DimensionShape
+      - UnitFactorShape
+      - UnitConversionShape
+      - ScaleShape
+      - UnitSystemShape
 
 shapes:
 
@@ -839,6 +843,37 @@ shapes:
         class_: gloss:UnitPrefix
       gloss:hasExternalReference:
         class_: gloss:Reference
+      gloss:hasCompositionPart:
+        class_: gloss:UnitFactor
+        note: >-
+          compound-unit composition factors (unitsdb root_units[]);
+          parts are gloss:UnitFactor value nodes.
+      gloss:hasSiDerivedBase:
+        class_: gloss:UnitFactor
+        note: >-
+          SI-derived decomposition factors (unitsdb si_derived_bases[]);
+          factors may carry prefixes via gloss:factorPrefix.
+      gloss:hasConversion:
+        class_: gloss:UnitConversion
+        max_count: 1
+        note: >-
+          affine conversion to the canonical target (unitsdb
+          canonical_conversion; single-valued).
+      gloss:hasScale:
+        class_: gloss:Scale
+        max_count: 1
+        note: measurement scale (unitsdb scale_reference).
+      gloss:inUnitSystem:
+        class_: gloss:UnitSystem
+        note: >-
+          system memberships (unitsdb unit_system_reference[]; e.g.
+          us:si-base, us:si-derived-special).
+      gloss:isPrefixed:
+        max_count: 1
+        note: >-
+          whether the entry itself is a prefixed unit form (unitsdb
+          prefixed; the unitsdb gem model + data carry it, the schema
+          yaml does not).
       skos:notation:
         note: >-
           external path — external scheme codes (nist/unitsml/ucum/
@@ -859,7 +894,16 @@ shapes:
         max_count: 1
       gloss:quantityType:
         max_count: 1
-        in: ["base", "derived"]
+        values_from: quantityType
+        note: >-
+          base | derived — bound to the quantityType scheme
+          (ontologies/taxonomies/quantity-type.ttl, the #106 wiring of
+          the models/units/QuantityType enum).
+      gloss:equivalenceClass:
+        max_count: 1
+        note: >-
+          L1 arithmetic-gating equivalence class (unitsdb
+          equivalence_class, e.g. "energy"); sparse by design.
       gloss:hasDimension:
         min_count: 1
         max_count: 1
@@ -913,6 +957,92 @@ shapes:
         max_count: 1
       gloss:dimensionless:
         max_count: 1
+      gloss:hasExternalReference:
+        class_: gloss:Reference
+
+  UnitFactorShape:
+    target_class: gloss:UnitFactor
+    note: >-
+      composition part — a unit reference raised to a power, optionally
+      prefixed (unitsdb RootUnitReference). An embedded value node: no
+      unitsId, no skos:Concept co-type.
+    paths:
+      gloss:power:
+        min_count: 1
+        max_count: 1
+        note: >-
+          exponent of the factor (e.g. -2 for the second^-2 factor of
+          newton); distinct from gloss:prefixPower.
+      gloss:factorUnit:
+        class_: gloss:Unit
+        min_count: 1
+      gloss:factorPrefix:
+        class_: gloss:UnitPrefix
+
+  UnitConversionShape:
+    target_class: gloss:UnitConversion
+    note: >-
+      affine conversion to the canonical (SI-referenced) target —
+      value_target = value * factor + offset (unitsdb
+      canonical_conversion). An embedded value node.
+    paths:
+      gloss:conversionFactor:
+        min_count: 1
+        max_count: 1
+        note: exact decimal or rational string ("5/9"); never a float.
+      gloss:conversionOffset:
+        max_count: 1
+      gloss:hasCompositionPart:
+        class_: gloss:UnitFactor
+        note: >-
+          the conversion target's root-unit factors (unitsdb
+          canonical_conversion.root_units) — same part class as
+          Unit compositions.
+
+  ScaleShape:
+    target_class: gloss:Scale
+    note: >-
+      measurement scale (unitsdb scales.yaml registry; ISO 80000-1/VIM
+      scale semantics) — a register item like Dimension, not a
+      skos:Concept.
+    paths:
+      gloss:unitsId:
+        min_count: 1
+        max_count: 1
+      gloss:scaleContinuous:
+        max_count: 1
+      gloss:scaleOrdered:
+        max_count: 1
+      gloss:scaleLogarithmic:
+        max_count: 1
+      gloss:scaleInterval:
+        max_count: 1
+      gloss:scaleRatio:
+        max_count: 1
+      gloss:scaleOperation:
+        note: >-
+          one triple per permitted operation (addition, subtraction,
+          scaling, multiplication, division, comparison).
+      gloss:hasExternalReference:
+        class_: gloss:Reference
+
+  UnitSystemShape:
+    target_class: gloss:UnitSystem
+    note: >-
+      unit system (unitsdb unit_systems.yaml registry: si-base,
+      si-compatible, si-derived-special, nonsi-acceptable, iso-4217,
+      ...) — a register item like Dimension, not a skos:Concept. QUDT's
+      qudt:UnitSystem stays external (skos:exactMatch on instance
+      data).
+    paths:
+      gloss:unitsId:
+        min_count: 1
+        max_count: 1
+      gloss:acceptable:
+        max_count: 1
+        note: >-
+          whether units of the system are acceptable for use with SI
+          (NIST SP 811 acceptable-unit policy).
       gloss:hasExternalReference:
         class_: gloss:Reference
 

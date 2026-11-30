@@ -1,0 +1,118 @@
+# Scale Schema (unitsdb-aligned; concept-model#97 increment 2 follow-up)
+#
+# Wire format for a measurement-scale register item — the carrier of
+# the scale field on unit documents. Field names follow the lutaml
+# model (models/units/Scale.lutaml) and unitsdb's scales-schema.yaml
+# (scales.yaml registry: continuous_ratio, continuous_interval,
+# logarithmic_ratio, ...). Scale semantics per ISO 80000-1 / VIM.
+
+$schema: "http://json-schema.org/draft-07/schema#"
+$id: "https://glossarist.org/concept-model/v3/scale"
+title: Scale
+description: A measurement scale register item (unitsdb-aligned; ISO
+  80000-1/VIM scale semantics).
+
+type: object
+required:
+  - id
+  - name
+additionalProperties: false
+
+properties:
+  id:
+    type: string
+    description: >-
+      Management identifier. Convention: the UnitsML code
+      (unitsdb identifiers[type=unitsml], e.g. "s:continuous_ratio").
+
+  name:
+    type: object
+    description: Scale name (unitsdb names[]), e.g. "continuous ratio
+      scale". Keys are ISO 639-2 codes.
+    propertyNames:
+      pattern: "^[a-z]{3}$"
+    additionalProperties:
+      type: string
+
+  description:
+    type: object
+    description: Prose definition of the scale semantics (unitsdb
+      description[]). Keys are ISO 639-2 codes.
+    propertyNames:
+      pattern: "^[a-z]{3}$"
+    additionalProperties:
+      type: string
+
+  notations:
+    type: array
+    description: External scheme codes (unitsdb identifiers[]).
+      Serialized as skos:notation.
+    items:
+      type: string
+
+  continuous:
+    type: boolean
+    description: Whether the scale is continuous (unitsdb
+      ScaleProperties).
+
+  ordered:
+    type: boolean
+    description: Whether the scale has an ordering (unitsdb
+      ScaleProperties).
+
+  logarithmic:
+    type: boolean
+    description: Whether the scale is logarithmic (unitsdb
+      ScaleProperties).
+
+  interval:
+    type: boolean
+    description: Whether the scale has meaningful intervals (unitsdb
+      ScaleProperties).
+
+  ratio:
+    type: boolean
+    description: Whether the scale has a true zero point, allowing
+      ratio comparisons (unitsdb ScaleProperties).
+
+  operations:
+    type: array
+    description: >-
+      Arithmetic and comparison operations the scale
+      permits (unitsdb operations, per ISO 80000-1/VIM scale
+      semantics): addition, subtraction, scaling, multiplication,
+      division, comparison. Absence means the operation is not defined
+      on the scale.
+    items:
+      type: string
+
+  references:
+    type: array
+    description: External references and citations (unitsdb references[]).
+    items:
+      $ref: "#/$defs/reference"
+
+$defs:
+  reference:
+    type: object
+    description: External reference/citation (unitsdb references[]).
+    required: [ref_type]
+    additionalProperties: false
+    properties:
+      ref_type:
+        type: string
+        enum: [informative, normative]
+        description: Normativity of the reference (unitsdb type).
+      source:
+        type: string
+        description: Authority (si-digital-framework, qudt, ucum, nist).
+      id:
+        type: string
+        description: Reference identifier within the authority.
+      link:
+        type: string
+        format: uri
+        description: IRI of the referenced resource (unitsdb uri).
+      term:
+        type: string
+        description: Title of the reference (unitsdb title).

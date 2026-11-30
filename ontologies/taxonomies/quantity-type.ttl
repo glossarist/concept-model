@@ -1,0 +1,40 @@
+# Quantity Type Taxonomy
+#
+# SKOS ConceptScheme for a quantity kind's ISQ role (concept-model#97
+# increment 2 follow-up — wires the models/units/QuantityType enum,
+# left unwired by #104, into the #106 enum-drift machinery): base
+# (ISQ base quantity) vs derived (derived from base quantities).
+#
+# Consumers: gloss:quantityType on gloss:QuantityKind instances (SHACL
+# binds sh:valuesFrom to this scheme); unitsdb quantity_type
+# (base | derived).
+#
+# No concept.yaml $defs enum — the schema enum lives in the per-type
+# schemas/v3/quantity.yaml, so the enum-drift pairing is the
+# taxonomy-vs-LUTAML subset check (the agentRole pattern).
+#
+# Source: unitsdb quantities-schema.yaml quantity_type enum; ISO 80000
+# (ISQ base quantities).
+
+@prefix gloss:   <https://www.glossarist.org/ontologies/> .
+@prefix skos:    <http://www.w3.org/2004/02/skos/core#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+
+gloss:quantityType a skos:ConceptScheme ;
+  skos:prefLabel "Quantity Type"@en ;
+  skos:definition "Whether a quantity is an ISQ base quantity or a derived quantity (unitsdb quantity_type)."@en ;
+  dcterms:source <https://www.glossarist.org/schemas/v3/quantity> .
+
+<https://www.glossarist.org/ontologies/quantityType/base> a skos:Concept ;
+  skos:inScheme gloss:quantityType ;
+  skos:prefLabel "base"@en ;
+  skos:definition "One of the base quantities of the ISQ (length, mass, time, electric current, thermodynamic temperature, amount of substance, luminous intensity — plus unitsdb's distance and monetary_value)."@en .
+
+<https://www.glossarist.org/ontologies/quantityType/derived> a skos:Concept ;
+  skos:inScheme gloss:quantityType ;
+  skos:prefLabel "derived"@en ;
+  skos:definition "A quantity derived from base quantities (volume, velocity, ...)."@en .
+
+gloss:quantityType skos:hasTopConcept
+    <https://www.glossarist.org/ontologies/quantityType/base> ,
+    <https://www.glossarist.org/ontologies/quantityType/derived> .

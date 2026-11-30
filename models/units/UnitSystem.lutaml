@@ -1,0 +1,63 @@
+class UnitSystem {
+  definition {
+    A system of units — the classification of a unit by the system it
+    belongs to (SI base, SI compatible, SI derived special, non-SI
+    acceptable, ISO 4217 currency, ...). First-class in unitsdb
+    (unit_systems.yaml registry, 8 systems); units point at their
+    systems through Unit#unit_systems. concept-model#97 increment 2
+    follow-up, aligned with the unitsdb gem's UnitSystem model and
+    unit_systems.yaml data
+    (https://unitsml.org/schemas/unit_systems-schema.yaml).
+
+    Storage: register items (like dimensions — the unit-systems
+    registry is a small closed vocabulary every unit register shares).
+
+    Field alignment decisions (unitsdb UnitSystem → this model):
+      identifiers[]   → id + notations
+      names[]         → name (LocalizedString)
+      short           → deliberately deferred (redundant with the id
+                        convention, same call as the other classes)
+      acceptable      → acceptable
+      references[]    → references (core gloss:Reference)
+    Re-deferred EXPLICITLY: unitsdb's unit_systems-schema.yaml also
+    declares base_units[] (BaseUnitReference) — but the unitsdb gem
+    model does not carry it and none of the 8 registry entries uses
+    it, so there is no data structure to model faithfully. Deferred
+    until unitsdb populates it.
+
+    RDF: gloss:UnitSystem (ontologies/units.ttl). No skos:Concept
+    co-type — like Dimension, a registry metadata entity. QUDT's
+    qudt:UnitSystem stays EXTERNAL (mapping-not-restating rule).
+  }
+  +id: String [1] {
+    definition {
+      Management identifier, dataset-unique. Convention: the UnitsML
+      code (unitsdb identifiers[type=unitsml], e.g. "us:si-base").
+    }
+  }
+  +name: <<BasicDocument>> LocalizedString [1] {
+    definition {
+      System name (unitsdb names[]), e.g. "SI base units".
+    }
+  }
+  +notations: String [0..*] {
+    definition {
+      External scheme codes (unitsdb identifiers[]), e.g. "us:si-base".
+      Serialized as skos:notation.
+    }
+  }
+  +acceptable: Boolean [0..1] {
+    definition {
+      Whether units of this system are acceptable for use with SI
+      (unitsdb acceptable; NIST SP 811 acceptable-unit policy — false
+      for nonsi-unacceptable and iso-4217).
+    }
+  }
+  +references: <<StandardDocument>> ReferenceToTermbase [0..*] {
+    definition {
+      External references and citations (unitsdb references[] — e.g.
+      the informative qudt:SystemOfUnits IRI). Uses the core module's
+      gloss:Reference class.
+    }
+  }
+}

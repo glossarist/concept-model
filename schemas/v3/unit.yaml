@@ -82,6 +82,52 @@ properties:
     description: Whether this unit is a root (base) unit in its system
       (unitsdb root).
 
+  prefixed:
+    type: boolean
+    description: Whether this entry itself is a prefixed unit form
+      (unitsdb prefixed — kilogram, kilometre, kilowatt hour, ...).
+      unitsdb's gem model and data carry it; the schema yaml does not.
+
+  composition:
+    type: array
+    description: The unit expressed as a product of root-unit factors —
+      the compound-unit composition (unitsdb root_units[]). newton =
+      kilogram¹ · metre¹ · second⁻² is three entries. Absent for root
+      units.
+    items:
+      $ref: "#/$defs/composition_part"
+
+  si_derived_bases:
+    type: array
+    description: The SI-derived decomposition (unitsdb si_derived_bases[])
+      — like composition, but factors may carry prefixes (newton's
+      kilogram factor decomposes as kilo · gram because the SI base
+      unit is the kilogram).
+    items:
+      $ref: "#/$defs/composition_part"
+
+  conversion:
+    description: Affine conversion to the canonical (SI-referenced)
+      target — value_target = value × factor + offset (unitsdb
+      canonical_conversion; single-valued). Present only where the
+      conversion is not derivable from si_derived_bases or prefix
+      composition.
+    $ref: "#/$defs/conversion"
+
+  scale:
+    $ref: "#/$defs/item_ref"
+    description: The measurement scale the unit's values live on
+      (unitsdb scale_reference; a Scale register item, e.g.
+      s:continuous_ratio).
+
+  unit_systems:
+    type: array
+    description: Unit systems the unit belongs to (unitsdb
+      unit_system_reference[]; UnitSystem register items, e.g.
+      us:si-base, us:si-derived-special).
+    items:
+      $ref: "#/$defs/item_ref"
+
   references:
     type: array
     description: External references and citations (unitsdb references[]).
@@ -92,8 +138,9 @@ $defs:
   item_ref:
     type: object
     description: Reference to another units-module register item
-      (unit, quantity kind, prefix, or dimension document). source is
-      the register id when the target lives in another register.
+      (unit, quantity kind, prefix, dimension, scale, or unit-system
+      document). source is the register id when the target lives in
+      another register.
     required: [id]
     additionalProperties: false
     properties:
@@ -104,6 +151,52 @@ $defs:
       id:
         type: string
         description: Target item id (UnitsML code convention).
+
+  composition_part:
+    type: object
+    description: One root-unit factor of a composition or conversion
+      target (unitsdb RootUnitReference) — a unit reference raised to
+      a power, optionally prefixed.
+    required: [power, unit]
+    additionalProperties: false
+    properties:
+      power:
+        type: integer
+        description: Exponent of this factor in the composition
+          (unitsdb power), e.g. -2 for the second⁻² factor of newton.
+      unit:
+        $ref: "#/$defs/item_ref"
+        description: The factored unit (unitsdb unit_reference).
+      prefix:
+        $ref: "#/$defs/item_ref"
+        description: Prefix applied to the factored unit (unitsdb
+          prefix_reference), e.g. kilo on the gram factor of newton's
+          si_derived_bases. Absent for unprefixed factors.
+
+  conversion:
+    type: object
+    description: Affine conversion (unitsdb canonical_conversion).
+      factor and offset are exact decimal or rational strings ("5/9") —
+      exactness is the contract; never binary floats.
+    required: [factor]
+    additionalProperties: false
+    properties:
+      factor:
+        type: string
+        description: Multiplicative factor (unitsdb factor), exact
+          decimal or rational string.
+      offset:
+        type: string
+        description: Additive offset (unitsdb offset), e.g. "273.15"
+          for degree Celsius. Absent for purely proportional
+          conversions.
+      composition:
+        type: array
+        description: The canonical target as root-unit factors (unitsdb
+          canonical_conversion.root_units) — same part structure as
+          Unit#composition.
+        items:
+          $ref: "#/$defs/composition_part"
 
   reference:
     type: object

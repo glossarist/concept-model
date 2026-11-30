@@ -30,11 +30,14 @@ module Glossarist
 
         # Units module (concept-model#97 increment 2). Checked before the
         # glossary markers; the hyphenated suffixes cannot collide with
-        # existing example filenames.
+        # existing example filenames. unit-system precedes unit — the
+        # hyphenated filename contains the bare unit marker.
         UNITS_SCHEMA_MARKERS = {
           "dimension"     => "dimension-",
           "quantity"      => "quantity-kind-",
           "prefix"        => "prefix-",
+          "unit_system"   => "unit-system-",
+          "scale"         => "scale-",
           "unit"          => "unit-",
         }.freeze
 
@@ -84,6 +87,8 @@ module Glossarist
             "quantity"         => YAML.load_file(Repo::SCHEMAS_DIR / "quantity.yaml"),
             "prefix"           => YAML.load_file(Repo::SCHEMAS_DIR / "prefix.yaml"),
             "dimension"        => YAML.load_file(Repo::SCHEMAS_DIR / "dimension.yaml"),
+            "scale"            => YAML.load_file(Repo::SCHEMAS_DIR / "scale.yaml"),
+            "unit_system"      => YAML.load_file(Repo::SCHEMAS_DIR / "unit-system.yaml"),
           }
         end
 

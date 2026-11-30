@@ -3,9 +3,11 @@
 # A SI base unit register item (item class "unit"). Field values are
 # the SI Brochure / unitsdb facts: symbol A, English name "ampere",
 # French name "ampère" (BIPM), dimension I¹, no applicable prefixes on
-# the base unit entry itself. External counterparts are referenced via
-# exact_matches (skos:exactMatch) — the QUDT vocabulary is mapped, not
-# restated.
+# the base unit entry itself. The #104-deferred fields closed here:
+# identity conversion (factor 1, target itself), the continuous-ratio
+# measurement scale, and SI-base system membership. External
+# counterparts are referenced via exact_matches (skos:exactMatch) —
+# the QUDT vocabulary is mapped, not restated.
 ---
 id: u:ampere
 name:
@@ -26,6 +28,16 @@ dimension:
   source: si-units
   id: d:electric_current
 root: true
+conversion:
+  factor: "1"
+  composition:
+    - power: 1
+      unit:
+        id: u:ampere
+scale:
+  id: s:continuous_ratio
+unit_systems:
+  - id: us:si-base
 references:
   - ref_type: normative
     source: si-digital-framework

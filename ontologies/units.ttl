@@ -48,14 +48,17 @@
   rdfs:label "Glossarist Units Ontology"@en ;
   rdfs:comment """
     Units-and-quantities module of the Glossarist ontology: units of
-    measurement (gloss:Unit), quantity kinds of the ISQ
-    (gloss:QuantityKind), unit prefixes (gloss:UnitPrefix), and ISQ
-    dimension vectors (gloss:Dimension). QUDT-aligned: the qudt:
-    counterparts stay external and are mapped, not restated — instance
-    data links them via skos:exactMatch. Extends the deployment-
-    independent register machinery of the core module
-    (https://www.glossarist.org/ontologies/glossarist/core), which this
-    module imports (gloss:Reference carries the unitsdb references[]).
+    measurement (gloss:Unit) with their compositions, conversions,
+    scales, and system memberships (gloss:UnitFactor,
+    gloss:UnitConversion, gloss:Scale, gloss:UnitSystem), quantity
+    kinds of the ISQ (gloss:QuantityKind), unit prefixes
+    (gloss:UnitPrefix), and ISQ dimension vectors (gloss:Dimension).
+    QUDT-aligned: the qudt: counterparts stay external and are mapped,
+    not restated — instance data links them via skos:exactMatch.
+    Extends the deployment-independent register machinery of the core
+    module (https://www.glossarist.org/ontologies/glossarist/core),
+    which this module imports (gloss:Reference carries the unitsdb
+    references[]).
 
     Source alignments: unitsdb schemas (units-schema.yaml,
     quantities-schema.yaml, prefixes-schema.yaml,
@@ -138,6 +141,61 @@ gloss:Dimension a owl:Class ;
     base dimension (gloss:dimensionLength ... gloss:dimensionCurrency).
   """@en .
 
+# ── Composition / conversion / scale / system value classes ───────────────
+#
+# The #104-deferred composition, conversion, scale, and unit-system
+# structures (concept-model#97 increment 2 follow-up). UnitFactor and
+# UnitConversion are embedded value nodes — no register identity of
+# their own (no unitsId, no skos:Concept co-type); Scale and UnitSystem
+# are register items like Dimension (small closed registries shared by
+# every unit register: unitsdb scales.yaml, unit_systems.yaml), so
+# neither takes the skos:Concept instance shape the unit/quantity/
+# prefix item classes carry.
+
+gloss:UnitFactor a owl:Class ;
+  rdfs:label "Unit Factor"@en ;
+  rdfs:comment """
+    One factor of a unit composition — a unit reference raised to a
+    power, optionally carrying a prefix (unitsdb RootUnitReference /
+    units-schema.yaml RootUnit). The part type of Unit compositions
+    (gloss:hasCompositionPart), SI-derived decompositions
+    (gloss:hasSiDerivedBase), and conversion targets. newton =
+    kilogram^1 · metre^1 · second^-2 is three UnitFactor nodes.
+  """@en .
+
+gloss:UnitConversion a owl:Class ;
+  rdfs:label "Unit Conversion"@en ;
+  rdfs:comment """
+    The affine conversion of a unit to its canonical (SI-referenced)
+    target: value_target = value * factor + offset (unitsdb
+    canonical_conversion; exact decimal or rational strings, never
+    floats). Present only where the conversion is not derivable from
+    si_derived_bases or prefix composition (degree Celsius, degree
+    Fahrenheit).
+  """@en .
+
+gloss:Scale a owl:Class ;
+  rdfs:label "Scale"@en ;
+  rdfs:comment """
+    A measurement scale — the magnitude kind a unit's values live on
+    (continuous ratio, continuous interval, logarithmic ratio, ...),
+    per ISO 80000-1 / VIM scale semantics. First-class in unitsdb
+    (scales.yaml); units point at their scale through gloss:hasScale.
+    Property flags (continuous/ordered/logarithmic/interval/ratio) and
+    permitted operations (gloss:scaleOperation) follow unitsdb's
+    ScaleProperties.
+  """@en .
+
+gloss:UnitSystem a owl:Class ;
+  rdfs:label "Unit System"@en ;
+  rdfs:comment """
+    A system of units — SI base, SI compatible, SI derived special,
+    non-SI acceptable, ISO 4217 currency, ... (unitsdb
+    unit_systems.yaml, 8 systems). Units carry their memberships via
+    gloss:inUnitSystem. QUDT's qudt:UnitSystem stays EXTERNAL —
+    mapping-not-restating; instance data links it via skos:exactMatch.
+  """@en .
+
 # ══════════════════════════════════════════════════════════════════════════
 # OBJECT PROPERTIES
 # ══════════════════════════════════════════════════════════════════════════
@@ -183,10 +241,81 @@ gloss:hasDimension a owl:ObjectProperty ;
     units (derivable from composition where absent).
   """@en .
 
+gloss:hasCompositionPart a owl:ObjectProperty ;
+  rdfs:domain [
+    a owl:Class ;
+    owl:unionOf ( gloss:Unit gloss:UnitConversion )
+  ] ;
+  rdfs:range gloss:UnitFactor ;
+  rdfs:label "has composition part"@en ;
+  rdfs:comment """
+    One root-unit factor of a unit's composition or of a conversion
+    target (unitsdb root_units[] on Unit and on canonical_conversion;
+    one shared UnitFactor part class — MECE).
+  """@en .
+
+gloss:hasSiDerivedBase a owl:ObjectProperty ;
+  rdfs:domain gloss:Unit ;
+  rdfs:range gloss:UnitFactor ;
+  rdfs:label "has SI derived base"@en ;
+  rdfs:comment """
+    One factor of the unit's SI-derived decomposition (unitsdb
+    si_derived_bases[]); factors may carry prefixes (newton's kilogram
+    factor decomposes as kilo · gram because the SI base unit is the
+    kilogram).
+  """@en .
+
+gloss:hasConversion a owl:ObjectProperty ;
+  rdfs:domain gloss:Unit ;
+  rdfs:range gloss:UnitConversion ;
+  rdfs:label "has conversion"@en ;
+  rdfs:comment """
+    The affine conversion to the canonical (SI-referenced) target
+    (unitsdb canonical_conversion; single-valued).
+  """@en .
+
+gloss:hasScale a owl:ObjectProperty ;
+  rdfs:domain gloss:Unit ;
+  rdfs:range gloss:Scale ;
+  rdfs:label "has scale"@en ;
+  rdfs:comment """
+    The measurement scale the unit's values live on (unitsdb
+    scale_reference; e.g. continuous_ratio for most physical units).
+  """@en .
+
+gloss:inUnitSystem a owl:ObjectProperty ;
+  rdfs:domain gloss:Unit ;
+  rdfs:range gloss:UnitSystem ;
+  rdfs:label "in unit system"@en ;
+  rdfs:comment """
+    A unit system the unit belongs to (unitsdb
+    unit_system_reference[]; e.g. us:si-base for ampere,
+    us:si-derived-special for newton).
+  """@en .
+
+gloss:factorUnit a owl:ObjectProperty ;
+  rdfs:domain gloss:UnitFactor ;
+  rdfs:range gloss:Unit ;
+  rdfs:label "factor unit"@en ;
+  rdfs:comment """
+    The factored unit of a composition part (unitsdb
+    RootUnitReference.unit_reference).
+  """@en .
+
+gloss:factorPrefix a owl:ObjectProperty ;
+  rdfs:domain gloss:UnitFactor ;
+  rdfs:range gloss:UnitPrefix ;
+  rdfs:label "factor prefix"@en ;
+  rdfs:comment """
+    Prefix applied to a composition part's factored unit (unitsdb
+    RootUnitReference.prefix_reference); absent for unprefixed
+    factors.
+  """@en .
+
 gloss:hasExternalReference a owl:ObjectProperty ;
   rdfs:domain [
     a owl:Class ;
-    owl:unionOf ( gloss:Unit gloss:QuantityKind gloss:UnitPrefix gloss:Dimension )
+    owl:unionOf ( gloss:Unit gloss:QuantityKind gloss:UnitPrefix gloss:Dimension gloss:Scale gloss:UnitSystem )
   ] ;
   rdfs:range gloss:Reference ;
   rdfs:label "has external reference"@en ;
@@ -214,7 +343,7 @@ gloss:hasExternalReference a owl:ObjectProperty ;
 gloss:unitsId a owl:DatatypeProperty ;
   rdfs:domain [
     a owl:Class ;
-    owl:unionOf ( gloss:Unit gloss:QuantityKind gloss:UnitPrefix gloss:Dimension )
+    owl:unionOf ( gloss:Unit gloss:QuantityKind gloss:UnitPrefix gloss:Dimension gloss:Scale gloss:UnitSystem )
   ] ;
   rdfs:range xsd:string ;
   rdfs:label "units item identifier"@en ;
@@ -243,7 +372,111 @@ gloss:quantityType a owl:DatatypeProperty ;
   rdfs:domain gloss:QuantityKind ;
   rdfs:range xsd:string ;
   rdfs:label "quantity type"@en ;
-  rdfs:comment "base | derived (unitsdb quantity_type)."@en .
+  rdfs:comment "base | derived (unitsdb quantity_type). Values pinned by the quantityType scheme (ontologies/taxonomies/quantity-type.ttl)."@en .
+
+gloss:equivalenceClass a owl:DatatypeProperty ;
+  rdfs:domain gloss:QuantityKind ;
+  rdfs:range xsd:string ;
+  rdfs:label "equivalence class"@en ;
+  rdfs:comment """
+    L1 equivalence class of the quantity (unitsdb equivalence_class,
+    verbatim string): quantities in the same class are interchangeable
+    for addition/subtraction arithmetic — work, energy and heat share
+    the "energy" class. Absent means identity-only gating.
+  """@en .
+
+gloss:isPrefixed a owl:DatatypeProperty ;
+  rdfs:domain gloss:Unit ;
+  rdfs:range xsd:boolean ;
+  rdfs:label "is prefixed"@en ;
+  rdfs:comment """
+    Whether the unit entry itself is a prefixed unit form (unitsdb
+    prefixed — kilogram, kilometre, kilowatt hour, ...). isXxx boolean
+    naming per the gloss convention, kept clear of the designation
+    gloss:Prefix machinery.
+  """@en .
+
+gloss:power a owl:DatatypeProperty ;
+  rdfs:domain gloss:UnitFactor ;
+  rdfs:range xsd:integer ;
+  rdfs:label "factor power"@en ;
+  rdfs:comment """
+    Exponent of a composition factor (unitsdb RootUnitReference.power),
+    e.g. -2 for the second^-2 factor of newton. Distinct from
+    gloss:prefixPower (the prefix multiplier's exponent).
+  """@en .
+
+gloss:conversionFactor a owl:DatatypeProperty ;
+  rdfs:domain gloss:UnitConversion ;
+  rdfs:range xsd:string ;
+  rdfs:label "conversion factor"@en ;
+  rdfs:comment """
+    Multiplicative factor of the affine conversion (unitsdb factor).
+    Exact decimal or rational string ("5/9", "229835/900") — exactness
+    is the contract; never a binary float.
+  """@en .
+
+gloss:conversionOffset a owl:DatatypeProperty ;
+  rdfs:domain gloss:UnitConversion ;
+  rdfs:range xsd:string ;
+  rdfs:label "conversion offset"@en ;
+  rdfs:comment """
+    Additive offset of the affine conversion (unitsdb offset), e.g.
+    "273.15" for degree Celsius. Same exact-string convention as the
+    factor; absent for purely proportional conversions.
+  """@en .
+
+gloss:acceptable a owl:DatatypeProperty ;
+  rdfs:domain gloss:UnitSystem ;
+  rdfs:range xsd:boolean ;
+  rdfs:label "acceptable"@en ;
+  rdfs:comment """
+    Whether units of this system are acceptable for use with SI
+    (unitsdb acceptable; NIST SP 811 acceptable-unit policy — false
+    for nonsi-unacceptable and iso-4217).
+  """@en .
+
+gloss:scaleContinuous a owl:DatatypeProperty ;
+  rdfs:domain gloss:Scale ;
+  rdfs:range xsd:boolean ;
+  rdfs:label "scale continuous"@en ;
+  rdfs:comment "Whether the scale is continuous (unitsdb ScaleProperties)."@en .
+
+gloss:scaleOrdered a owl:DatatypeProperty ;
+  rdfs:domain gloss:Scale ;
+  rdfs:range xsd:boolean ;
+  rdfs:label "scale ordered"@en ;
+  rdfs:comment "Whether the scale has an ordering (unitsdb ScaleProperties)."@en .
+
+gloss:scaleLogarithmic a owl:DatatypeProperty ;
+  rdfs:domain gloss:Scale ;
+  rdfs:range xsd:boolean ;
+  rdfs:label "scale logarithmic"@en ;
+  rdfs:comment "Whether the scale is logarithmic (unitsdb ScaleProperties)."@en .
+
+gloss:scaleInterval a owl:DatatypeProperty ;
+  rdfs:domain gloss:Scale ;
+  rdfs:range xsd:boolean ;
+  rdfs:label "scale interval"@en ;
+  rdfs:comment "Whether the scale has meaningful intervals (unitsdb ScaleProperties)."@en .
+
+gloss:scaleRatio a owl:DatatypeProperty ;
+  rdfs:domain gloss:Scale ;
+  rdfs:range xsd:boolean ;
+  rdfs:label "scale ratio"@en ;
+  rdfs:comment "Whether the scale has a true zero point, allowing ratio comparisons (unitsdb ScaleProperties)."@en .
+
+gloss:scaleOperation a owl:DatatypeProperty ;
+  rdfs:domain gloss:Scale ;
+  rdfs:range xsd:string ;
+  rdfs:label "scale operation"@en ;
+  rdfs:comment """
+    An arithmetic or comparison operation the scale permits (unitsdb
+    operations, per ISO 80000-1/VIM scale semantics): addition,
+    subtraction, scaling, multiplication, division, comparison. One
+    triple per permitted operation; absence of a triple means the
+    operation is not defined on the scale.
+  """@en .
 
 gloss:prefixBase a owl:DatatypeProperty ;
   rdfs:domain gloss:UnitPrefix ;
