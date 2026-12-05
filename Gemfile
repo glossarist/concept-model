@@ -4,5 +4,10 @@ source "https://rubygems.org"
 
 gemspec
 
-gem "lutaml"
+# Tooling pin (not the gemspec): lib/lutaml/cli was removed after 0.10.18
+# (already gone in 0.10.19), while lutaml-uml's `lutaml` executable still
+# requires it — a LoadError on every fresh bundle (#101, upstream
+# lutaml/lutaml-uml#151). Exact pin: 0.10.18 is the last release that ships
+# the CLI. Lift once that is fixed.
+gem "lutaml", "0.10.18"
 gem "lutaml-uml"
