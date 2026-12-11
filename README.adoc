@@ -26,9 +26,9 @@ This repo follows semantic versioning. Consumers (glossarist-ruby,
 glossarist-js, concept-browser) vendor the ontology and schema artifacts
 and pin to tags.
 
-[cols="1,3",options="header"]
+[cols="1,3"]
 |===
-|Bump |When
+h|Bump |When
 
 |MAJOR (vN+1.0.0)
 |Removed or renamed shape, class, property, prefix binding, or enum value
@@ -84,15 +84,17 @@ The following features are supported:
 
 Designations form a MECE (Mutually Exclusive, Collectively Exhaustive) hierarchy:
 
-| Type | Extends | Description |
-|------|---------|-------------|
-| `expression` | Base | A word or phrase used as a designation |
-| `abbreviation` | Expression | A shortened form (acronym, initialism, or truncation) |
-| `symbol` | Base | A non-letter symbol representing a concept |
-| `letter_symbol` | Symbol | A single letter used as a symbol |
-| `graphical_symbol` | Symbol | An iconic or graphical symbol |
-| `prefix` | Base | A prefix that attaches before a designation |
-| `suffix` | Base | A suffix that attaches after a designation |
+[cols="1,1,1",options="header"]
+|===
+h| Type | Extends | Description
+| `expression` | Base | A word or phrase used as a designation
+| `abbreviation` | Expression | A shortened form (acronym, initialism, or truncation)
+| `symbol` | Base | A non-letter symbol representing a concept
+| `letter_symbol` | Symbol | A single letter used as a symbol
+| `graphical_symbol` | Symbol | An iconic or graphical symbol
+| `prefix` | Base | A prefix that attaches before a designation
+| `suffix` | Base | A suffix that attaches after a designation
+|===
 
 All types inherit from Base: `designation`, `normative_status`, `geographical_area`,
 `language` (ISO 639), `script` (ISO 15924), `system` (ISO 24229), `international`,
@@ -103,21 +105,24 @@ All types inherit from Base: `designation`, `normative_status`, `geographical_ar
 
 Typed semantic links between concepts, spanning five standards:
 
-| Category | Standard | Types |
-|----------|----------|-------|
-| Lifecycle | ISO 10241-1 / ISO 19135 | `deprecates`, `deprecated_by`, `supersedes`, `superseded_by`, `replaces`, `replaced_by`, `invalidates`, `invalidated_by`, `retires`, `retired_by` |
-| Hierarchical — generic | ISO 25964 / SKOS | `broader`, `narrower`, `broader_generic`, `narrower_generic` |
-| Hierarchical — partitive | ISO 25964 / ISO 19135 | `broader_partitive`, `narrower_partitive`, `has_part`, `is_part_of` (binary); `PartitiveRelation` (n-ary, see <<partitive-relations>>) |
-| Hierarchical — instantial | ISO 25964 / ISO 19135 | `broader_instantial`, `narrower_instantial`, `instance_of`, `has_instance` |
-| Equivalence | ISO 10241-1 / SKOS | `equivalent`, `exact_match` |
-| SKOS mapping | SKOS | `close_match`, `broad_match`, `narrow_match`, `related_match` |
-| Comparative | ISO 10241-1 | `compare`, `contrast` |
-| Associative | ISO 10241-1 / ISO 25964 | `see`, `references`, `related_concept`, `related_concept_broader`, `related_concept_narrower` |
-| Spatiotemporal | ISO 25964 / TBX | `sequentially_related`, `spatially_related`, `temporally_related` |
-| Lexical | ISO 12620 / TBX | `homograph`, `false_friend` |
-| Register management | ISO 19135 | `has_concept`, `is_concept_of`, `has_definition`, `definition_of`, `inherits`, `inherited_by` |
-| Versioning / definitional | ISO 19135 | `has_version`, `version_of`, `current_version`, `current_version_of` |
-| Designation-level | ISO 10241-1 | `abbreviated_form_for`, `short_form_for` |
+[cols="1,1,2"]
+|===
+h| Category | Standard | Types
+
+| Lifecycle | ISO 10241-1 / ISO 19135 | `deprecates`, `deprecated_by`, `supersedes`, `superseded_by`, `replaces`, `replaced_by`, `invalidates`, `invalidated_by`, `retires`, `retired_by`
+| Hierarchical — generic | ISO 25964 / SKOS | `broader`, `narrower`, `broader_generic`, `narrower_generic`
+| Hierarchical — partitive | ISO 25964 / ISO 19135 | `broader_partitive`, `narrower_partitive`, `has_part`, `is_part_of` (binary); `PartitiveRelation` (n-ary, see <<partitive-relations>>)
+| Hierarchical — instantial | ISO 25964 / ISO 19135 | `broader_instantial`, `narrower_instantial`, `instance_of`, `has_instance`
+| Equivalence | ISO 10241-1 / SKOS | `equivalent`, `exact_match`
+| SKOS mapping | SKOS | `close_match`, `broad_match`, `narrow_match`, `related_match`
+| Comparative | ISO 10241-1 | `compare`, `contrast`
+| Associative | ISO 10241-1 / ISO 25964 | `see`, `references`, `related_concept`, `related_concept_broader`, `related_concept_narrower`
+| Spatiotemporal | ISO 25964 / TBX | `sequentially_related`, `spatially_related`, `temporally_related`
+| Lexical | ISO 12620 / TBX | `homograph`, `false_friend`
+| Register management | ISO 19135 | `has_concept`, `is_concept_of`, `has_definition`, `definition_of`, `inherits`, `inherited_by`
+| Versioning / definitional | ISO 19135 | `has_version`, `version_of`, `current_version`, `current_version_of`
+| Designation-level | ISO 10241-1 | `abbreviated_form_for`, `short_form_for`
+|===
 
 [[partitive-relations]]
 === Partitive relations (n-ary)
@@ -191,7 +196,7 @@ time from the supersedes graph, not authored directly:
 [source]
 ----
 VIM 2012 2.13 --supersedes--> VIM 2007 2.13 --supersedes--> VIM 1993 2.13
-                      <--superseded_by--             <--superseded_by--
+             <--superseded_by--            <--superseded_by--
 ----
 
 Only the forward direction (`supersedes`) is authored in concept YAML.
@@ -202,12 +207,14 @@ The concept-browser derives inverse edges automatically.
 
 ISO 12620 / TBX `term_type` classification for designations:
 
-| Category | Types |
-|----------|-------|
-| Orthographic/structural | `full_form`, `abbreviation`, `acronym`, `initialism`, `clipped_term`, `short_form`, `transliterated_form`, `transcribed_form`, `truncation`, `variant` |
-| Symbolic/formulaic | `symbol`, `formula`, `equation`, `logical_expression`, `mathematical_expression`, `reference_symbol`, `figure_symbol`, `graphic_symbol`, `letter_symbol`, `roman_numeral` |
-| Usage/provenance | `code`, `common_name`, `entry_term`, `internationalism`, `international_scientific_term`, `part_number`, `phrase`, `phraseological_unit`, `scientific_name`, `shortcut`, `sku`, `standard_text`, `synonym`, `synonymous_phrase` |
+[cols="1,4"]
+|===
+h| Category | Types
 
+| Orthographic/structural | `full_form`, `abbreviation`, `acronym`, `initialism`, `clipped_term`, `short_form`, `transliterated_form`, `transcribed_form`, `truncation`, `variant`
+| Symbolic/formulaic | `symbol`, `formula`, `equation`, `logical_expression`, `mathematical_expression`, `reference_symbol`, `figure_symbol`, `graphic_symbol`, `letter_symbol`, `roman_numeral`
+| Usage/provenance | `code`, `common_name`, `entry_term`, `internationalism`, `international_scientific_term`, `part_number`, `phrase`, `phraseological_unit`, `scientific_name`, `shortcut`, `sku`, `standard_text`, `synonym`, `synonymous_phrase`
+|===
 
 == Authoritative source
 
@@ -502,7 +509,7 @@ A dataset or section declares how its concepts should be ordered:
 
 [cols="1,3",options="header"]
 |===
-|Method |Description
+h|Method |Description
 
 |`systematic`
 |Tree hierarchy, top-down left-to-right. Broader concepts before narrower.
