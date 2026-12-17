@@ -1,0 +1,168 @@
+# Glossarist Ontology — Recognized entity module (re)
+#
+# IRI:    https://www.glossarist.org/ontologies/glossarist/re
+# Prefix: gloss:
+#
+# The recognized-entity and attestation module (concept-model#108): the
+# second item class served by glossarist-server (#48) — role holders and
+# attested organizations carrying verifiable credentials. foaf/rov-aligned:
+# foaf:Organization and prov:Organization stay EXTERNAL and are mapped through
+# rdfs:subClassOf (never restated or imported).
+#
+# Module split: this module DECLARES its import dependency on the core module
+# (ontologies/core.ttl) only. The dependency arrow points one way:
+#   core ← gloss ← units
+#   core ← re
+# core MUST NOT reference any term defined by re, and neither gloss nor units
+# may. exe/validate-ontologies enforces the direction and the equality of
+# ontologies/glossarist.ttl (the flattened combination of all modules).
+
+@prefix gloss:    <https://www.glossarist.org/ontologies/> .
+@prefix owl:      <http://www.w3.org/2002/07/owl#> .
+@prefix rdf:      <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs:     <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix dcterms:  <http://purl.org/dc/terms/> .
+@prefix foaf:     <http://xmlns.com/foaf/0.1/> .
+@prefix prov:     <http://www.w3.org/ns/prov#> .
+@prefix vann:     <http://purl.org/vocab/vann/> .
+@prefix xsd:      <http://www.w3.org/2001/XMLSchema#> .
+
+<https://www.glossarist.org/ontologies/glossarist/re> a owl:Ontology ;
+  rdfs:label "Glossarist Recognized Entity Ontology"@en ;
+  rdfs:comment """
+    Recognized-entity module of the Glossarist ontology: a recognized role
+    holder or attested organization (gloss:RecognizedEntity) and the
+    verifiable-credential attestations recorded for it (gloss:Attestation).
+    The register records attestations verbatim and verifies them as a read
+    model; it never vouches for a third-party credential. foaf: and prov:
+    stay external (mapped, not restated).
+  """@en ;
+  owl:imports <https://www.glossarist.org/ontologies/glossarist/core> ;
+  vann:preferredNamespacePrefix "gloss" .
+
+# ══════════════════════════════════════════════════════════════════════════
+# Classes
+# ══════════════════════════════════════════════════════════════════════════
+
+gloss:RecognizedEntity a owl:Class ;
+  rdfs:subClassOf gloss:Organization ;
+  rdfs:label "Recognized entity"@en ;
+  rdfs:comment """
+    A role holder or attested organization recognized by a register's own
+    published procedure configuration (glossarist-server recognized-entity
+    item class, #48). Aligned with foaf:Organization / prov:Organization via
+    the gloss:Organization superclass; rov:RegisteredOrganization-aligned.
+  """@en .
+
+gloss:Attestation a owl:Class ;
+  rdfs:label "Attestation"@en ;
+  rdfs:comment """
+    A verifiable-credential attestation recorded for a recognized entity
+    (or register entry), stored verbatim: the signed credential plus the
+    envelope fields (proof suite, temporal validity, status list pointer,
+    provenance, recording time). Verification is a read model.
+  """@en .
+
+# ══════════════════════════════════════════════════════════════════════════
+# RecognizedEntity properties
+# ══════════════════════════════════════════════════════════════════════════
+
+gloss:entityName a owl:DatatypeProperty ;
+  rdfs:domain gloss:RecognizedEntity ;
+  rdfs:range xsd:string ;
+  rdfs:label "entity name"@en ;
+  rdfs:comment "Display name of the recognized entity."@en .
+
+gloss:entityType a owl:DatatypeProperty ;
+  rdfs:domain gloss:RecognizedEntity ;
+  rdfs:range xsd:string ;
+  rdfs:label "entity type"@en ;
+  rdfs:comment "Entity kind: organization, role-class, person, laboratory or body."@en .
+
+gloss:entityIdentifier a owl:DatatypeProperty ;
+  rdfs:domain gloss:RecognizedEntity ;
+  rdfs:range xsd:string ;
+  rdfs:label "entity identifier"@en ;
+  rdfs:comment "External identifier (e.g. ROR, ORCID, accreditation number) where declared."@en .
+
+gloss:entityCountry a owl:DatatypeProperty ;
+  rdfs:domain gloss:RecognizedEntity ;
+  rdfs:range xsd:string ;
+  rdfs:label "entity country"@en ;
+  rdfs:comment "Country of the recognized entity where declared (ISO 3166-1 alpha-2)."@en .
+
+gloss:entityStatus a owl:DatatypeProperty ;
+  rdfs:domain gloss:RecognizedEntity ;
+  rdfs:range xsd:string ;
+  rdfs:label "entity status"@en ;
+  rdfs:comment "Register-side lifecycle through the procedure: proposed, recognized, suspended or withdrawn."@en .
+
+gloss:entityValidFrom a owl:DatatypeProperty ;
+  rdfs:domain gloss:RecognizedEntity ;
+  rdfs:range xsd:dateTime ;
+  rdfs:label "entity valid from"@en ;
+  rdfs:comment "Start of the entity's register-side validity window."@en .
+
+gloss:entityValidTo a owl:DatatypeProperty ;
+  rdfs:domain gloss:RecognizedEntity ;
+  rdfs:range xsd:dateTime ;
+  rdfs:label "entity valid to"@en ;
+  rdfs:comment "End of the entity's register-side validity window."@en .
+
+gloss:recognizedRole a owl:DatatypeProperty ;
+  rdfs:domain gloss:RecognizedEntity ;
+  rdfs:range xsd:string ;
+  rdfs:label "recognized role"@en ;
+  rdfs:comment "A role the register's published procedure configuration names this entity for."@en .
+
+gloss:hasAttestation a owl:ObjectProperty ;
+  rdfs:domain gloss:RecognizedEntity ;
+  rdfs:range gloss:Attestation ;
+  rdfs:label "has attestation"@en ;
+  rdfs:comment "A verifiable-credential attestation recorded for this entity."@en .
+
+# ══════════════════════════════════════════════════════════════════════════
+# Attestation properties
+# ══════════════════════════════════════════════════════════════════════════
+
+gloss:attestationCredential a owl:DatatypeProperty ;
+  rdfs:domain gloss:Attestation ;
+  rdfs:range xsd:string ;
+  rdfs:label "attestation credential"@en ;
+  rdfs:comment "The signed credential document, stored verbatim (JSON)."@en .
+
+gloss:proofSuite a owl:DatatypeProperty ;
+  rdfs:domain gloss:Attestation ;
+  rdfs:range xsd:string ;
+  rdfs:label "proof suite"@en ;
+  rdfs:comment "Cryptosuite id of the credential proof (e.g. eddsa-jcs-2023-poc, mlds-poc)."@en .
+
+gloss:attestationValidFrom a owl:DatatypeProperty ;
+  rdfs:domain gloss:Attestation ;
+  rdfs:range xsd:dateTime ;
+  rdfs:label "attestation valid from"@en ;
+  rdfs:comment "Start of the attestation envelope's temporal validity."@en .
+
+gloss:attestationValidTo a owl:DatatypeProperty ;
+  rdfs:domain gloss:Attestation ;
+  rdfs:range xsd:dateTime ;
+  rdfs:label "attestation valid to"@en ;
+  rdfs:comment "End of the attestation envelope's temporal validity."@en .
+
+gloss:statusList a owl:DatatypeProperty ;
+  rdfs:domain gloss:Attestation ;
+  rdfs:range xsd:anyURI ;
+  rdfs:label "status list"@en ;
+  rdfs:comment "URL of the issuer's status list pointer for this attestation."@en .
+
+gloss:attestationSource a owl:DatatypeProperty ;
+  rdfs:domain gloss:Attestation ;
+  rdfs:range xsd:string ;
+  rdfs:label "attestation source"@en ;
+  rdfs:comment "Where the attestation was obtained — provenance, recorded with the attestation."@en .
+
+gloss:recordedAt a owl:DatatypeProperty ;
+  rdfs:domain gloss:Attestation ;
+  rdfs:range xsd:dateTime ;
+  rdfs:label "recorded at"@en ;
+  rdfs:comment "When the register recorded the attestation."@en .

@@ -1635,3 +1635,96 @@ gloss:UnitSystemShape a sh:NodeShape ;
     sh:path gloss:hasExternalReference ;
     sh:class gloss:Reference ;
   ] .
+# ════════════════════════════════════════════════════════════════════════════
+# Recognized entity shapes (re module, concept-model#108)
+# ════════════════════════════════════════════════════════════════════════════
+
+# The recognized-entity item class served by glossarist-server (#48): role holders and attested organizations from the register's published procedure configuration. foaf/prov stay external (mapped through the gloss:Organization superclass; co-typed here like the agent shapes).
+gloss:RecognizedEntityShape a sh:NodeShape ;
+  sh:targetClass gloss:RecognizedEntity ;
+  sh:class foaf:Organization ;
+  sh:class prov:Organization ;
+  sh:property [
+    sh:path gloss:entityName ;
+    sh:datatype xsd:string ;
+    sh:minCount 1 ;
+    sh:maxCount 1 ;
+  ] ;
+  sh:property [
+    sh:path gloss:entityType ;
+    sh:datatype xsd:string ;
+    sh:minCount 1 ;
+    sh:maxCount 1 ;
+    sh:in ( "organization" "role-class" "person" "laboratory" "body" ) ;
+  ] ;
+  sh:property [
+    sh:path gloss:entityStatus ;
+    sh:datatype xsd:string ;
+    sh:maxCount 1 ;
+    sh:in ( "proposed" "recognized" "suspended" "withdrawn" ) ;
+  ] ;
+  sh:property [
+    sh:path gloss:entityIdentifier ;
+    sh:datatype xsd:string ;
+    sh:maxCount 1 ;
+  ] ;
+  sh:property [
+    sh:path gloss:entityCountry ;
+    sh:datatype xsd:string ;
+    sh:maxCount 1 ;
+  ] ;
+  sh:property [
+    sh:path gloss:entityValidFrom ;
+    sh:datatype xsd:dateTime ;
+  ] ;
+  sh:property [
+    sh:path gloss:entityValidTo ;
+    sh:datatype xsd:dateTime ;
+  ] ;
+  sh:property [
+    sh:path gloss:hasAttestation ;
+    sh:class gloss:Attestation ;
+  ] ;
+  sh:property [
+    sh:path gloss:recognizedRole ;
+    sh:datatype xsd:string ;
+  ] .
+
+# A verifiable-credential attestation recorded for a recognized entity (or register entry), stored verbatim — the register never vouches.
+gloss:AttestationShape a sh:NodeShape ;
+  sh:targetClass gloss:Attestation ;
+  sh:property [
+    sh:path gloss:attestationCredential ;
+    sh:datatype xsd:string ;
+    sh:minCount 1 ;
+    sh:maxCount 1 ;
+  ] ;
+  sh:property [
+    sh:path gloss:proofSuite ;
+    sh:datatype xsd:string ;
+    sh:minCount 1 ;
+    sh:maxCount 1 ;
+  ] ;
+  sh:property [
+    sh:path gloss:attestationSource ;
+    sh:datatype xsd:string ;
+    sh:maxCount 1 ;
+  ] ;
+  sh:property [
+    sh:path gloss:statusList ;
+    sh:datatype xsd:anyURI ;
+    sh:maxCount 1 ;
+  ] ;
+  sh:property [
+    sh:path gloss:recordedAt ;
+    sh:datatype xsd:dateTime ;
+    sh:maxCount 1 ;
+  ] ;
+  sh:property [
+    sh:path gloss:attestationValidFrom ;
+    sh:datatype xsd:dateTime ;
+  ] ;
+  sh:property [
+    sh:path gloss:attestationValidTo ;
+    sh:datatype xsd:dateTime ;
+  ] .

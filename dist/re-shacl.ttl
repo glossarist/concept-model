@@ -1,0 +1,85 @@
+# Glossarist SHACL Shapes — recognized-entity module (re)
+# AUTO-GENERATED slice of ontologies/shapes/glossarist.shacl.ttl by
+# exe/package-re-shacl — DO NOT EDIT. Regenerate after exe/generate-shacl.
+# Source: ontologies/re.ttl + ontologies/shapes/shacl-model.yml (concept-model#108)
+
+@prefix foaf: <http://xmlns.com/foaf/0.1/> .
+@prefix gloss: <https://www.glossarist.org/ontologies/> .
+@prefix prov: <http://www.w3.org/ns/prov#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix sh: <http://www.w3.org/ns/shacl#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+gloss:AttestationShape a sh:NodeShape;
+  sh:property [
+    sh:datatype xsd:string;
+    sh:maxCount 1;
+    sh:minCount 1;
+    sh:path gloss:attestationCredential
+  ], [
+    sh:datatype xsd:string;
+    sh:maxCount 1;
+    sh:minCount 1;
+    sh:path gloss:proofSuite
+  ], [
+    sh:datatype xsd:string;
+    sh:maxCount 1;
+    sh:path gloss:attestationSource
+  ], [
+    sh:datatype xsd:anyURI;
+    sh:maxCount 1;
+    sh:path gloss:statusList
+  ], [
+    sh:datatype xsd:dateTime;
+    sh:maxCount 1;
+    sh:path gloss:recordedAt
+  ], [
+    sh:datatype xsd:dateTime;
+    sh:path gloss:attestationValidFrom
+  ], [
+    sh:datatype xsd:dateTime;
+    sh:path gloss:attestationValidTo
+  ];
+  sh:targetClass gloss:Attestation .
+
+gloss:RecognizedEntityShape a sh:NodeShape;
+  sh:class foaf:Organization,
+    prov:Organization;
+  sh:property [
+    sh:datatype xsd:string;
+    sh:maxCount 1;
+    sh:minCount 1;
+    sh:path gloss:entityName
+  ], [
+    sh:datatype xsd:string;
+    sh:in ("organization" "role-class" "person" "laboratory" "body");
+    sh:maxCount 1;
+    sh:minCount 1;
+    sh:path gloss:entityType
+  ], [
+    sh:datatype xsd:string;
+    sh:in ("proposed" "recognized" "suspended" "withdrawn");
+    sh:maxCount 1;
+    sh:path gloss:entityStatus
+  ], [
+    sh:datatype xsd:string;
+    sh:maxCount 1;
+    sh:path gloss:entityIdentifier
+  ], [
+    sh:datatype xsd:string;
+    sh:maxCount 1;
+    sh:path gloss:entityCountry
+  ], [
+    sh:datatype xsd:dateTime;
+    sh:path gloss:entityValidFrom
+  ], [
+    sh:datatype xsd:dateTime;
+    sh:path gloss:entityValidTo
+  ], [
+    sh:class gloss:Attestation;
+    sh:path gloss:hasAttestation
+  ], [
+    sh:datatype xsd:string;
+    sh:path gloss:recognizedRole
+  ];
+  sh:targetClass gloss:RecognizedEntity .
