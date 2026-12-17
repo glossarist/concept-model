@@ -1,4 +1,4 @@
-# Flattened combined artifact — the exact union of the three module
+# Flattened combined artifact — the exact union of the four module
 # fixtures, ontology headers excluded.
 @prefix gloss: <https://www.glossarist.org/ontologies/> .
 @prefix owl:  <http://www.w3.org/2002/07/owl#> .
@@ -13,3 +13,6 @@ gloss:GlossThing a owl:Class ;
 
 gloss:UnitThing a owl:Class ;
   rdfs:label "units thing" .
+
+gloss:EntityThing a owl:Class ;
+  rdfs:label "re thing" .

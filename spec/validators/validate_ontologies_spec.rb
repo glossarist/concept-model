@@ -11,7 +11,7 @@ module Glossarist
           exit_code, stdout, = run_validator(described_class)
           expect(exit_code).to eq(0), stderr_message(stdout)
           expect(stdout).to match(/OK:/)
-          expect(stdout).to match(/core\/gloss\/units module split intact/)
+          expect(stdout).to match(/core\/gloss\/units\/re module split intact/)
           expect(stdout).not_to match(/FAIL/)
         end
 
@@ -115,7 +115,7 @@ module Glossarist
           exit_code, stdout, = run_validator(described_class, repo_root: ontology_fixture("passing"))
           expect(exit_code).to eq(0), stderr_message(stdout)
           expect(stdout).to match(/OK:/)
-          expect(stdout).to match(/core\/gloss\/units module split intact/)
+          expect(stdout).to match(/core\/gloss\/units\/re module split intact/)
         end
 
         it "flags core-references-gloss violations" do
@@ -141,7 +141,7 @@ module Glossarist
           expect(exit_code).to eq(1)
           expect(stderr).to include("Module-split errors:")
           expect(stderr).to match(
-            /glossarist\.ttl is not the union of core\.ttl \+ gloss\.ttl \+ units\.ttl/,
+            /glossarist\.ttl is not the union of core\.ttl \+ gloss\.ttl \+ units\.ttl \+ re\.ttl/,
           )
           expect(stderr).to match(/only in combined: .*Ghost/)
         end

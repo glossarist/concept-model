@@ -1,0 +1,11 @@
+# Minimal re module — imports core, defines its own term only.
+@prefix gloss: <https://www.glossarist.org/ontologies/> .
+@prefix owl:  <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+<https://www.glossarist.org/ontologies/glossarist/re> a owl:Ontology ;
+  owl:imports <https://www.glossarist.org/ontologies/glossarist/core> ;
+  rdfs:label "re module (fixture)" .
+
+gloss:EntityThing a owl:Class ;
+  rdfs:label "re thing" .
