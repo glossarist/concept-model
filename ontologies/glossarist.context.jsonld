@@ -136,7 +136,6 @@
     "hasPartitiveRelation": { "@id": "gloss:hasPartitiveRelation", "@type": "@id" },
     "hasGenericRelation":   { "@id": "gloss:hasGenericRelation",   "@type": "@id" },
     "comprehensive":        { "@id": "gloss:comprehensive",        "@type": "@id" },
-    "hasPartitive":         { "@id": "gloss:hasPartitive",         "@type": "@id" },
     "hasGeneric":           { "@id": "gloss:hasGeneric",           "@type": "@id" },
     "hasMember":            { "@id": "gloss:hasMember",            "@type": "@id" },
     "members":              { "@id": "gloss:hasMember",            "@type": "@id" },

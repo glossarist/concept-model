@@ -848,10 +848,6 @@ gloss:PartitiveRelationShape a sh:NodeShape ;
   sh:property [
     sh:path gloss:criterion ;
     sh:datatype rdf:langString ;
-  ] ;
-  sh:property [
-    sh:path gloss:hasPartitive ;
-    sh:class gloss:PartitiveMember ;
   ] .
 
 gloss:ConceptSystemMemberShape a sh:NodeShape ;
