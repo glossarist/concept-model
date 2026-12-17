@@ -9,30 +9,14 @@ SHELL := /bin/bash
 RM    := rm -f
 endif
 
-SRC := $(wildcard views/*.lutaml)
-
-ifeq ($(SRC),)
-SRC := $(patsubst models/%.wsd,views/%.lutaml,$(wildcard models/*.wsd))
-endif
-
-PNG := $(patsubst views/%.lutaml,images/%.png,$(SRC))
-
-all: $(PNG)
-
-images/%.png: views/%.lutaml | images
-	lutaml lml generate -t png -o $@ $<
-
-views/%.lutaml: models/%.wsd | views
-	lutaml-wsd2uml $< > $@
-
-views:
-	mkdir views
-
-images:
-	mkdir images
+# The UML diagram PNGs in images/ were rendered from views/*.lutaml through
+# lutaml's dot (graphviz) backend. We no longer use dot, so `all` no longer
+# regenerates them — the committed images stay as they are.
+all:
+	@echo "Nothing to build: the UML diagrams in images/ are committed and dot is no longer used."
 
 clean:
-	-$(RM) images/*.png
+	@echo "Nothing to clean."
 
 # ── Validation targets ──────────────────────────────────────────────────
 # Run all schema/model/ontology drift checks. Mirrors what CI runs in
