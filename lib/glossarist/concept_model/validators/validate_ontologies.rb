@@ -38,7 +38,7 @@ module Glossarist
         ].map { |u| RDF::URI(u) }.freeze
 
         # Module files in dependency order (mirrors Repo::MODULE_ONTOLOGIES).
-        MODULE_FILENAMES = %w[core.ttl gloss.ttl units.ttl].freeze
+        MODULE_FILENAMES = %w[core.ttl gloss.ttl units.ttl re.ttl].freeze
 
         def initialize(repo_root: nil)
           @repo_root = repo_root

@@ -15,17 +15,18 @@ A comprehensive OWL ontology for the [Glossarist concept model](https://github.c
 
 ## Module split
 
-The ontology is organized in three modules with one-way dependencies:
+The ontology is organized in four modules with one-way dependencies (core ← gloss ← units, and core ← re):
 
 | Module | IRI | File | Scope |
 |--------|-----|------|-------|
 | **core** | `https://www.glossarist.org/ontologies/glossarist/core` | `core.ttl` | Deployment-independent register machinery: registers/datasets (`DatasetRegister`), sections, typed item references (`Reference`), citation provenance (`Citation`, `CitationRef`, `Locality`, `CustomLocality`), and agents (`Agent`, `Person`, `Organization` — contributor/maintainer/publisher machinery; foaf/prov stay external, mapped via `rdfs:subClassOf`). Stands alone. |
 | **gloss** | `https://www.glossarist.org/ontologies/glossarist/gloss` | `gloss.ttl` | The glossary concept domain: concepts, localizations, designations, definitions, relations (binary + n-ary concept-system machinery), concept sources, non-verbal entities. `owl:imports` core. |
 | **units** | `https://www.glossarist.org/ontologies/glossarist/units` | `units.ttl` | Units and quantities: units of measurement (`Unit`, with compositions (`UnitFactor`), affine conversions (`UnitConversion`), measurement scales (`Scale`), and unit-system memberships (`UnitSystem`)), ISQ quantity kinds (`QuantityKind`, incl. the L1 `equivalenceClass`), unit prefixes (`UnitPrefix`), and dimension vectors (`Dimension`). unitsdb/QUDT-aligned — the `qudt:` vocabulary stays external and is mapped via `skos:exactMatch`, not restated. `owl:imports` core (reuses `Reference` for unitsdb `references[]`). |
+| **re** | `https://www.glossarist.org/ontologies/glossarist/re` | `re.ttl` | Recognized entities and verifiable-credential attestations (concept-model#108): `RecognizedEntity` (foaf/rov-aligned via the `Organization` superclass) and `Attestation` (credential, proof suite, temporal validity, status-list pointer, provenance). `owl:imports` core only; `foaf:`/`prov:` stay external. |
 
-The dependency chain points one way — core ← gloss ← units: core references
-no gloss- or units-defined term, gloss references no units-defined term.
-`glossarist.ttl` is the **flattened combination** of all three modules under
+The dependency chain points one way — core ← gloss ← units and core ← re: core
+references no later-module term, gloss references no units- or re-defined term.
+`glossarist.ttl` is the **flattened combination** of all four modules under
 the single `https://www.glossarist.org/ontologies/glossarist` IRI; single-file
 consumers (concept-browser vendoring, glossarist-ruby sync) keep fetching it
 unchanged. `exe/validate-ontologies` enforces the dependency direction and
@@ -41,6 +42,7 @@ ontologies/
 ├── core.ttl                      # Core module — register machinery (stands alone)
 ├── gloss.ttl                     # Gloss module — glossary concept domain (imports core)
 ├── units.ttl                     # Units module — units, quantity kinds, prefixes, dimensions, compositions/conversions/scales/unit systems (imports core)
+├── re.ttl                        # Recognized entity module — recognized entities + attestations (imports core)
 ├── glossarist.context.jsonld     # JSON-LD @context for the namespace
 ├── README.md                     # This file
 ├── reference-docs/               # W3C reference ontology copies

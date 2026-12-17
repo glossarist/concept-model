@@ -109,6 +109,11 @@ sections:
       - ScaleShape
       - UnitSystemShape
 
+  - title: Recognized entity shapes (re module, concept-model#108)
+    shapes:
+      - RecognizedEntityShape
+      - AttestationShape
+
 shapes:
 
   # ── Concept shapes ────────────────────────────────────────────────────
@@ -1045,6 +1050,51 @@ shapes:
           (NIST SP 811 acceptable-unit policy).
       gloss:hasExternalReference:
         class_: gloss:Reference
+
+  # ── Recognized entities + attestations (re module, concept-model#108) ─
+
+  RecognizedEntityShape:
+    target_class: gloss:RecognizedEntity
+    cotypes: [foaf:Organization, prov:Organization]
+    note: >-
+      The recognized-entity item class served by glossarist-server (#48):
+      role holders and attested organizations from the register's published
+      procedure configuration. foaf/prov stay external (mapped through the
+      gloss:Organization superclass; co-typed here like the agent shapes).
+    paths:
+      gloss:entityName:
+        min_count: 1
+        max_count: 1
+      gloss:entityType:
+        min_count: 1
+        max_count: 1
+        in: ["organization", "role-class", "person", "laboratory", "body"]
+      gloss:entityStatus:
+        max_count: 1
+        in: ["proposed", "recognized", "suspended", "withdrawn"]
+      gloss:entityIdentifier:
+        max_count: 1
+      gloss:entityCountry:
+        max_count: 1
+
+  AttestationShape:
+    target_class: gloss:Attestation
+    note: >-
+      A verifiable-credential attestation recorded for a recognized entity
+      (or register entry), stored verbatim — the register never vouches.
+    paths:
+      gloss:attestationCredential:
+        min_count: 1
+        max_count: 1
+      gloss:proofSuite:
+        min_count: 1
+        max_count: 1
+      gloss:attestationSource:
+        max_count: 1
+      gloss:statusList:
+        max_count: 1
+      gloss:recordedAt:
+        max_count: 1
 
 # Extra constraints on OWL-derived paths, keyed by short path name; the
 # datatype/class still come from OWL. Applied wherever the path is derived

@@ -1,0 +1,46 @@
+class Attestation {
+  definition {
+    A verifiable-credential attestation recorded for a recognized entity (or
+    register entry), stored verbatim: the signed credential plus the envelope
+    fields (proof suite, temporal validity, status list pointer, provenance,
+    recording time). Verification is a read model — the register records and
+    displays, it never vouches (concept-model#108, design note §3).
+  }
+  +credential: String [1] {
+    definition {
+      The signed credential document, stored verbatim (JSON).
+    }
+  }
+  +proofSuite: String [1] {
+    definition {
+      Cryptosuite id of the credential proof (e.g. eddsa-jcs-2023-poc,
+      mlds-poc).
+    }
+  }
+  +validFrom: String [0..1] {
+    definition {
+      Start of the attestation envelope's temporal validity (ISO 8601).
+    }
+  }
+  +validTo: String [0..1] {
+    definition {
+      End of the attestation envelope's temporal validity (ISO 8601).
+    }
+  }
+  +statusList: String [0..1] {
+    definition {
+      URL of the issuer's status list pointer for this attestation.
+    }
+  }
+  +attestationSource: String [0..1] {
+    definition {
+      Where the attestation was obtained — provenance, recorded with the
+      attestation.
+    }
+  }
+  +recordedAt: String [0..1] {
+    definition {
+      When the register recorded the attestation (ISO 8601).
+    }
+  }
+}

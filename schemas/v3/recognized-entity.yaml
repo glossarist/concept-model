@@ -1,0 +1,46 @@
+# JSON Schema (draft 2020-12) for the recognized-entity item class
+# (concept-model#108; glossarist-server #48). Published as dist/re.schema.json.
+$schema: https://json-schema.org/draft/2020-12/schema
+$id: https://glossarist.org/concept-model/re.schema.json
+title: Recognized entity
+description: >
+  A role holder or attested organization recognized by a register's own
+  published procedure configuration, with its recorded verifiable-credential
+  attestations (stored verbatim; verification is a read model).
+type: object
+required: [id, name, type]
+properties:
+  id:
+    type: string
+    description: uuid within the register
+  name:
+    type: string
+  type:
+    type: string
+    enum: [organization, role-class, person, laboratory, body]
+    description: entity type
+  identifier:
+    type: [string, "null"]
+    description: external identifier (e.g. ROR, ORCID, accreditation number) where declared
+  country:
+    type: [string, "null"]
+  status:
+    type: string
+    enum: [proposed, recognized, suspended, withdrawn]
+    description: register-side lifecycle through the procedure
+  validFrom:
+    type: [string, "null"]
+    format: date-time
+  validTo:
+    type: [string, "null"]
+    format: date-time
+  recognizedRoles:
+    type: array
+    items:
+      type: string
+    description: roles the register's published procedure configuration names this entity for
+  attestations:
+    type: array
+    items:
+      type: object
+    description: verifiable credentials recorded verbatim (never re-modeled); verification is a read model
