@@ -67,7 +67,7 @@ module Glossarist
 
           if details.empty?
             ok("OK: #{ttl_files.length} Turtle files parse, all sh:targetClass resolve, " \
-               "core/gloss/units module split intact (one-way dependency, combined = union)")
+               "core/gloss/units/re module split intact (one-way dependency, combined = union)")
           else
             fail_with(
               "FAIL: #{parse_failures.length + cross_failures.length + module_failures.length} ontology errors",
