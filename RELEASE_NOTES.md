@@ -9,6 +9,28 @@ their pinned tag.
 
 ---
 
+## v3.3.0 — 2026-12-17
+
+BREAKING (removed predicate, concept-model#94): the legacy partitive
+member-link predicate `gloss:hasPartitive` is removed from the ontology,
+the JSON-LD context and the generated shapes. `gloss:hasMember` is the
+single wire name for any n-ary relation member (partitive and generic);
+both emitters (glossarist-js, glossarist-ruby) emit `gloss:hasMember` for
+partitive members. The concept→relation link remains
+`gloss:hasPartitiveRelation`.
+
+Added (concept-model#108): the recognized-entity module
+`ontologies/re.ttl` — `gloss:RecognizedEntity` (foaf/rov-aligned via the
+`gloss:Organization` superclass), `gloss:Attestation` and their
+properties, with SHACL shapes `RecognizedEntityShape` /
+`AttestationShape` (59 shapes), the standalone `dist/re-shacl.ttl` slice
+(`exe/package-re-shacl`), `dist/re.schema.json`
+(`schemas/v3/recognized-entity.yaml`) and LUTAML models in `models/re/`.
+Consumers vendor `re.ttl` / `re-shacl.ttl` to serve `/ontologies/re` and
+`/ontologies/re-shacl`.
+
+---
+
 ## v3.1.0 — 2026-07-05
 
 Additive release: new classes, properties, shapes, and examples. No

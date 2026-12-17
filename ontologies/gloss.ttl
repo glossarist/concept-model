@@ -442,7 +442,7 @@ gloss:hasMember a owl:ObjectProperty ;
   ] ;
   rdfs:range gloss:ConceptSystemMember ;
   rdfs:label "has member"@en ;
-  rdfs:comment "DATA: Uniform wire-name for any n-ary relation member. Type-discriminated on the relation."@en .
+  rdfs:comment "DATA: Uniform wire-name for any n-ary relation member (partitive and generic). Type-discriminated on the relation. Replaces the legacy gloss:hasPartitive (v3.3, concept-model#94)."@en .
 
 gloss:hasDefinitionType a owl:ObjectProperty ;
   rdfs:domain gloss:DetailedDefinition ;
@@ -467,12 +467,6 @@ gloss:comprehensive a owl:ObjectProperty ;
   rdfs:range gloss:ConceptRef ;
   rdfs:label "comprehensive"@en ;
   rdfs:comment "The superordinate concept of an n-ary rake. For PartitiveRelation: the whole; for GenericRelation: the genus. Exactly one per relation."@en .
-
-gloss:hasPartitive a owl:ObjectProperty ;
-  rdfs:domain gloss:PartitiveRelation ;
-  rdfs:range gloss:PartitiveMember ;
-  rdfs:label "has partitive"@en ;
-  rdfs:comment "A partitive member of a relation. ISO 704 requires two or more. Equivalent to gloss:hasMember on the Partitive wire type."@en .
 
 gloss:ref a owl:ObjectProperty ;
   rdfs:domain gloss:ConceptSystemMember ;
