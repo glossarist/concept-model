@@ -20,6 +20,11 @@ jobs:
     name: Validate ontology files (Turtle parse + cross-refs)
     runs-on: ubuntu-latest
 
+    strategy:
+      fail-fast: false
+      matrix:
+        ruby-version: ['3.4', '4.0', '4.1']
+
     steps:
       - name: Checkout Repo
         uses: actions/checkout@v7
@@ -27,7 +32,7 @@ jobs:
       - name: Setup Ruby
         uses: ruby/setup-ruby@v1
         with:
-          ruby-version: '3.4'
+          ruby-version: ${{ matrix.ruby-version }}
           bundler-cache: true
 
       - name: Validate Turtle files
