@@ -10,6 +10,34 @@ and [RELEASE_PROCESS.md](RELEASE_PROCESS.md) for the release checklist.
 
 ## [Unreleased]
 
+## [3.3.0] - 2026-12-17
+
+### Changed
+- **BREAKING**: Removed the legacy partitive member-link predicate
+  `gloss:hasPartitive` from the ontology, JSON-LD context and generated
+  shapes. `gloss:hasMember` is the single wire name for any n-ary
+  relation member (partitive and generic).
+- Split `glossarist.ttl` into core + gloss modules.
+- Corrected `caption` / `altText` / `description` OWL ranges to
+  `xsd:string`.
+- Closed the remaining OWL-vs-SHACL divergences in the partitive
+  lineage.
+
+### Added
+- Recognized-entity module `re`: `gloss:RecognizedEntity`,
+  `gloss:Attestation`, their SHACL shapes, the standalone
+  `dist/re-shacl.ttl` slice, `dist/re.schema.json` and LUTAML models.
+- Units/quantity model and units module; UnitsDB fields (composition,
+  conversions, scales, unit systems, equivalence classes) and the
+  `QuantityType` taxonomy.
+- Agent/contributor machinery in core.
+- SSOT-driven SHACL shapes generation, packaging and validation
+  harness.
+- Live one-way dependency check and taxonomy-only enum drift check in
+  the validator suite.
+
+## [3.2.0] - 2026-10-28
+
 ### Changed
 - **BREAKING**: Replaced flat `Multiplicity` enum (5 values) with
   MECE decomposition into `PartitivePresence` (2 values: required,
@@ -19,6 +47,11 @@ and [RELEASE_PROCESS.md](RELEASE_PROCESS.md) for the release checklist.
   optional_multiple and is rejected by the schema).
 - **BREAKING**: PartitiveMember no longer has `multiplicity` field.
   See docs/design/partitive-relation.md for the new model.
+- **BREAKING**: ISO 704:2022 correction — multiplicity + `is_delimiting`
+  replaces TypeSharedPlurality + MemberCertainty.
+- Renamed `at_least_one` to `compulsory_at_least_one` for clarity.
+- Redesigned PartitiveHyperedge as PartitiveRelation (ISO terminology)
+  with ExternalConcept support.
 
 ### Added
 - `PartitivePresence` and `PartitiveCount` LUTAML enums.
@@ -27,6 +60,11 @@ and [RELEASE_PROCESS.md](RELEASE_PROCESS.md) for the release checklist.
 - Negative example 10: invalid `optional + at_least_one` combination.
 - Examples 30, 31, 32 updated to use presence/count instead of
   multiplicity.
+- GenericRelation, per-file relation storage and definition types.
+- GenericMember `characteristic` field (ISO 704:2022 §5.5.4.2.1).
+- ISO 704:2022 / 10241-1 / 12620 coverage (phases 1–3); extensional
+  definition completeness check.
+- Unified inline mention syntax; ConceptRef external + ellipsis forms.
 
 ### Removed
 - `Multiplicity` LUTAML enum (replaced by PartitivePresence +
@@ -35,11 +73,44 @@ and [RELEASE_PROCESS.md](RELEASE_PROCESS.md) for the release checklist.
 - `ontologies/taxonomies/multiplicity.ttl` (replaced by
   partitive-presence.ttl + partitive-count.ttl).
 
-## Earlier v3 changes
-- Renamed `at_least_one` to `compulsory_at_least_one` for clarity.
-- ISO 704:2022 correction: multiplicity + is_delimiting replaces
-  the prior TypeSharedPlurality + MemberCertainty design.
-- See git log for full history.
+## [3.1.1] - 2026-07-23
+
+### Added
+- PartitiveHyperedge model for one-to-many partitive decompositions.
+- Pure-Ruby validator suite replacing the Python validators.
+- L10N-ified hyperedge + related content in schema.
+- `sourced_from` in the ontology, SHACL and remaining schemas.
+
+### Fixed
+- `sourced_from` citations must include locality.
+- Duplicate `description` key on V2 `DetailedDefinition.examples`.
+- CI documentation workflow generates docs per schema file.
+
+## [3.1.0] - 2026-07-05
+
+Additive release: new classes, properties, shapes and examples. See
+RELEASE_NOTES.md for the full consumer impact list.
+
+### Added
+- `gloss:DatasetRegister`, `gloss:Section`, and the hierarchy
+  properties (`hasSection`, transitive `hasChildSection`, inverse
+  `hasParentSection`).
+- Non-verbal entity hierarchy: `gloss:NonVerbalEntity`,
+  `gloss:SharedNonVerbalEntity`, `gloss:Figure`, `gloss:Table`,
+  `gloss:Formula`, `gloss:FigureImage`.
+- `gloss:DesignationRelationship` (ISO 10241-1 §5.4.2), `ConceptSource#id`
+  for inline cite mentions, annotations, and 52 relationship types.
+- Bibliography dataset model (V3 dataset syntax) and canonical
+  `prefixes.ttl` (SSOT for prefix bindings).
+- SHACL shapes: `DatasetRegisterShape`, `SectionShape`, K1–K4
+  non-verbal shapes, image refs, section cascading.
+
+## [3.0.0] - 2026-06-01
+
+### Added
+- Initial v3 release: LUTAML model, OWL ontology, SKOS taxonomies, JSON
+  Schema and SHACL shapes for the Glossarist concept model (v2 schemas
+  and examples retained).
 
 ## Earlier v2 changes
 - PartitiveHyperedge renamed to PartitiveRelation (ISO terminology).
