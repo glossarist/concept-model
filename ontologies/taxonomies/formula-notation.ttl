@@ -1,0 +1,88 @@
+# Formula Notation Taxonomy
+#
+# SKOS ConceptScheme for the notation a Formula expression is written in.
+# Wires the models/concepts/FormulaNotation enum (the #106 enum-drift
+# machinery): the scheme values are the Plurimath::Math::VALID_TYPES keys
+# (plurimath/plurimath) — the authoritative mathematical model — and are
+# compared against the LUTAML enum and schemas/v3/formula.yaml by
+# exe/check-formula-notation-drift.
+#
+# Consumers: skos:notation on gloss:Formula instances (SHACL binds
+# sh:valuesFrom to this scheme). No concept.yaml $defs enum — the schema
+# enum lives in schemas/v3/formula.yaml.
+#
+# Source: Plurimath::Math::VALID_TYPES (plurimath 0.12).
+
+@prefix gloss:   <https://www.glossarist.org/ontologies/> .
+@prefix skos:    <http://www.w3.org/2004/02/skos/core#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+
+gloss:formulaNotation a skos:ConceptScheme ;
+  skos:prefLabel "Formula Notation"@en ;
+  skos:definition "The notation a formula expression is written in — the Plurimath accepted-notation vocabulary."@en ;
+  dcterms:source <https://www.glossarist.org/schemas/v3/formula> .
+
+<https://www.glossarist.org/ontologies/formulaNotation/omml> a skos:Concept ;
+  skos:inScheme gloss:formulaNotation ;
+  skos:prefLabel "omml"@en ;
+  skos:definition "Office Math Markup Language (OMML), the Office Open XML math vocabulary."@en .
+
+<https://www.glossarist.org/ontologies/formulaNotation/html> a skos:Concept ;
+  skos:inScheme gloss:formulaNotation ;
+  skos:prefLabel "html"@en ;
+  skos:definition "HTML math markup (entity characters)."@en .
+
+<https://www.glossarist.org/ontologies/formulaNotation/latex> a skos:Concept ;
+  skos:inScheme gloss:formulaNotation ;
+  skos:prefLabel "latex"@en ;
+  skos:definition "LaTeX math syntax."@en .
+
+<https://www.glossarist.org/ontologies/formulaNotation/mathml> a skos:Concept ;
+  skos:inScheme gloss:formulaNotation ;
+  skos:prefLabel "mathml"@en ;
+  skos:definition "Presentation MathML."@en .
+
+<https://www.glossarist.org/ontologies/formulaNotation/unitsml> a skos:Concept ;
+  skos:inScheme gloss:formulaNotation ;
+  skos:prefLabel "unitsml"@en ;
+  skos:definition "UnitsML unit-expression syntax (unitsml(...) AsciiUnits grammar)."@en .
+
+<https://www.glossarist.org/ontologies/formulaNotation/unicode> a skos:Concept ;
+  skos:inScheme gloss:formulaNotation ;
+  skos:prefLabel "unicode"@en ;
+  skos:definition "UnicodeMath (Unicode linear math notation)."@en .
+
+<https://www.glossarist.org/ontologies/formulaNotation/asciimath> a skos:Concept ;
+  skos:inScheme gloss:formulaNotation ;
+  skos:prefLabel "asciimath"@en ;
+  skos:definition "AsciiMath."@en .
+
+<https://www.glossarist.org/ontologies/formulaNotation/pma> a skos:Concept ;
+  skos:inScheme gloss:formulaNotation ;
+  skos:prefLabel "pma"@en ;
+  skos:definition "pma, the strict ASCII dialect of AsciiMath."@en .
+
+<https://www.glossarist.org/ontologies/formulaNotation/openmath> a skos:Concept ;
+  skos:inScheme gloss:formulaNotation ;
+  skos:prefLabel "openmath"@en ;
+  skos:definition "OpenMath XML (OMOBJ)."@en .
+
+<https://www.glossarist.org/ontologies/formulaNotation/content_mathml> a skos:Concept ;
+  skos:inScheme gloss:formulaNotation ;
+  skos:prefLabel "content_mathml"@en ;
+  skos:definition "Content MathML (application-element MathML)."@en .
+
+<https://www.glossarist.org/ontologies/formulaNotation/lean> a skos:Concept ;
+  skos:inScheme gloss:formulaNotation ;
+  skos:prefLabel "lean"@en ;
+  skos:definition "Lean 4 theorem-statement notation."@en .
+
+<https://www.glossarist.org/ontologies/formulaNotation/metamath> a skos:Concept ;
+  skos:inScheme gloss:formulaNotation ;
+  skos:prefLabel "metamath"@en ;
+  skos:definition "Metamath database notation."@en .
+
+<https://www.glossarist.org/ontologies/formulaNotation/typst> a skos:Concept ;
+  skos:inScheme gloss:formulaNotation ;
+  skos:prefLabel "typst"@en ;
+  skos:definition "Typst math notation."@en .

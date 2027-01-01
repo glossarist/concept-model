@@ -1,0 +1,70 @@
+enum FormulaNotation {
+  definition {
+    Formula notation fixture.
+  }
+  omml {
+    definition {
+      omml notation.
+    }
+  }
+  html {
+    definition {
+      html notation.
+    }
+  }
+  latex {
+    definition {
+      latex notation.
+    }
+  }
+  mathml {
+    definition {
+      mathml notation.
+    }
+  }
+  unitsml {
+    definition {
+      unitsml notation.
+    }
+  }
+  unicode {
+    definition {
+      unicode notation.
+    }
+  }
+  asciimath {
+    definition {
+      asciimath notation.
+    }
+  }
+  pma {
+    definition {
+      pma notation.
+    }
+  }
+  openmath {
+    definition {
+      openmath notation.
+    }
+  }
+  content_mathml {
+    definition {
+      content_mathml notation.
+    }
+  }
+  lean {
+    definition {
+      lean notation.
+    }
+  }
+  metamath {
+    definition {
+      metamath notation.
+    }
+  }
+  typst {
+    definition {
+      typst notation.
+    }
+  }
+}

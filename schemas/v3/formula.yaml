@@ -1,0 +1,106 @@
+# Formula Schema (ISO 10241-1 §6.5 non-verbal representation)
+#
+# Dataset-level formula entities authored at datasets/{ds}/formulas/{formula-id}.yaml.
+# Referenced by concepts via formulas: [id] or {{formula:id}} / {{eq:id}} mentions.
+#
+# Model-driven: the notation enum is the FormulaNotation LUTAML enum, whose
+# members are exactly Plurimath::Math::VALID_TYPES.keys (plurimath/plurimath).
+# exe/check-formula-notation-drift compares this $defs.formula_notation enum,
+# the LUTAML enum, the SKOS taxonomy and Plurimath's VALID_TYPES.
+
+$schema: "http://json-schema.org/draft-07/schema#"
+title: Formula
+description: A dataset-level formula entity with a localized expression written in one Plurimath notation (including UnitsML unit expressions).
+
+type: object
+required:
+  - id
+  - expression
+  - notation
+additionalProperties: false
+
+properties:
+  id:
+    type: string
+    description: Stable identifier, dataset-unique. kebab-case recommended.
+
+  urn:
+    type: string
+    description: |
+      Optional canonical URN for cross-dataset resolution.
+      When present, {{formula:urn:...}} mentions route via the
+      deployment's uriPatterns — same cascade as concept URN resolution.
+      Example: urn:iso:std:iec:60050:formula:wave-equation
+
+  identifier:
+    type: string
+    description: Display form (e.g. "Equation 1"). Optional.
+
+  caption:
+    type: object
+    description: Localized title/caption, keyed by ISO 639-2 language code.
+    additionalProperties:
+      type: string
+
+  description:
+    type: object
+    description: Localized long description (aria-describedby).
+    additionalProperties:
+      type: string
+
+  alt:
+    type: object
+    description: Localized short alt text for screen readers.
+    additionalProperties:
+      type: string
+
+  expression:
+    type: object
+    description: |
+      The mathematical expression as a localized map (per-language variable
+      names are allowed), keyed by ISO 639-2 language code. Parsed and
+      rendered with Plurimath for the declared notation.
+    additionalProperties:
+      type: string
+
+  notation:
+    $ref: "#/$defs/formula_notation"
+
+  sources:
+    type: array
+    description: Bibliographic sources (provenance).
+    items:
+      $ref: "#/$defs/concept_source"
+
+$defs:
+  formula_notation:
+    type: string
+    description: |
+      The notation the expression is written in — one of the Plurimath
+      VALID_TYPES (plurimath/plurimath). unitsml is the UnitsML
+      unit-expression notation (unitsml(...), the AsciiUnits grammar).
+    enum: [omml, html, latex, mathml, unitsml, unicode, asciimath, pma, openmath, content_mathml, lean, metamath, typst]
+
+  concept_source:
+    type: object
+    additionalProperties: false
+    properties:
+      id:
+        type: string
+      type:
+        type: string
+        enum: [authoritative, lineage]
+      status:
+        type: string
+      origin:
+        type: object
+      modification:
+        type: string
+        description: How the formula was modified from the source.
+      sourced_from:
+        type: array
+        description: |
+          Citations to documents that this source was sourced from.
+          Only valid on lineage sources; authoritative sources are terminal.
+        items:
+          type: object

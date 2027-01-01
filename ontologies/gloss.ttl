@@ -1269,7 +1269,7 @@ gloss:Table a owl:Class ;
 gloss:Formula a owl:Class ;
   rdfs:subClassOf gloss:NonConceptEntity ;
   rdfs:label "Formula"@en ;
-  rdfs:comment "A dataset-level formula entity with localized expression."@en .
+  rdfs:comment "A dataset-level formula entity with a localized expression written in a Plurimath notation (FormulaNotation)."@en .
 
 gloss:FigureImage a owl:Class ;
   rdfs:label "Figure Image"@en ;
@@ -1345,10 +1345,10 @@ gloss:expression a owl:DatatypeProperty ;
   rdfs:domain gloss:Formula ;
   rdfs:range xsd:string ;
   rdfs:label "expression"@en ;
-  rdfs:comment "The formula expression in its source notation (AsciiDoc stem, MathML, etc.)."@en .
+  rdfs:comment "The formula expression as a localized string, written in the notation declared by skos:notation (the Plurimath FormulaNotation vocabulary)."@en .
 
 gloss:latexForm a owl:DatatypeProperty ;
   rdfs:domain gloss:Formula ;
   rdfs:range xsd:string ;
   rdfs:label "LaTeX form"@en ;
-  rdfs:comment "LaTeX rendering of the formula expression for downstream typesetting."@en .
+  rdfs:comment "LaTeX rendering of the formula expression for downstream typesetting (derived with Plurimath when the stored notation is not latex)."@en .

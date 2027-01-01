@@ -10,6 +10,29 @@ and [RELEASE_PROCESS.md](RELEASE_PROCESS.md) for the release checklist.
 
 ## [Unreleased]
 
+### Added
+- `FormulaNotation` enum (models/concepts/FormulaNotation.lutaml) whose members
+  are exactly `Plurimath::Math::VALID_TYPES.keys` — the Plurimath authoritative
+  notation vocabulary, including the UnitsML `unitsml` notation.
+- `schemas/v3/formula.yaml` JSON Schema and `schemas/v3/examples/20-formula.yaml`
+  (LaTeX, AsciiMath and UnitsML examples); `validate-examples` validates formula
+  documents against it.
+- `formula-notation` SKOS taxonomy (`gloss:formulaNotation`), wired to the
+  `FormulaShape` SHACL `skos:notation` path via `sh:valuesFrom`.
+- `exe/check-formula-notation-drift` validator: compares the LUTAML enum,
+  the formula schema enum and the taxonomy against
+  `Plurimath::Math::VALID_TYPES`, and parses every formula example
+  expression through Plurimath in its declared notation.
+- `plurimath` development dependency for the drift validator.
+
+### Changed
+- `Formula.expression` is a `LocalizedStringMap` (matching the example,
+  glossarist-ruby and concept-browser) and `Formula.notation` is typed
+  `FormulaNotation` instead of a free string.
+- `gloss:Formula` / `gloss:expression` / `gloss:latexForm` comments document
+  the Plurimath notation model (ontology + flattened combination + shapes
+  regenerated).
+
 ## [3.3.0] - 2026-12-17
 
 ### Changed

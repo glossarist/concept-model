@@ -1,0 +1,90 @@
+enum FormulaNotation {
+  definition {
+    The notation a Formula expression is written in.
+
+    Model-driven enum: the members are exactly the keys of
+    Plurimath::Math::VALID_TYPES (plurimath/plurimath, the shared
+    mathematical model — https://github.com/plurimath/plurimath). The
+    authoritative list lives in the plurimath gem; the drift validator
+    exe/check-formula-notation-drift compares this enum with
+    Plurimath::Math::VALID_TYPES.keys and fails on any difference.
+
+    Plurimath::Math.parse(text, notation) parses an expression of any of
+    these notations into the shared semantic Formula tree, which renders
+    to every other notation — consumers use it as the reference
+    parser/renderer.
+
+    The unitsml member is the UnitsML unit-expression notation
+    (unitsml/unitsml, the unitsml(...) AsciiUnits grammar): a formula
+    whose notation is unitsml carries a unit expression, e.g.
+    "unitsml(kg*m*s^-2)".
+  }
+  omml {
+    definition {
+      Office Math Markup Language (OMML), the Office Open XML math
+      vocabulary.
+    }
+  }
+  html {
+    definition {
+      HTML math markup (entity characters, e.g. &#x3b1;).
+    }
+  }
+  latex {
+    definition {
+      LaTeX math syntax.
+    }
+  }
+  mathml {
+    definition {
+      Presentation MathML.
+    }
+  }
+  unitsml {
+    definition {
+      UnitsML unit-expression syntax (unitsml(...) AsciiUnits grammar,
+      parsed by the unitsml gem).
+    }
+  }
+  unicode {
+    definition {
+      UnicodeMath (Unicode linear math notation).
+    }
+  }
+  asciimath {
+    definition {
+      AsciiMath.
+    }
+  }
+  pma {
+    definition {
+      pma, the strict ASCII dialect of AsciiMath (read with dialect
+      :pma).
+    }
+  }
+  openmath {
+    definition {
+      OpenMath XML (OMOBJ).
+    }
+  }
+  content_mathml {
+    definition {
+      Content MathML (application-element MathML).
+    }
+  }
+  lean {
+    definition {
+      Lean 4 theorem-statement notation.
+    }
+  }
+  metamath {
+    definition {
+      Metamath database notation.
+    }
+  }
+  typst {
+    definition {
+      Typst math notation.
+    }
+  }
+}
