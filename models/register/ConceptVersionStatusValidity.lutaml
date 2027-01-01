@@ -1,0 +1,10 @@
+class ConceptVersionStatusValidity < ConceptVersionStatus {
+  definition {
+    ISO 19135:2025 conceptual model (metanorma/iso-19135, sources/iso-19135-2025/models/ISOCD 19135 Edition 2.xmi, package Statuses). Validity dimension of the concept version status.
+  }
+  +status: ConceptVersionStatusValidityType [0..1] {
+    definition {
+      valid or invalid.
+    }
+  }
+}

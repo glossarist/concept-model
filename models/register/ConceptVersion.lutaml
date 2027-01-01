@@ -1,0 +1,55 @@
+class ConceptVersion {
+  definition {
+    ISO 19135:2025 conceptual model (metanorma/iso-19135, sources/iso-19135-2025/models/ISOCD 19135 Edition 2.xmi, package Components). A version of a concept, with statuses, relations and register item linkage.
+  }
+  +identifier: ConceptVersionIdentifier [0..1] {
+    definition {
+      Identifier of the concept version.
+    }
+  }
+  +statusPublication: ConceptVersionStatusPublication [0..1] {
+    definition {
+      Publication status.
+    }
+  }
+  +statusRedaction: ConceptVersionStatusRedaction [0..1] {
+    definition {
+      Redaction status.
+    }
+  }
+  +statusValidity: ConceptVersionStatusValidity [0..1] {
+    definition {
+      Validity status.
+    }
+  }
+  +registerItemId: RegisterItemIdentifier [0..1] {
+    definition {
+      Identifier of the register item holding this version.
+    }
+  }
+  +relations: ConceptVersionRelation [0..*] {
+    definition {
+      Relations to other concept versions.
+    }
+  }
+  +version: String [0..1] {
+    definition {
+      The version designation.
+    }
+  }
+  +register: Register [0..1] {
+    definition {
+      The register the concept version belongs to.
+    }
+  }
+  +registerItem: RegisterItem [0..1] {
+    definition {
+      The register item carrying this concept version.
+    }
+  }
+  +concept: Concept [0..1] {
+    definition {
+      The concept this is a version of.
+    }
+  }
+}

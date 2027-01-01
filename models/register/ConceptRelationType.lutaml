@@ -1,0 +1,35 @@
+enum ConceptRelationType {
+  definition {
+    Relation types between concepts (ISO 19135:2025, package Relations).
+  }
+  has-concept {
+    definition {
+      The concept has the target concept.
+    }
+  }
+  has-realisation {
+    definition {
+      The concept has the target concept as a realisation.
+    }
+  }
+  has-part {
+    definition {
+      The concept has the target concept as a part.
+    }
+  }
+  inherits {
+    definition {
+      The concept inherits from the target concept.
+    }
+  }
+  instance-of {
+    definition {
+      The concept is an instance of the target concept.
+    }
+  }
+  superseded-by {
+    definition {
+      The concept is superseded by the target concept.
+    }
+  }
+}

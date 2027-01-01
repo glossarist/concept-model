@@ -1,0 +1,10 @@
+class Identifier {
+  definition {
+    Fixture identifier.
+  }
+  +id: String [1] {
+    definition {
+      Identifier value.
+    }
+  }
+}

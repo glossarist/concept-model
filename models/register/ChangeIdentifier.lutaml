@@ -1,0 +1,10 @@
+class ChangeIdentifier < Identifier {
+  definition {
+    ISO 19135:2025 conceptual model (metanorma/iso-19135, sources/iso-19135-2025/models/ISOCD 19135 Edition 2.xmi, package Identifiers). Identifier of a change (change object).
+  }
+  +id: String [1] {
+    definition {
+      Change identifier value.
+    }
+  }
+}

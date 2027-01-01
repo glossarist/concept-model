@@ -1,0 +1,30 @@
+enum ConceptVersionRelationType {
+  definition {
+    Relation types between concept versions (ISO 19135:2025, package Relations).
+  }
+  current-version {
+    definition {
+      The target concept version is the current version.
+    }
+  }
+  has-version {
+    definition {
+      The concept version has the target concept version.
+    }
+  }
+  inherits {
+    definition {
+      The concept version inherits from the target concept version.
+    }
+  }
+  instance-of {
+    definition {
+      The concept version is an instance of the target concept version.
+    }
+  }
+  superseded-by {
+    definition {
+      The concept version is superseded by the target concept version.
+    }
+  }
+}

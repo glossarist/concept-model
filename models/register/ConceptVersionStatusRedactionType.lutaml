@@ -1,0 +1,15 @@
+enum ConceptVersionStatusRedactionType {
+  definition {
+    Redaction dimension of a concept version status (ISO 19135:2025, package Statuses).
+  }
+  not-redacted {
+    definition {
+      The concept version is not redacted.
+    }
+  }
+  redacted {
+    definition {
+      The concept version is redacted.
+    }
+  }
+}

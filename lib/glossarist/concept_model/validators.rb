@@ -10,6 +10,7 @@ module Glossarist
       autoload :ValidateNegativeExamples,       "glossarist/concept_model/validators/validate_negative_examples"
       autoload :CheckEnumDrift,                 "glossarist/concept_model/validators/check_enum_drift"
       autoload :CheckFormulaNotationDrift,      "glossarist/concept_model/validators/check_formula_notation_drift"
+      autoload :CheckIso19135ModelDrift,        "glossarist/concept_model/validators/check_iso19135_model_drift"
       autoload :CheckJsonldContext,             "glossarist/concept_model/validators/check_jsonld_context"
       autoload :CheckShaclCoverage,             "glossarist/concept_model/validators/check_shacl_coverage"
       autoload :CheckLutamlReferences,          "glossarist/concept_model/validators/check_lutaml_references"

@@ -1,0 +1,15 @@
+enum RegisterItemClassRelationType {
+  definition {
+    Fixture relation type.
+  }
+  inherits {
+    definition {
+      Inherits.
+    }
+  }
+  has-part {
+    definition {
+      Has part.
+    }
+  }
+}

@@ -1,0 +1,15 @@
+enum ConceptVersionStatusPublicationType {
+  definition {
+    Publication dimension of a concept version status (ISO 19135:2025, package Statuses).
+  }
+  current {
+    definition {
+      The concept version is the current published version.
+    }
+  }
+  retired {
+    definition {
+      The concept version is retired from publication.
+    }
+  }
+}

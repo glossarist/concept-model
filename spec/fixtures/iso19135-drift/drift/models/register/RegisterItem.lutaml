@@ -1,0 +1,10 @@
+class RegisterItem {
+  definition {
+    Fixture register item.
+  }
+  +identifier: String [0..1] {
+    definition {
+      Identifier.
+    }
+  }
+}

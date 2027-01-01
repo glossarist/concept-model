@@ -1,0 +1,112 @@
+---
+source:
+  repo: metanorma/iso-19135
+  path: sources/iso-19135-2025/models/ISOCD 19135 Edition 2.xmi
+  edition: ISO 19135:2025
+  note: Snapshot of the normative conceptual model used by exe/check-iso19135-model-drift.
+    Regenerate from the XMI when the upstream model changes.
+packages:
+  Statuses:
+    classes:
+    - ConceptVersionStatus
+    - ConceptVersionStatusDeletion
+    - ConceptVersionStatusPublication
+    - ConceptVersionStatusRedaction
+    - ConceptVersionStatusValidity
+    enumerations:
+    - ConceptVersionStatusDeletionType
+    - ConceptVersionStatusPublicationType
+    - ConceptVersionStatusRedactionType
+    - ConceptVersionStatusValidityType
+  Components:
+    classes:
+    - Change
+    - Concept
+    - ConceptVersion
+    - Register
+    - RegisterItem
+    - RegisterItemClass
+    enumerations: []
+  Identifiers:
+    classes:
+    - ChangeIdentifier
+    - ConceptIdentifier
+    - ConceptVersionIdentifier
+    - Identifier
+    - RegisterItemClassIdentifier
+    - RegisterItemIdentifier
+    enumerations: []
+  Relations:
+    classes:
+    - ConceptRelation
+    - ConceptToConceptVersionRelation
+    - ConceptVersionRelation
+    - RegisterItemClassRelation
+    - Relation
+    enumerations:
+    - ConceptRelationType
+    - ConceptToConceptVersionRelationType
+    - ConceptVersionRelationType
+    - RegisterItemClassRelationType
+  Proposal and appeal:
+    classes:
+    - Appeal
+    - Proposal
+    enumerations: []
+classes:
+- Appeal
+- Change
+- ChangeIdentifier
+- Concept
+- ConceptIdentifier
+- ConceptRelation
+- ConceptToConceptVersionRelation
+- ConceptVersion
+- ConceptVersionIdentifier
+- ConceptVersionRelation
+- ConceptVersionStatus
+- ConceptVersionStatusDeletion
+- ConceptVersionStatusPublication
+- ConceptVersionStatusRedaction
+- ConceptVersionStatusValidity
+- Identifier
+- Proposal
+- Register
+- RegisterItem
+- RegisterItemClass
+- RegisterItemClassIdentifier
+- RegisterItemClassRelation
+- RegisterItemIdentifier
+- Relation
+enumerations:
+  ConceptRelationType:
+  - has-concept
+  - has-realisation
+  - has-part
+  - inherits
+  - instance-of
+  - superseded-by
+  ConceptToConceptVersionRelationType:
+  - current-version
+  - has-version
+  ConceptVersionRelationType:
+  - current-version
+  - has-version
+  - inherits
+  - instance-of
+  - superseded-by
+  ConceptVersionStatusDeletionType:
+  - deleted
+  - not-deleted
+  ConceptVersionStatusPublicationType:
+  - current
+  - retired
+  ConceptVersionStatusRedactionType:
+  - not-redacted
+  - redacted
+  ConceptVersionStatusValidityType:
+  - invalid
+  - valid
+  RegisterItemClassRelationType:
+  - inherits
+  - has-part

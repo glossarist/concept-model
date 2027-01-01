@@ -11,6 +11,18 @@ and [RELEASE_PROCESS.md](RELEASE_PROCESS.md) for the release checklist.
 ## [Unreleased]
 
 ### Added
+- ISO 19135:2025 register framework model under `models/register/` — the
+  conceptual model packages Components (Register, RegisterItemClass,
+  RegisterItem, Concept, ConceptVersion, Change), Identifiers, Statuses
+  (ConceptVersionStatus with validity/publication/redaction/deletion
+  dimensions), Relations (Relation + the four relation types and their
+  enumerations) and Proposal and appeal (Proposal, Appeal), taken from
+  metanorma/iso-19135 `sources/iso-19135-2025/models/ISOCD 19135 Edition 2.xmi`.
+- `reference-docs/iso-19135-2025-model.yaml` — snapshot of the ISO 19135:2025
+  conceptual model classes and enumerations.
+- `exe/check-iso19135-model-drift` validator (Makefile + CI): compares
+  `models/register/` classes and enumeration literals against the snapshot
+  and fails on any drift.
 - `FormulaNotation` enum (models/concepts/FormulaNotation.lutaml) whose members
   are exactly `Plurimath::Math::VALID_TYPES.keys` — the Plurimath authoritative
   notation vocabulary, including the UnitsML `unitsml` notation.

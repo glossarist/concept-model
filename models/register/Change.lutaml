@@ -1,0 +1,20 @@
+class Change {
+  definition {
+    ISO 19135:2025 conceptual model (metanorma/iso-19135, sources/iso-19135-2025/models/ISOCD 19135 Edition 2.xmi, package Components). A change object: a proposed or performed change to the register, with its record.
+  }
+  +identifier: ChangeIdentifier [0..1] {
+    definition {
+      Identifier of the change.
+    }
+  }
+  +record: String [0..1] {
+    definition {
+      The recorded change content (action, object identifiers, metadata).
+    }
+  }
+  +register: Register [0..1] {
+    definition {
+      The register the change applies to.
+    }
+  }
+}

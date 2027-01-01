@@ -1,0 +1,20 @@
+class Relation {
+  definition {
+    ISO 19135:2025 conceptual model (metanorma/iso-19135, sources/iso-19135-2025/models/ISOCD 19135 Edition 2.xmi, package Relations). Interface: a relation to a target resource, with a type and temporal applicability; relations are versioned and retained.
+  }
+  +targetId: String [0..1] {
+    definition {
+      Identifier of the target resource.
+    }
+  }
+  +type: String [0..1] {
+    definition {
+      Relation type (one of the relation-type enumerations).
+    }
+  }
+  +temporalApplicability: String [0..*] {
+    definition {
+      Temporal applicability of the relation (ISO 8601 date or interval).
+    }
+  }
+}

@@ -1,0 +1,10 @@
+class RegisterItemIdentifier < Identifier {
+  definition {
+    ISO 19135:2025 conceptual model (metanorma/iso-19135, sources/iso-19135-2025/models/ISOCD 19135 Edition 2.xmi, package Identifiers). Identifier of a register item.
+  }
+  +id: String [1] {
+    definition {
+      Register item identifier value.
+    }
+  }
+}

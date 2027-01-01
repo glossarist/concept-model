@@ -1,0 +1,25 @@
+class RegisterItem {
+  definition {
+    ISO 19135:2025 conceptual model (metanorma/iso-19135, sources/iso-19135-2025/models/ISOCD 19135 Edition 2.xmi, package Components). A register item: an entry of a register belonging to a register item class.
+  }
+  +identifier: RegisterItemIdentifier [0..1] {
+    definition {
+      Identifier of the register item.
+    }
+  }
+  +conceptVersion: ConceptVersion [0..1] {
+    definition {
+      The concept version carried by the item.
+    }
+  }
+  +registerItemClass: RegisterItemClass [0..1] {
+    definition {
+      The register item class of the item.
+    }
+  }
+  +register: Register [0..1] {
+    definition {
+      The register the item belongs to.
+    }
+  }
+}
