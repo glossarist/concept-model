@@ -31,5 +31,9 @@ Gem::Specification.new do |spec|
   spec.add_dependency "json_schemer", "~> 2.5"
 
   spec.add_development_dependency "rspec", "~> 3.13"
+  # Authoritative mathematical model: FormulaNotation members are the
+  # Plurimath::Math::VALID_TYPES keys; check-formula-notation-drift compares
+  # them and parses the formula examples.
+  spec.add_development_dependency "plurimath", "~> 0.12"
   spec.add_development_dependency "rake", "~> 13.0"
 end

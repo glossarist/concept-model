@@ -1,0 +1,17 @@
+# Formula schema fixture.
+$schema: "http://json-schema.org/draft-07/schema#"
+title: Formula
+type: object
+required: [id, expression, notation]
+additionalProperties: false
+properties:
+  id: { type: string }
+  expression:
+    type: object
+    additionalProperties: { type: string }
+  notation:
+    $ref: "#/$defs/formula_notation"
+$defs:
+  formula_notation:
+    type: string
+    enum: [omml, html, latex, mathml, unitsml, unicode, asciimath, pma, openmath, content_mathml, lean, metamath]

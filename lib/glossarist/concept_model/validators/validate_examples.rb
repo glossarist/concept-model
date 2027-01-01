@@ -56,7 +56,10 @@ module Glossarist
             docs = YAML.load_stream(File.read(path))
             docs.each_with_index do |doc, i|
               next if doc.nil?
-              schema = (i.zero? ? primary_schema : loc_schema)
+              # Formula example files hold one formula entity per document
+              # (several notations); every document validates against the
+              # formula schema, not only the first.
+              schema = (i.zero? || primary_schema_name == "formula" ? primary_schema : loc_schema)
               schemer = JSONSchemer.schema(schema, format: false)
               unless schemer.valid?(doc)
                 errors = schemer.validate(doc).to_a
@@ -81,6 +84,7 @@ module Glossarist
             "localized-concept" => YAML.load_file(Repo::LOCALIZED_SCHEMA),
             "register"         => YAML.load_file(Repo::REGISTER_SCHEMA),
             "figure"           => YAML.load_file(Repo::SCHEMAS_DIR / "figure.yaml"),
+            "formula"          => YAML.load_file(Repo::SCHEMAS_DIR / "formula.yaml"),
             "agent"            => YAML.load_file(Repo::SCHEMAS_DIR / "agent.yaml"),
             "organization"     => YAML.load_file(Repo::SCHEMAS_DIR / "organization.yaml"),
             "unit"             => YAML.load_file(Repo::SCHEMAS_DIR / "unit.yaml"),
@@ -101,6 +105,7 @@ module Glossarist
             return schema if lower.include?(marker)
           end
           return "figure"            if lower.include?("non-verbal-entit") || lower.include?("non-verbal-entities")
+          return "formula"           if lower.include?("formula")
           return "register"          if Repo::REGISTER_MARKERS.any? { |m| lower.include?(m) }
           return "localized-concept" if Repo::LOCALIZED_MARKERS.any? { |m| lower.include?(m) }
           "concept"

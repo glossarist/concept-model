@@ -583,6 +583,11 @@ gloss:FormulaShape a sh:NodeShape ;
     sh:minCount 1 ;
   ] ;
   sh:property [
+    sh:path skos:notation ;
+    sh:maxCount 1 ;
+    sh:valuesFrom <https://www.glossarist.org/ontologies/formulaNotation> ;
+  ] ;
+  sh:property [
     sh:path gloss:latexForm ;
     sh:datatype xsd:string ;
     sh:maxCount 1 ;

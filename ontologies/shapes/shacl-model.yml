@@ -368,6 +368,9 @@ shapes:
     paths:
       gloss:expression:
         min_count: 1
+      skos:notation:
+        values_from: formulaNotation
+        max_count: 1
       gloss:latexForm:
         max_count: 1
       dcterms:description:

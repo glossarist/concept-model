@@ -1,0 +1,54 @@
+# 20 — Formula entities (Plurimath notation vocabulary)
+#
+# Dataset-level formula entities. The notation is drawn from FormulaNotation
+# (Plurimath::Math::VALID_TYPES); the expression is a localized map.
+# Validated against schemas/v3/formula.yaml.
+
+# --- LaTeX formula ---
+id: wave-equation
+identifier: "Equation 1"
+caption:
+  eng: "Electromagnetic wave equation"
+alt:
+  eng: "Second-order partial differential equation for the electric field."
+description:
+  eng: "Describes wave propagation in free space."
+expression:
+  eng: "\\nabla^2 \\mathbf{E} = \\mu_0 \\epsilon_0 \\frac{\\partial^2 \\mathbf{E}}{\\partial t^2}"
+notation: latex
+sources:
+  - type: authoritative
+    origin:
+      ref:
+        source: IEC
+        id: "60050-705-01-01"
+    modification: "Transcribed from the source clause."
+
+---
+# --- AsciiMath formula ---
+id: rms-quantity
+identifier: "Equation 2"
+caption:
+  eng: "Root mean square of a quantity"
+expression:
+  eng: "x_rms = sqrt(1/T int_0^T x(t)^2 dt)"
+notation: asciimath
+
+---
+# --- UnitsML unit expression (newton in SI base units) ---
+id: newton-base-units
+identifier: "Equation 3"
+caption:
+  eng: "Newton expressed in SI base units"
+alt:
+  eng: "One newton equals kilogram metre per second squared."
+expression:
+  eng: "unitsml(kg*m*s^-2)"
+notation: unitsml
+sources:
+  - type: authoritative
+    origin:
+      ref:
+        source: BIPM
+        id: "SI-Brochure-9"
+    modification: "Expressed with the UnitsML AsciiUnits notation."
