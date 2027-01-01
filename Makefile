@@ -26,7 +26,7 @@ clean:
 BUNDLE := bundle exec
 
 validate: validate-ontologies validate-examples validate-negative-examples \
-          check-enum-drift check-formula-notation-drift check-iso19135-model-drift check-jsonld-context check-shacl-coverage \
+          check-enum-drift check-formula-notation-drift check-iso19135-model-drift check-unitsdb-alignment check-jsonld-context check-shacl-coverage \
           check-shacl-fresh check-packaged-shacl-fresh \
           check-lutaml-references check-partitive-relation-coherence \
           check-external-concept-shape check-binary-has-part-redundancy
@@ -43,6 +43,9 @@ validate-negative-examples:
 
 check-enum-drift:
 	$(BUNDLE) exe/check-enum-drift
+
+check-unitsdb-alignment:
+	$(BUNDLE) exe/check-unitsdb-alignment
 
 check-formula-notation-drift:
 	$(BUNDLE) exe/check-formula-notation-drift
@@ -88,7 +91,7 @@ validate-scripts:
 	$(BUNDLE) rspec spec/ --format documentation
 
 .PHONY: clean validate validate-ontologies validate-examples \
-        validate-negative-examples check-enum-drift check-formula-notation-drift check-iso19135-model-drift check-jsonld-context \
+        validate-negative-examples check-enum-drift check-formula-notation-drift check-iso19135-model-drift check-unitsdb-alignment check-jsonld-context \
         check-shacl-coverage check-shacl-fresh check-packaged-shacl-fresh \
         generate-shacl package-shacl validate-shacl \
         check-lutaml-references check-partitive-relation-coherence \

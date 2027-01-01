@@ -1,0 +1,21 @@
+source:
+  repo: unitsml/unitsdb
+  path: schemas/units-schema.yaml
+  schema_version: "2.3.0"
+entities:
+  Unit:
+    schema: units-schema.yaml
+    fields:
+    - canonical_conversion
+    - identifiers
+    - logarithmic_conversion
+    - names
+    - quantity_reference
+    - references
+    - root
+    - root_units
+    - scale_reference
+    - short
+    - status
+    - symbols
+    - unit_system_reference

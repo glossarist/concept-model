@@ -1,0 +1,76 @@
+---
+source:
+  repo: unitsml/unitsdb
+  path: schemas/*.yaml
+  schema_version: 2.3.0
+  note: Snapshot of the unitsdb entities and their schema properties used by exe/check-unitsdb-alignment.
+    Regenerate when the unitsdb schemas change.
+entities:
+  Unit:
+    schema: units-schema.yaml
+    fields:
+    - canonical_conversion
+    - identifiers
+    - logarithmic_conversion
+    - names
+    - quantity_reference
+    - references
+    - root
+    - root_units
+    - scale_reference
+    - short
+    - status
+    - symbols
+    - unit_system_reference
+  Quantity:
+    schema: quantities-schema.yaml
+    fields:
+    - dimension_reference
+    - equivalence_class
+    - identifiers
+    - names
+    - quantity_type
+    - references
+    - short
+  Prefix:
+    schema: prefixes-schema.yaml
+    fields:
+    - base
+    - identifiers
+    - names
+    - power
+    - references
+    - short
+    - symbols
+  Dimension:
+    schema: dimensions-schema.yaml
+    fields:
+    - amount_of_substance
+    - currency
+    - dimensionless
+    - electric_current
+    - identifiers
+    - length
+    - luminous_intensity
+    - mass
+    - names
+    - plane_angle
+    - references
+    - short
+    - thermodynamic_temperature
+    - time
+  Scale:
+    schema: scales-schema.yaml
+    fields:
+    - identifiers
+    - names
+    - operations
+    - properties
+    - references
+  UnitSystem:
+    schema: unit_systems-schema.yaml
+    fields:
+    - base_units
+    - identifiers
+    - names
+    - references
