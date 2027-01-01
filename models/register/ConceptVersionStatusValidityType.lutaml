@@ -1,0 +1,15 @@
+enum ConceptVersionStatusValidityType {
+  definition {
+    Validity dimension of a concept version status (ISO 19135:2025, package Statuses).
+  }
+  valid {
+    definition {
+      The concept version is valid.
+    }
+  }
+  invalid {
+    definition {
+      The concept version is invalid.
+    }
+  }
+}

@@ -1,0 +1,15 @@
+enum ConceptVersionStatusDeletionType {
+  definition {
+    Deletion dimension of a concept version status (ISO 19135:2025, package Statuses).
+  }
+  deleted {
+    definition {
+      The concept version is deleted.
+    }
+  }
+  not-deleted {
+    definition {
+      The concept version is not deleted.
+    }
+  }
+}

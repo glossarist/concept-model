@@ -1,0 +1,10 @@
+class Register {
+  definition {
+    Fixture register.
+  }
+  +identifier: Identifier [0..1] {
+    definition {
+      Identifier.
+    }
+  }
+}

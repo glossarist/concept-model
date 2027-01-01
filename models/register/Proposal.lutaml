@@ -1,0 +1,20 @@
+class Proposal {
+  definition {
+    ISO 19135:2025 conceptual model (metanorma/iso-19135, sources/iso-19135-2025/models/ISOCD 19135 Edition 2.xmi, package Proposal and appeal). A proposal for a change to the register, with its justification, content and appeal.
+  }
+  +justification: String [0..1] {
+    definition {
+      The justification of the proposal.
+    }
+  }
+  +content: String [0..1] {
+    definition {
+      The proposed change content.
+    }
+  }
+  +appeal: Appeal [0..1] {
+    definition {
+      The appeal against the decision on the proposal, when one is made.
+    }
+  }
+}

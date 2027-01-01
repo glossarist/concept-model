@@ -1,0 +1,30 @@
+class Concept {
+  definition {
+    ISO 19135:2025 conceptual model (metanorma/iso-19135, sources/iso-19135-2025/models/ISOCD 19135 Edition 2.xmi, package Components). A concept in a register with its versions and relations.
+  }
+  +identifier: ConceptIdentifier [0..1] {
+    definition {
+      Identifier of the concept.
+    }
+  }
+  +relations: ConceptRelation [0..*] {
+    definition {
+      Relations to other concepts.
+    }
+  }
+  +versionRelations: ConceptToConceptVersionRelation [0..*] {
+    definition {
+      Relations to concept versions.
+    }
+  }
+  +register: Register [0..1] {
+    definition {
+      The register the concept belongs to.
+    }
+  }
+  +versions: ConceptVersion [0..*] {
+    definition {
+      The versions of the concept.
+    }
+  }
+}

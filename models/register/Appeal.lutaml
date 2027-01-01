@@ -1,0 +1,15 @@
+class Appeal {
+  definition {
+    ISO 19135:2025 conceptual model (metanorma/iso-19135, sources/iso-19135-2025/models/ISOCD 19135 Edition 2.xmi, package Proposal and appeal). An appeal against a decision on a proposal.
+  }
+  +justification: String [0..1] {
+    definition {
+      The justification of the appeal.
+    }
+  }
+  +appealedProposal: Proposal [0..1] {
+    definition {
+      The proposal whose decision is appealed.
+    }
+  }
+}

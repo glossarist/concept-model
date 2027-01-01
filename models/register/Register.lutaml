@@ -1,0 +1,10 @@
+class Register {
+  definition {
+    ISO 19135:2025 conceptual model (metanorma/iso-19135, sources/iso-19135-2025/models/ISOCD 19135 Edition 2.xmi, package Components). A register: the identified collection of register items.
+  }
+  +identifier: Identifier [0..1] {
+    definition {
+      Identifier of the register.
+    }
+  }
+}

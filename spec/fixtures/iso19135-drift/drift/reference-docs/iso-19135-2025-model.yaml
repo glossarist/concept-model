@@ -1,0 +1,12 @@
+source:
+  repo: metanorma/iso-19135
+  path: sources/iso-19135-2025/models/ISOCD 19135 Edition 2.xmi
+  edition: ISO 19135:2025
+classes:
+- Identifier
+- Register
+- RegisterItem
+enumerations:
+  RegisterItemClassRelationType:
+  - inherits
+  - has-part

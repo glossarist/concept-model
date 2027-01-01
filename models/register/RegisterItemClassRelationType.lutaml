@@ -1,0 +1,15 @@
+enum RegisterItemClassRelationType {
+  definition {
+    Relation types between register item classes (ISO 19135:2025, package Relations).
+  }
+  inherits {
+    definition {
+      The register item class inherits from the target register item class.
+    }
+  }
+  has-part {
+    definition {
+      The register item class has the target register item class as a part.
+    }
+  }
+}

@@ -1,0 +1,15 @@
+enum ConceptToConceptVersionRelationType {
+  definition {
+    Relation types from a concept to a concept version (ISO 19135:2025, package Relations).
+  }
+  current-version {
+    definition {
+      The target concept version is the current version of the concept.
+    }
+  }
+  has-version {
+    definition {
+      The concept has the target concept version.
+    }
+  }
+}

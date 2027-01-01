@@ -1,0 +1,15 @@
+class ConceptVersionStatus {
+  definition {
+    ISO 19135:2025 conceptual model (metanorma/iso-19135, sources/iso-19135-2025/models/ISOCD 19135 Edition 2.xmi, package Statuses). Interface: the status of a concept version; every status assignment has temporal applicability and is versioned.
+  }
+  +status: String [0..1] {
+    definition {
+      The status value (one of the validity / publication / redaction / deletion dimensions).
+    }
+  }
+  +temporalApplicability: String [0..*] {
+    definition {
+      Temporal applicability of the status assignment (ISO 8601 date or interval).
+    }
+  }
+}
