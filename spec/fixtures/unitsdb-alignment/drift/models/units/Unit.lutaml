@@ -1,0 +1,60 @@
+class Unit {
+  definition {
+    Fixture unit.
+  }
+  +id: String [0..1] {
+    definition {
+      id.
+    }
+  }
+  +notations: String [0..1] {
+    definition {
+      notations.
+    }
+  }
+  +name: String [0..1] {
+    definition {
+      name.
+    }
+  }
+  +quantity_kinds: String [0..1] {
+    definition {
+      quantity_kinds.
+    }
+  }
+  +references: String [0..1] {
+    definition {
+      references.
+    }
+  }
+  +root: String [0..1] {
+    definition {
+      root.
+    }
+  }
+  +composition: String [0..1] {
+    definition {
+      composition.
+    }
+  }
+  +scale: String [0..1] {
+    definition {
+      scale.
+    }
+  }
+  +symbol: String [0..1] {
+    definition {
+      symbol.
+    }
+  }
+  +unit_systems: String [0..1] {
+    definition {
+      unit_systems.
+    }
+  }
+  +conversion: String [0..1] {
+    definition {
+      conversion.
+    }
+  }
+}

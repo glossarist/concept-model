@@ -23,6 +23,11 @@ and [RELEASE_PROCESS.md](RELEASE_PROCESS.md) for the release checklist.
 - `exe/check-iso19135-model-drift` validator (Makefile + CI): compares
   `models/register/` classes and enumeration literals against the snapshot
   and fails on any drift.
+- `reference-docs/unitsdb-2025-model.yaml` — snapshot of the unitsdb schema
+  entities and their properties (unitsml/unitsdb 2.3.0).
+- `exe/check-unitsdb-alignment` validator (Makefile + CI): compares the
+  unitsdb schema properties with `models/units/*.lutaml` through an explicit
+  projection/deferral table and fails on an unprojected drift field.
 - `FormulaNotation` enum (models/concepts/FormulaNotation.lutaml) whose members
   are exactly `Plurimath::Math::VALID_TYPES.keys` — the Plurimath authoritative
   notation vocabulary, including the UnitsML `unitsml` notation.

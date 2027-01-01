@@ -46,6 +46,7 @@ jobs:
       - run: bundle exec exe/validate-v2-examples
       - run: bundle exec exe/validate-negative-examples
       - run: bundle exec exe/check-enum-drift
+      - run: bundle exec exe/check-unitsdb-alignment
       - run: bundle exec exe/check-formula-notation-drift
       - run: bundle exec exe/check-iso19135-model-drift
       - run: bundle exec exe/check-jsonld-context
