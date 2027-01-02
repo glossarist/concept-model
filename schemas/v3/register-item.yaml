@@ -1,0 +1,82 @@
+# Register Item Schema (ISO 19135:2025, Components package)
+#
+# Wire format for an ISO 19135:2025 register item (concept version /
+# register item / change). Mirrors models/register/{RegisterItem,
+# ConceptVersion}.lutaml and the server items core. Lifecycle status is the
+# four-dimension ISO 19135:2025 concept version status.
+# Validated in validate-examples for filenames containing "register-item".
+
+$schema: "http://json-schema.org/draft-07/schema#"
+$id: "https://glossarist.org/concept-model/v3/register-item"
+title: RegisterItem
+description: An ISO 19135:2025 register item with its concept version and four-dimension status.
+
+type: object
+required:
+  - id
+additionalProperties: false
+
+properties:
+  id:
+    type: string
+    description: Stable identifier of the register item (dataset-unique).
+  identifier:
+    type: string
+    description: Functional identifier of the register item (ISO 19135:2025 RegisterItemIdentifier).
+  item_class:
+    type: string
+    description: Register item class identifier (ISO 19135:2025 RegisterItemClassIdentifier).
+  concept_version:
+    type: string
+    description: Reference to the concept version carried by the register item (ISO 19135:2025 ConceptVersionIdentifier).
+  register:
+    type: string
+    description: Reference to the register the item belongs to.
+  status:
+    $ref: "#/$defs/status"
+  version:
+    type: string
+    description: Version designation of the concept version carried by the item.
+  date_accepted:
+    type: string
+    description: Date the item was accepted into the register (ISO 8601).
+  valid_from:
+    type: string
+    description: Start of the item's temporal applicability (ISO 8601).
+  valid_to:
+    type: string
+    description: End of the item's temporal applicability (ISO 8601).
+  supersedes:
+    type: string
+    description: Identifier of the register item superseded by this item.
+  superseded_by:
+    type: string
+    description: Identifier of the register item that supersedes this item.
+  amended_in_change:
+    type: string
+    description: Identifier of the change that amended the register item (ISO 19135:2025 ChangeIdentifier).
+
+$defs:
+  status:
+    type: object
+    additionalProperties: false
+    minProperties: 1
+    properties:
+      validity:
+        type: string
+        enum: [valid, invalid]
+      publication:
+        type: string
+        enum: [current, retired]
+      redaction:
+        type: string
+        enum: [redacted, not-redacted]
+      deletion:
+        type: string
+        enum: [deleted, not-deleted]
+      valid_from:
+        type: string
+      valid_to:
+        type: string
+      version:
+        type: string

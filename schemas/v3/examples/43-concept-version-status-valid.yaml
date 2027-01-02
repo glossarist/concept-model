@@ -1,0 +1,12 @@
+# 43 — Concept version status: valid / current / not-redacted / not-deleted
+#
+# The four-dimension ISO 19135:2025 concept version status with temporal
+# applicability. Validated against schemas/v3/concept-version-status.yaml.
+---
+validity: valid
+publication: current
+redaction: not-redacted
+deletion: not-deleted
+valid_from: "2026-12-01"
+valid_to: "2027-12-01"
+version: "1.0"

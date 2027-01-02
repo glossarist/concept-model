@@ -50,6 +50,14 @@ gloss:ConceptShape a sh:NodeShape ;
     sh:valuesFrom <https://www.glossarist.org/ontologies/status> ;
   ] ;
   sh:property [
+    sh:path gloss:conceptIdentifier ;
+    sh:class gloss:ConceptIdentifier ;
+  ] ;
+  sh:property [
+    sh:path gloss:hasConceptVersion ;
+    sh:class gloss:ConceptVersion ;
+  ] ;
+  sh:property [
     sh:path gloss:hasDate ;
     sh:class gloss:ConceptDate ;
   ] ;
@@ -1736,4 +1744,244 @@ gloss:AttestationShape a sh:NodeShape ;
   sh:property [
     sh:path gloss:attestationValidTo ;
     sh:datatype xsd:dateTime ;
+  ] .
+# ════════════════════════════════════════════════════════════════════════════
+# ISO 19135:2025 register framework shapes (register module, concept-model#127)
+# ════════════════════════════════════════════════════════════════════════════
+
+gloss:RegisterShape a sh:NodeShape ;
+  sh:targetClass gloss:Register ;
+  sh:property [
+    sh:path gloss:registerIdentifier ;
+    sh:class gloss:Identifier ;
+  ] .
+
+gloss:RegisterItemClassShape a sh:NodeShape ;
+  sh:targetClass gloss:RegisterItemClass ;
+  sh:property [
+    sh:path gloss:registerItemClassIdentifier ;
+    sh:class gloss:RegisterItemClassIdentifier ;
+  ] .
+
+gloss:RegisterItemShape a sh:NodeShape ;
+  sh:targetClass gloss:RegisterItem ;
+  sh:property [
+    sh:path gloss:registerItemClassOf ;
+    sh:class gloss:RegisterItemClass ;
+  ] ;
+  sh:property [
+    sh:path gloss:registerItemConceptVersion ;
+    sh:class gloss:ConceptVersion ;
+  ] ;
+  sh:property [
+    sh:path gloss:registerItemIdentifier ;
+    sh:class gloss:RegisterItemIdentifier ;
+  ] ;
+  sh:property [
+    sh:path gloss:registerItemRegister ;
+    sh:class gloss:Register ;
+  ] .
+
+gloss:ConceptVersionShape a sh:NodeShape ;
+  sh:targetClass gloss:ConceptVersion ;
+  sh:property [
+    sh:path gloss:conceptVersionIdentifier ;
+    sh:class gloss:ConceptVersionIdentifier ;
+  ] ;
+  sh:property [
+    sh:path gloss:conceptVersionOf ;
+    sh:class gloss:Concept ;
+  ] ;
+  sh:property [
+    sh:path gloss:conceptVersionRegister ;
+    sh:class gloss:Register ;
+  ] ;
+  sh:property [
+    sh:path gloss:conceptVersionValue ;
+    sh:datatype xsd:string ;
+  ] ;
+  sh:property [
+    sh:path gloss:statusDeletion ;
+    sh:class gloss:ConceptVersionStatusDeletion ;
+  ] ;
+  sh:property [
+    sh:path gloss:statusPublication ;
+    sh:class gloss:ConceptVersionStatusPublication ;
+  ] ;
+  sh:property [
+    sh:path gloss:statusRedaction ;
+    sh:class gloss:ConceptVersionStatusRedaction ;
+  ] ;
+  sh:property [
+    sh:path gloss:statusValidity ;
+    sh:class gloss:ConceptVersionStatusValidity ;
+  ] .
+
+gloss:ChangeShape a sh:NodeShape ;
+  sh:targetClass gloss:Change ;
+  sh:property [
+    sh:path gloss:changeIdentifier ;
+    sh:class gloss:ChangeIdentifier ;
+  ] ;
+  sh:property [
+    sh:path gloss:changeRecord ;
+    sh:datatype xsd:string ;
+  ] ;
+  sh:property [
+    sh:path gloss:changeRegister ;
+    sh:class gloss:Register ;
+  ] .
+
+gloss:IdentifierShape a sh:NodeShape ;
+  sh:targetClass gloss:Identifier ;
+  sh:property [
+    sh:path gloss:identifierRegister ;
+    sh:class gloss:Register ;
+  ] ;
+  sh:property [
+    sh:path gloss:identifierTarget ;
+    sh:datatype xsd:string ;
+  ] ;
+  sh:property [
+    sh:path gloss:identifierValue ;
+    sh:datatype xsd:string ;
+  ] .
+
+gloss:ConceptIdentifierShape a sh:NodeShape ;
+  sh:targetClass gloss:ConceptIdentifier .
+
+gloss:ConceptVersionIdentifierShape a sh:NodeShape ;
+  sh:targetClass gloss:ConceptVersionIdentifier .
+
+gloss:ChangeIdentifierShape a sh:NodeShape ;
+  sh:targetClass gloss:ChangeIdentifier .
+
+gloss:RegisterItemIdentifierShape a sh:NodeShape ;
+  sh:targetClass gloss:RegisterItemIdentifier .
+
+gloss:RegisterItemClassIdentifierShape a sh:NodeShape ;
+  sh:targetClass gloss:RegisterItemClassIdentifier .
+
+gloss:ConceptVersionStatusShape a sh:NodeShape ;
+  sh:targetClass gloss:ConceptVersionStatus ;
+  sh:property [
+    sh:path gloss:conceptVersionStatusValue ;
+    sh:datatype xsd:string ;
+  ] ;
+  sh:property [
+    sh:path gloss:temporalApplicability ;
+    sh:datatype xsd:string ;
+  ] .
+
+gloss:ConceptVersionStatusValidityShape a sh:NodeShape ;
+  sh:targetClass gloss:ConceptVersionStatusValidity ;
+  sh:property [
+    sh:path gloss:conceptVersionStatusValue ;
+    sh:datatype xsd:string ;
+  ] .
+
+gloss:ConceptVersionStatusPublicationShape a sh:NodeShape ;
+  sh:targetClass gloss:ConceptVersionStatusPublication ;
+  sh:property [
+    sh:path gloss:conceptVersionStatusValue ;
+    sh:datatype xsd:string ;
+  ] .
+
+gloss:ConceptVersionStatusRedactionShape a sh:NodeShape ;
+  sh:targetClass gloss:ConceptVersionStatusRedaction ;
+  sh:property [
+    sh:path gloss:conceptVersionStatusValue ;
+    sh:datatype xsd:string ;
+  ] .
+
+gloss:ConceptVersionStatusDeletionShape a sh:NodeShape ;
+  sh:targetClass gloss:ConceptVersionStatusDeletion ;
+  sh:property [
+    sh:path gloss:conceptVersionStatusValue ;
+    sh:datatype xsd:string ;
+  ] .
+
+gloss:RelationShape a sh:NodeShape ;
+  sh:targetClass gloss:Relation ;
+  sh:property [
+    sh:path gloss:relationTargetId ;
+    sh:datatype xsd:string ;
+  ] ;
+  sh:property [
+    sh:path gloss:relationType ;
+    sh:datatype xsd:string ;
+  ] ;
+  sh:property [
+    sh:path gloss:temporalApplicability ;
+    sh:datatype xsd:string ;
+  ] .
+
+gloss:ConceptRelationShape a sh:NodeShape ;
+  sh:targetClass gloss:ConceptRelation ;
+  sh:property [
+    sh:path gloss:relationTargetId ;
+    sh:datatype xsd:string ;
+  ] ;
+  sh:property [
+    sh:path gloss:relationType ;
+    sh:datatype xsd:string ;
+  ] .
+
+gloss:ConceptVersionRelationShape a sh:NodeShape ;
+  sh:targetClass gloss:ConceptVersionRelation ;
+  sh:property [
+    sh:path gloss:relationTargetId ;
+    sh:datatype xsd:string ;
+  ] ;
+  sh:property [
+    sh:path gloss:relationType ;
+    sh:datatype xsd:string ;
+  ] .
+
+gloss:ConceptToConceptVersionRelationShape a sh:NodeShape ;
+  sh:targetClass gloss:ConceptToConceptVersionRelation ;
+  sh:property [
+    sh:path gloss:relationTargetId ;
+    sh:datatype xsd:string ;
+  ] ;
+  sh:property [
+    sh:path gloss:relationType ;
+    sh:datatype xsd:string ;
+  ] .
+
+gloss:RegisterItemClassRelationShape a sh:NodeShape ;
+  sh:targetClass gloss:RegisterItemClassRelation ;
+  sh:property [
+    sh:path gloss:relationTargetId ;
+    sh:datatype xsd:string ;
+  ] ;
+  sh:property [
+    sh:path gloss:relationType ;
+    sh:datatype xsd:string ;
+  ] .
+
+gloss:ProposalShape a sh:NodeShape ;
+  sh:targetClass gloss:Proposal ;
+  sh:property [
+    sh:path gloss:proposalAppeal ;
+    sh:class gloss:Appeal ;
+  ] ;
+  sh:property [
+    sh:path gloss:proposalContent ;
+    sh:datatype xsd:string ;
+  ] ;
+  sh:property [
+    sh:path gloss:proposalJustification ;
+    sh:datatype xsd:string ;
+  ] .
+
+gloss:AppealShape a sh:NodeShape ;
+  sh:targetClass gloss:Appeal ;
+  sh:property [
+    sh:path gloss:appealJustification ;
+    sh:datatype xsd:string ;
+  ] ;
+  sh:property [
+    sh:path gloss:appealedProposal ;
+    sh:class gloss:Proposal ;
   ] .

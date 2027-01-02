@@ -1,0 +1,17 @@
+# 44 — Register item (ISO 19135:2025 Components package)
+#
+# A register item carrying a concept version and its four-dimension status.
+# Validated against schemas/v3/register-item.yaml.
+---
+id: ri-17-21-001
+identifier: "17-21-001"
+item_class: glossary
+concept_version: cv-17-21-001-1
+register: cie-2020
+status:
+  validity: valid
+  publication: current
+  redaction: not-redacted
+  deletion: not-deleted
+version: "1.0"
+date_accepted: "2020-01-01"

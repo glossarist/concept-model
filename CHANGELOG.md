@@ -11,6 +11,18 @@ and [RELEASE_PROCESS.md](RELEASE_PROCESS.md) for the release checklist.
 ## [Unreleased]
 
 ### Added
+- ISO 19135:2025 register framework ontology module `ontologies/register.ttl`
+  (23 classes + 32 properties from Components, Identifiers, Statuses,
+  Relations and Proposal and appeal; `gloss:Concept` reused), appended to the
+  flattened `ontologies/glossarist.ttl`; module list and validators extended
+  (core ← gloss ← units / re ← register).
+- 8 SKOS taxonomies for the ISO 19135:2025 relation-type and concept-version
+  status enumerations (enum drift checked against `models/register/`).
+- JSON-LD context terms for all register classes and properties; SHACL shapes
+  for the 23 register classes (derived from the ontology properties).
+- JSON Schemas `schemas/v3/concept-version-status.yaml`,
+  `schemas/v3/register-item.yaml`, `schemas/v3/register-relation.yaml` with
+  example fixtures 43–45 routed by `validate-examples`.
 - `unitsml_expression` on `Unit` and `QuantityKind` (LUTAML models,
   schemas/v3/unit.yaml and quantity.yaml, `gloss:unitsmlExpression` in
   ontologies/units.ttl + flattened glossarist.ttl, JSON-LD context, SHACL
