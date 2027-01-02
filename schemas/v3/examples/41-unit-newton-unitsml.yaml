@@ -1,0 +1,21 @@
+# 41 — Unit: newton with its UnitsML expression
+#
+# The same newton unit register item as 37-unit-newton.yaml, adding the
+# UnitsML unit expression (unitsml(...), the AsciiUnits grammar of
+# unitsml/unitsml). Parsed and rendered by the unitsml gem; serialized as
+# gloss:unitsmlExpression.
+---
+id: u:newton
+name:
+  eng: newton
+  fra: newton
+symbol: N
+unitsml_expression: unitsml(newton)
+notations:
+  - NISTu11
+  - u:newton
+  - ucum:unit:si:code:N
+quantity_kinds:
+  - source: si-quantities
+    id: q:force
+root: true

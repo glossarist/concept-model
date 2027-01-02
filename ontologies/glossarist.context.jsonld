@@ -335,6 +335,7 @@
 
     "unitsId":             { "@id": "gloss:unitsId",          "@type": "xsd:string" },
     "symbol":              { "@id": "gloss:symbol",           "@type": "xsd:string" },
+    "unitsmlExpression":   { "@id": "gloss:unitsmlExpression", "@type": "xsd:string" },
     "quantityType":        { "@id": "gloss:quantityType",     "@type": "xsd:string" },
     "prefixBase":          { "@id": "gloss:prefixBase",       "@type": "xsd:integer" },
     "prefixPower":         { "@id": "gloss:prefixPower",      "@type": "xsd:integer" },

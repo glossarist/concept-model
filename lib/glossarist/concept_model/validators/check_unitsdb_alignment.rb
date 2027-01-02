@@ -20,6 +20,10 @@ module Glossarist
       # deferral allow-list is updated. The projection table mirrors the
       # field-alignment notes in the unit model definitions.
       #
+      # It also parses every unitsml_expression in the unit / quantity
+      # example fixtures with the UnitsML notation (Plurimath :unitsml,
+      # unitsml/unitsml) so the examples are known-valid expressions.
+      #
       # +repo_root:+ resolves paths against an alternate checkout root
       # (hermetic fixtures); default is the gem checkout, unchanged.
       class CheckUnitsdbAlignment < Glossarist::ConceptModel::Validator
@@ -171,9 +175,12 @@ module Glossarist
             end
           end
 
+          failures.concat(example_expression_failures)
+
           if failures.empty?
             ok("OK: units models align with the unitsdb schema " \
-               "(#{entities.size} entities, #{field_count} fields projected or deferred)")
+               "(#{entities.size} entities, #{field_count} fields projected or deferred); " \
+               "unitsml_expression examples parse")
           else
             fail_with("FAIL: #{failures.length} unitsdb alignment issue(s)", failures)
           end
@@ -187,6 +194,31 @@ module Glossarist
 
         def reference_docs
           root / "reference-docs"
+        end
+
+        # Every unitsml_expression in the unit/quantity example fixtures must
+        # parse in the UnitsML notation through Plurimath (the notation
+        # vocabulary authority; "unitsml" is a FormulaNotation member).
+        def example_expression_failures
+          failures = []
+          Dir.glob("#{root}/schemas/v3/examples/*.yaml").sort.each do |file|
+            next unless File.basename(file).match?(/unit-|quantity-kind-/)
+
+            YAML.load_stream(File.read(file)).compact.each do |doc|
+              next unless doc.is_a?(Hash) && doc["unitsml_expression"]
+
+              expr = doc["unitsml_expression"].to_s
+              begin
+                require "plurimath"
+                Plurimath::Math.parse(expr, :unitsml)
+              rescue StandardError => e
+                failures << "#{File.basename(file)}[#{doc["id"]}]: " \
+                            "unitsml_expression #{expr.inspect} does not parse as UnitsML: " \
+                            "#{e.class}: #{e.message.lines.first&.strip}"
+              end
+            end
+          end
+          failures
         end
 
         def model_attrs(file)

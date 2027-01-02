@@ -1,0 +1,20 @@
+# 42 — Quantity kind: force with its UnitsML expression
+#
+# The force quantity kind register item with the UnitsML expression of its
+# coherent unit (newton) in the unitsml(...) AsciiUnits syntax.
+---
+id: q:force
+name:
+  eng: force
+  fra: force
+symbol: F
+unitsml_expression: unitsml(N)
+notations:
+  - NISTq15
+  - q:force
+quantity_type: derived
+dimension:
+  id: d:force
+units:
+  - source: si-units
+    id: u:newton
