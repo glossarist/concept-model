@@ -1,0 +1,132 @@
+# ISO 19135:2025 Action Taxonomy
+#
+# SKOS ConceptScheme for the ISO 19135:2025 clause 09 action vocabulary
+# (change record actions). Wires models/concepts/Iso19135Action.lutaml into
+# the enum-drift machinery (taxonomy-only pairing: the taxonomy values must
+# be a subset of the LUTAML enum members).
+#
+# Source: ISO 19135:2025 clause 09 (metanorma/iso-19135).
+
+@prefix gloss:   <https://www.glossarist.org/ontologies/> .
+@prefix skos:    <http://www.w3.org/2004/02/skos/core#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+
+gloss:iso19135Action a skos:ConceptScheme ;
+  skos:prefLabel "ISO 19135:2025 Action"@en ;
+  skos:definition "The ISO 19135:2025 clause 09 change actions."@en ;
+  dcterms:source <https://www.glossarist.org/schemas/v3/register-relation> .
+
+<https://www.glossarist.org/ontologies/iso19135Action/add_concept> a skos:Concept ;
+  skos:inScheme gloss:iso19135Action ;
+  skos:prefLabel "add_concept"@en ;
+  skos:definition "Add a concept (ISO 19135:2025 clause 09, action-add-concept)."@en .
+
+<https://www.glossarist.org/ontologies/iso19135Action/add_concept_version> a skos:Concept ;
+  skos:inScheme gloss:iso19135Action ;
+  skos:prefLabel "add_concept_version"@en ;
+  skos:definition "Add a concept version (clause 09, action-add-concept-version)."@en .
+
+<https://www.glossarist.org/ontologies/iso19135Action/invalidate_concept_version> a skos:Concept ;
+  skos:inScheme gloss:iso19135Action ;
+  skos:prefLabel "invalidate_concept_version"@en ;
+  skos:definition "Invalidate a concept version (clause 09, action-invalidate-concept-version)."@en .
+
+<https://www.glossarist.org/ontologies/iso19135Action/unpublish_concept_version> a skos:Concept ;
+  skos:inScheme gloss:iso19135Action ;
+  skos:prefLabel "unpublish_concept_version"@en ;
+  skos:definition "Unpublish a concept version (clause 09, action-unpublish-concept-version)."@en .
+
+<https://www.glossarist.org/ontologies/iso19135Action/concept_supersession> a skos:Concept ;
+  skos:inScheme gloss:iso19135Action ;
+  skos:prefLabel "concept_supersession"@en ;
+  skos:definition "Concept supersession (clause 09, action-concept-supersede)."@en .
+
+<https://www.glossarist.org/ontologies/iso19135Action/concept_version_supersession> a skos:Concept ;
+  skos:inScheme gloss:iso19135Action ;
+  skos:prefLabel "concept_version_supersession"@en ;
+  skos:definition "Concept version supersession (clause 09, action-concept-version-supersede)."@en .
+
+<https://www.glossarist.org/ontologies/iso19135Action/substantive_change> a skos:Concept ;
+  skos:inScheme gloss:iso19135Action ;
+  skos:prefLabel "substantive_change"@en ;
+  skos:definition "Substantive change (clause 09, action-concept-version-substantive)."@en .
+
+<https://www.glossarist.org/ontologies/iso19135Action/clarification_change> a skos:Concept ;
+  skos:inScheme gloss:iso19135Action ;
+  skos:prefLabel "clarification_change"@en ;
+  skos:definition "Clarification change (clause 09, action-concept-version-clarification)."@en .
+
+<https://www.glossarist.org/ontologies/iso19135Action/correctional_change> a skos:Concept ;
+  skos:inScheme gloss:iso19135Action ;
+  skos:prefLabel "correctional_change"@en ;
+  skos:definition "Correctional change (clause 09, action-concept-version-correctional)."@en .
+
+<https://www.glossarist.org/ontologies/iso19135Action/redaction> a skos:Concept ;
+  skos:inScheme gloss:iso19135Action ;
+  skos:prefLabel "redaction"@en ;
+  skos:definition "Redact content (clause 09, destructive changes section)."@en .
+
+<https://www.glossarist.org/ontologies/iso19135Action/delete_concept> a skos:Concept ;
+  skos:inScheme gloss:iso19135Action ;
+  skos:prefLabel "delete_concept"@en ;
+  skos:definition "Delete a concept (clause 09, destructive changes section)."@en .
+
+<https://www.glossarist.org/ontologies/iso19135Action/delete_concept_version> a skos:Concept ;
+  skos:inScheme gloss:iso19135Action ;
+  skos:prefLabel "delete_concept_version"@en ;
+  skos:definition "Delete a concept version (clause 09, destructive changes section)."@en .
+
+<https://www.glossarist.org/ontologies/iso19135Action/add_concept_definition> a skos:Concept ;
+  skos:inScheme gloss:iso19135Action ;
+  skos:prefLabel "add_concept_definition"@en ;
+  skos:definition "Add a concept definition (clause 09, concept definition section)."@en .
+
+<https://www.glossarist.org/ontologies/iso19135Action/add_concept_definition_version> a skos:Concept ;
+  skos:inScheme gloss:iso19135Action ;
+  skos:prefLabel "add_concept_definition_version"@en ;
+  skos:definition "Add a concept definition version (clause 09, concept definition section)."@en .
+
+<https://www.glossarist.org/ontologies/iso19135Action/migrate_concept_realisation> a skos:Concept ;
+  skos:inScheme gloss:iso19135Action ;
+  skos:prefLabel "migrate_concept_realisation"@en ;
+  skos:definition "Migrate a concept realisation (clause 09, concept definition section)."@en .
+
+<https://www.glossarist.org/ontologies/iso19135Action/add_concept_realisation> a skos:Concept ;
+  skos:inScheme gloss:iso19135Action ;
+  skos:prefLabel "add_concept_realisation"@en ;
+  skos:definition "Add a concept realisation (clause 09, concept definition section)."@en .
+
+<https://www.glossarist.org/ontologies/iso19135Action/incorporate_concept> a skos:Concept ;
+  skos:inScheme gloss:iso19135Action ;
+  skos:prefLabel "incorporate_concept"@en ;
+  skos:definition "Incorporate a concept (clause 09, concept incorporation section)."@en .
+
+<https://www.glossarist.org/ontologies/iso19135Action/compose_concept> a skos:Concept ;
+  skos:inScheme gloss:iso19135Action ;
+  skos:prefLabel "compose_concept"@en ;
+  skos:definition "Compose a concept (clause 09, concept composition section)."@en .
+
+<https://www.glossarist.org/ontologies/iso19135Action/inherit_concept> a skos:Concept ;
+  skos:inScheme gloss:iso19135Action ;
+  skos:prefLabel "inherit_concept"@en ;
+  skos:definition "Inherit a concept (clause 09, concept inheritance section)."@en .
+
+gloss:iso19135Action skos:hasTopConcept <https://www.glossarist.org/ontologies/iso19135Action/add_concept> ,
+    <https://www.glossarist.org/ontologies/iso19135Action/add_concept_version> ,
+    <https://www.glossarist.org/ontologies/iso19135Action/invalidate_concept_version> ,
+    <https://www.glossarist.org/ontologies/iso19135Action/unpublish_concept_version> ,
+    <https://www.glossarist.org/ontologies/iso19135Action/concept_supersession> ,
+    <https://www.glossarist.org/ontologies/iso19135Action/concept_version_supersession> ,
+    <https://www.glossarist.org/ontologies/iso19135Action/substantive_change> ,
+    <https://www.glossarist.org/ontologies/iso19135Action/clarification_change> ,
+    <https://www.glossarist.org/ontologies/iso19135Action/correctional_change> ,
+    <https://www.glossarist.org/ontologies/iso19135Action/redaction> ,
+    <https://www.glossarist.org/ontologies/iso19135Action/delete_concept> ,
+    <https://www.glossarist.org/ontologies/iso19135Action/delete_concept_version> ,
+    <https://www.glossarist.org/ontologies/iso19135Action/add_concept_definition> ,
+    <https://www.glossarist.org/ontologies/iso19135Action/add_concept_definition_version> ,
+    <https://www.glossarist.org/ontologies/iso19135Action/migrate_concept_realisation> ,
+    <https://www.glossarist.org/ontologies/iso19135Action/add_concept_realisation> ,
+    <https://www.glossarist.org/ontologies/iso19135Action/incorporate_concept> ,
+    <https://www.glossarist.org/ontologies/iso19135Action/compose_concept> ,
+    <https://www.glossarist.org/ontologies/iso19135Action/inherit_concept> .

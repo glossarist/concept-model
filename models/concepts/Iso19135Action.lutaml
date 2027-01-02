@@ -1,0 +1,104 @@
+enum Iso19135Action {
+  definition {
+    The ISO 19135:2025 clause 09 action vocabulary — the change actions a
+    register records for a change object (change record). Names are the
+    Glossarist snake_case forms of the standard actions. The companion
+    SKOS taxonomy ontologies/taxonomies/iso19135-action.ttl (scheme
+    iso19135Action) carries the same values for enum-drift checking.
+  }
+  add_concept {
+    definition {
+      Add a concept (ISO 19135:2025 clause 09, action-add-concept).
+    }
+  }
+  add_concept_version {
+    definition {
+      Add a concept version (clause 09, action-add-concept-version).
+    }
+  }
+  invalidate_concept_version {
+    definition {
+      Invalidate a concept version (clause 09, action-invalidate-concept-version).
+    }
+  }
+  unpublish_concept_version {
+    definition {
+      Unpublish a concept version (clause 09, action-unpublish-concept-version).
+    }
+  }
+  concept_supersession {
+    definition {
+      Concept supersession (clause 09, action-concept-supersede).
+    }
+  }
+  concept_version_supersession {
+    definition {
+      Concept version supersession (clause 09, action-concept-version-supersede).
+    }
+  }
+  substantive_change {
+    definition {
+      Substantive change (clause 09, action-concept-version-substantive).
+    }
+  }
+  clarification_change {
+    definition {
+      Clarification change (clause 09, action-concept-version-clarification).
+    }
+  }
+  correctional_change {
+    definition {
+      Correctional change (clause 09, action-concept-version-correctional).
+    }
+  }
+  redaction {
+    definition {
+      Redact content (clause 09, destructive changes section).
+    }
+  }
+  delete_concept {
+    definition {
+      Delete a concept (clause 09, destructive changes section).
+    }
+  }
+  delete_concept_version {
+    definition {
+      Delete a concept version (clause 09, destructive changes section).
+    }
+  }
+  add_concept_definition {
+    definition {
+      Add a concept definition (clause 09, concept definition section).
+    }
+  }
+  add_concept_definition_version {
+    definition {
+      Add a concept definition version (clause 09, concept definition section).
+    }
+  }
+  migrate_concept_realisation {
+    definition {
+      Migrate a concept realisation (clause 09, concept definition section).
+    }
+  }
+  add_concept_realisation {
+    definition {
+      Add a concept realisation (clause 09, concept definition section).
+    }
+  }
+  incorporate_concept {
+    definition {
+      Incorporate a concept (clause 09, concept incorporation section).
+    }
+  }
+  compose_concept {
+    definition {
+      Compose a concept (clause 09, concept composition section).
+    }
+  }
+  inherit_concept {
+    definition {
+      Inherit a concept (clause 09, concept inheritance section).
+    }
+  }
+}

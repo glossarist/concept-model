@@ -11,6 +11,10 @@ and [RELEASE_PROCESS.md](RELEASE_PROCESS.md) for the release checklist.
 ## [Unreleased]
 
 ### Added
+- `Iso19135Action` enum (models/concepts/Iso19135Action.lutaml) and the
+  `iso19135Action` SKOS taxonomy (ontologies/taxonomies/iso19135-action.ttl):
+  the ISO 19135:2025 clause 09 action vocabulary, enum-drift checked against
+  the LUTAML enum.
 - ISO 19135:2025 register framework ontology module `ontologies/register.ttl`
   (23 classes + 32 properties from Components, Identifiers, Statuses,
   Relations and Proposal and appeal; `gloss:Concept` reused), appended to the
