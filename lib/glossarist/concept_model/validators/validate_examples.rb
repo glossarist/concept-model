@@ -93,6 +93,9 @@ module Glossarist
             "dimension"        => YAML.load_file(Repo::SCHEMAS_DIR / "dimension.yaml"),
             "scale"            => YAML.load_file(Repo::SCHEMAS_DIR / "scale.yaml"),
             "unit_system"      => YAML.load_file(Repo::SCHEMAS_DIR / "unit-system.yaml"),
+            "concept-version-status" => YAML.load_file(Repo::SCHEMAS_DIR / "concept-version-status.yaml"),
+            "register-item"    => YAML.load_file(Repo::SCHEMAS_DIR / "register-item.yaml"),
+            "register-relation" => YAML.load_file(Repo::SCHEMAS_DIR / "register-relation.yaml"),
           }
         end
 
@@ -104,6 +107,9 @@ module Glossarist
           UNITS_SCHEMA_MARKERS.each do |schema, marker|
             return schema if lower.include?(marker)
           end
+          return "concept-version-status" if lower.include?("concept-version-status")
+          return "register-item"     if lower.include?("register-item")
+          return "register-relation" if lower.include?("register-relation")
           return "figure"            if lower.include?("non-verbal-entit") || lower.include?("non-verbal-entities")
           return "formula"           if lower.include?("formula")
           return "register"          if Repo::REGISTER_MARKERS.any? { |m| lower.include?(m) }

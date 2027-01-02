@@ -114,6 +114,32 @@ sections:
       - RecognizedEntityShape
       - AttestationShape
 
+  - title: ISO 19135:2025 register framework shapes (register module, concept-model#127)
+    shapes:
+      - RegisterShape
+      - RegisterItemClassShape
+      - RegisterItemShape
+      - ConceptVersionShape
+      - ChangeShape
+      - IdentifierShape
+      - ConceptIdentifierShape
+      - ConceptVersionIdentifierShape
+      - ChangeIdentifierShape
+      - RegisterItemIdentifierShape
+      - RegisterItemClassIdentifierShape
+      - ConceptVersionStatusShape
+      - ConceptVersionStatusValidityShape
+      - ConceptVersionStatusPublicationShape
+      - ConceptVersionStatusRedactionShape
+      - ConceptVersionStatusDeletionShape
+      - RelationShape
+      - ConceptRelationShape
+      - ConceptVersionRelationShape
+      - ConceptToConceptVersionRelationShape
+      - RegisterItemClassRelationShape
+      - ProposalShape
+      - AppealShape
+
 shapes:
 
   # ── Concept shapes ────────────────────────────────────────────────────
@@ -1102,6 +1128,77 @@ shapes:
 # Extra constraints on OWL-derived paths, keyed by short path name; the
 # datatype/class still come from OWL. Applied wherever the path is derived
 # (fully declared paths take precedence and carry their own extras).
+  # ── ISO 19135:2025 register framework shapes (register module) ──────────
+
+  RegisterShape:
+    target_class: gloss:Register
+
+  RegisterItemClassShape:
+    target_class: gloss:RegisterItemClass
+
+  RegisterItemShape:
+    target_class: gloss:RegisterItem
+
+  ConceptVersionShape:
+    target_class: gloss:ConceptVersion
+
+  ChangeShape:
+    target_class: gloss:Change
+
+  IdentifierShape:
+    target_class: gloss:Identifier
+
+  ConceptIdentifierShape:
+    target_class: gloss:ConceptIdentifier
+
+  ConceptVersionIdentifierShape:
+    target_class: gloss:ConceptVersionIdentifier
+
+  ChangeIdentifierShape:
+    target_class: gloss:ChangeIdentifier
+
+  RegisterItemIdentifierShape:
+    target_class: gloss:RegisterItemIdentifier
+
+  RegisterItemClassIdentifierShape:
+    target_class: gloss:RegisterItemClassIdentifier
+
+  ConceptVersionStatusShape:
+    target_class: gloss:ConceptVersionStatus
+
+  ConceptVersionStatusValidityShape:
+    target_class: gloss:ConceptVersionStatusValidity
+
+  ConceptVersionStatusPublicationShape:
+    target_class: gloss:ConceptVersionStatusPublication
+
+  ConceptVersionStatusRedactionShape:
+    target_class: gloss:ConceptVersionStatusRedaction
+
+  ConceptVersionStatusDeletionShape:
+    target_class: gloss:ConceptVersionStatusDeletion
+
+  RelationShape:
+    target_class: gloss:Relation
+
+  ConceptRelationShape:
+    target_class: gloss:ConceptRelation
+
+  ConceptVersionRelationShape:
+    target_class: gloss:ConceptVersionRelation
+
+  ConceptToConceptVersionRelationShape:
+    target_class: gloss:ConceptToConceptVersionRelation
+
+  RegisterItemClassRelationShape:
+    target_class: gloss:RegisterItemClassRelation
+
+  ProposalShape:
+    target_class: gloss:Proposal
+
+  AppealShape:
+    target_class: gloss:Appeal
+
 path_overrides:
   gloss:isAcronym:
     max_count: 1

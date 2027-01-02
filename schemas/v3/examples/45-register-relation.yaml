@@ -1,0 +1,12 @@
+# 45 — Register relation (ISO 19135:2025 Relations package)
+#
+# A concept-to-concept-version relation (has-version) with temporal
+# applicability. Validated against schemas/v3/register-relation.yaml.
+---
+subject: "17-21-001"
+target_id: cv-17-21-001-1
+kind: concept-to-concept-version
+type: has-version
+temporal_applicability:
+  - "2020-01-01/.."
+version: "1.0"

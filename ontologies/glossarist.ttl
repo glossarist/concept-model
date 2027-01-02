@@ -2470,3 +2470,357 @@ gloss:unitsmlExpression a owl:DatatypeProperty ;
     Plurimath's FormulaNotation "unitsml" is the same notation.
   """@en .
 
+
+# Glossarist Ontology — ISO 19135:2025 register framework module (register)
+#
+# IRI:    https://www.glossarist.org/ontologies/glossarist/register
+# Prefix: gloss:
+#
+# The ISO 19135:2025 conceptual model (metanorma/iso-19135,
+# sources/iso-19135-2025/models/ISOCD 19135 Edition 2.xmi) as an ontology
+# module (concept-model#127): Components, Identifiers, Statuses, Relations
+# and Proposal and appeal. The LUTAML classes live in models/register/;
+# exe/check-iso19135-model-drift keeps both aligned with the model snapshot.
+#
+# Module split: register is the last module and imports gloss + core
+# (gloss:Concept is the ISO Concept class — reused, not restated).
+# core ← gloss ← units / re ← register.
+
+
+<https://www.glossarist.org/ontologies/glossarist/register> a owl:Ontology ;
+  rdfs:label "Glossarist Register Framework Ontology (ISO 19135:2025)"@en ;
+  rdfs:comment """
+    ISO 19135:2025 register framework: register items, concept versions and
+    their four-dimension statuses, identifiers, relations, changes, and the
+    proposal / appeal process model. Concepts are gloss:Concept (reused).
+  """@en ;
+  owl:imports <https://www.glossarist.org/ontologies/glossarist/core> ,
+              <https://www.glossarist.org/ontologies/glossarist/gloss> ;
+  vann:preferredNamespacePrefix "gloss" .
+
+# ══════════════════════════════════════════════════════════════════════════
+# Classes — Components package
+# ══════════════════════════════════════════════════════════════════════════
+
+gloss:Register a owl:Class ;
+  rdfs:label "Register"@en ;
+  rdfs:comment "An ISO 19135:2025 register (Components package): the identified collection of register items."@en .
+
+gloss:RegisterItemClass a owl:Class ;
+  rdfs:label "Register item class"@en ;
+  rdfs:comment "An ISO 19135:2025 register item class (Components package): the type of a register item."@en .
+
+gloss:RegisterItem a owl:Class ;
+  rdfs:label "Register item"@en ;
+  rdfs:comment "An ISO 19135:2025 register item (Components package): an entry of a register belonging to a register item class."@en .
+
+gloss:ConceptVersion a owl:Class ;
+  rdfs:label "Concept version"@en ;
+  rdfs:comment "An ISO 19135:2025 concept version (Components package): a version of a concept with statuses, relations and register item linkage."@en .
+
+gloss:Change a owl:Class ;
+  rdfs:label "Change"@en ;
+  rdfs:comment "An ISO 19135:2025 change object (Components package): a proposed or performed change to the register, with its record."@en .
+
+# ══════════════════════════════════════════════════════════════════════════
+# Classes — Identifiers package
+# ══════════════════════════════════════════════════════════════════════════
+
+gloss:Identifier a owl:Class ;
+  rdfs:label "Identifier"@en ;
+  rdfs:comment "An ISO 19135:2025 identifier (Identifiers package): an identifier of a register resource with its target and register."@en .
+
+gloss:ConceptIdentifier a owl:Class ;
+  rdfs:subClassOf gloss:Identifier ;
+  rdfs:label "Concept identifier"@en ;
+  rdfs:comment "An ISO 19135:2025 identifier of a concept."@en .
+
+gloss:ConceptVersionIdentifier a owl:Class ;
+  rdfs:subClassOf gloss:Identifier ;
+  rdfs:label "Concept version identifier"@en ;
+  rdfs:comment "An ISO 19135:2025 identifier of a concept version."@en .
+
+gloss:ChangeIdentifier a owl:Class ;
+  rdfs:subClassOf gloss:Identifier ;
+  rdfs:label "Change identifier"@en ;
+  rdfs:comment "An ISO 19135:2025 identifier of a change (change object)."@en .
+
+gloss:RegisterItemIdentifier a owl:Class ;
+  rdfs:subClassOf gloss:Identifier ;
+  rdfs:label "Register item identifier"@en ;
+  rdfs:comment "An ISO 19135:2025 identifier of a register item."@en .
+
+gloss:RegisterItemClassIdentifier a owl:Class ;
+  rdfs:subClassOf gloss:Identifier ;
+  rdfs:label "Register item class identifier"@en ;
+  rdfs:comment "An ISO 19135:2025 identifier of a register item class."@en .
+
+# ══════════════════════════════════════════════════════════════════════════
+# Classes — Statuses package
+# ══════════════════════════════════════════════════════════════════════════
+
+gloss:ConceptVersionStatus a owl:Class ;
+  rdfs:label "Concept version status"@en ;
+  rdfs:comment "An ISO 19135:2025 concept version status (Statuses package): a status assignment with temporal applicability; versioned."@en .
+
+gloss:ConceptVersionStatusValidity a owl:Class ;
+  rdfs:subClassOf gloss:ConceptVersionStatus ;
+  rdfs:label "Concept version status (validity)"@en ;
+  rdfs:comment "Validity dimension of the concept version status: valid | invalid."@en .
+
+gloss:ConceptVersionStatusPublication a owl:Class ;
+  rdfs:subClassOf gloss:ConceptVersionStatus ;
+  rdfs:label "Concept version status (publication)"@en ;
+  rdfs:comment "Publication dimension of the concept version status: current | retired."@en .
+
+gloss:ConceptVersionStatusRedaction a owl:Class ;
+  rdfs:subClassOf gloss:ConceptVersionStatus ;
+  rdfs:label "Concept version status (redaction)"@en ;
+  rdfs:comment "Redaction dimension of the concept version status: redacted | not-redacted."@en .
+
+gloss:ConceptVersionStatusDeletion a owl:Class ;
+  rdfs:subClassOf gloss:ConceptVersionStatus ;
+  rdfs:label "Concept version status (deletion)"@en ;
+  rdfs:comment "Deletion dimension of the concept version status: deleted | not-deleted."@en .
+
+# ══════════════════════════════════════════════════════════════════════════
+# Classes — Relations package
+# ══════════════════════════════════════════════════════════════════════════
+
+gloss:Relation a owl:Class ;
+  rdfs:label "Relation"@en ;
+  rdfs:comment "An ISO 19135:2025 relation (Relations package): a relation to a target resource with a type and temporal applicability; versioned and retained."@en .
+
+gloss:ConceptRelation a owl:Class ;
+  rdfs:subClassOf gloss:Relation ;
+  rdfs:label "Concept relation"@en ;
+  rdfs:comment "An ISO 19135:2025 relation from a concept to a concept."@en .
+
+gloss:ConceptVersionRelation a owl:Class ;
+  rdfs:subClassOf gloss:Relation ;
+  rdfs:label "Concept version relation"@en ;
+  rdfs:comment "An ISO 19135:2025 relation from a concept version to a concept version."@en .
+
+gloss:ConceptToConceptVersionRelation a owl:Class ;
+  rdfs:subClassOf gloss:Relation ;
+  rdfs:label "Concept to concept version relation"@en ;
+  rdfs:comment "An ISO 19135:2025 relation from a concept to a concept version."@en .
+
+gloss:RegisterItemClassRelation a owl:Class ;
+  rdfs:subClassOf gloss:Relation ;
+  rdfs:label "Register item class relation"@en ;
+  rdfs:comment "An ISO 19135:2025 relation from a register item class to a register item class."@en .
+
+# ══════════════════════════════════════════════════════════════════════════
+# Classes — Proposal and appeal package
+# ══════════════════════════════════════════════════════════════════════════
+
+gloss:Proposal a owl:Class ;
+  rdfs:label "Proposal"@en ;
+  rdfs:comment "An ISO 19135:2025 proposal (Proposal and appeal package): a proposed change to the register with its justification, content and appeal."@en .
+
+gloss:Appeal a owl:Class ;
+  rdfs:label "Appeal"@en ;
+  rdfs:comment "An ISO 19135:2025 appeal (Proposal and appeal package): an appeal against a decision on a proposal."@en .
+
+# ══════════════════════════════════════════════════════════════════════════
+# Properties
+# ══════════════════════════════════════════════════════════════════════════
+
+gloss:registerIdentifier a owl:ObjectProperty ;
+  rdfs:domain gloss:Register ;
+  rdfs:range gloss:Identifier ;
+  rdfs:label "register identifier"@en ;
+  rdfs:comment "Identifier of the register (ISO 19135:2025 Register.identifier)."@en .
+
+gloss:identifierValue a owl:DatatypeProperty ;
+  rdfs:domain gloss:Identifier ;
+  rdfs:range xsd:string ;
+  rdfs:label "identifier value"@en ;
+  rdfs:comment "The functional identifier value (ISO 19135:2025 Identifier.id)."@en .
+
+gloss:identifierTarget a owl:DatatypeProperty ;
+  rdfs:domain gloss:Identifier ;
+  rdfs:range xsd:string ;
+  rdfs:label "identifier target"@en ;
+  rdfs:comment "The object identifier of the identified resource (ISO 19135:2025 Identifier.target)."@en .
+
+gloss:identifierRegister a owl:ObjectProperty ;
+  rdfs:domain gloss:Identifier ;
+  rdfs:range gloss:Register ;
+  rdfs:label "identifier register"@en ;
+  rdfs:comment "The register the identified resource belongs to."@en .
+
+gloss:conceptIdentifier a owl:ObjectProperty ;
+  rdfs:domain gloss:Concept ;
+  rdfs:range gloss:ConceptIdentifier ;
+  rdfs:label "concept identifier"@en ;
+  rdfs:comment "The ISO 19135:2025 Concept.identifier."@en .
+
+gloss:conceptVersionIdentifier a owl:ObjectProperty ;
+  rdfs:domain gloss:ConceptVersion ;
+  rdfs:range gloss:ConceptVersionIdentifier ;
+  rdfs:label "concept version identifier"@en ;
+  rdfs:comment "The ISO 19135:2025 ConceptVersion.identifier."@en .
+
+gloss:changeIdentifier a owl:ObjectProperty ;
+  rdfs:domain gloss:Change ;
+  rdfs:range gloss:ChangeIdentifier ;
+  rdfs:label "change identifier"@en ;
+  rdfs:comment "The ISO 19135:2025 Change.identifier."@en .
+
+gloss:registerItemIdentifier a owl:ObjectProperty ;
+  rdfs:domain gloss:RegisterItem ;
+  rdfs:range gloss:RegisterItemIdentifier ;
+  rdfs:label "register item identifier"@en ;
+  rdfs:comment "The ISO 19135:2025 RegisterItem.identifier."@en .
+
+gloss:registerItemClassIdentifier a owl:ObjectProperty ;
+  rdfs:domain gloss:RegisterItemClass ;
+  rdfs:range gloss:RegisterItemClassIdentifier ;
+  rdfs:label "register item class identifier"@en ;
+  rdfs:comment "The ISO 19135:2025 RegisterItemClass.identifier."@en .
+
+gloss:hasConceptVersion a owl:ObjectProperty ;
+  rdfs:domain gloss:Concept ;
+  rdfs:range gloss:ConceptVersion ;
+  rdfs:label "has concept version"@en ;
+  rdfs:comment "A version of the concept (ISO 19135:2025 Concept.versions)."@en .
+
+gloss:conceptVersionOf a owl:ObjectProperty ;
+  rdfs:domain gloss:ConceptVersion ;
+  rdfs:range gloss:Concept ;
+  rdfs:label "concept version of"@en ;
+  rdfs:comment "The concept this is a version of (ISO 19135:2025 ConceptVersion.concept)."@en .
+
+gloss:conceptVersionValue a owl:DatatypeProperty ;
+  rdfs:domain gloss:ConceptVersion ;
+  rdfs:range xsd:string ;
+  rdfs:label "concept version"@en ;
+  rdfs:comment "The version designation (ISO 19135:2025 ConceptVersion.version)."@en .
+
+gloss:statusValidity a owl:ObjectProperty ;
+  rdfs:domain gloss:ConceptVersion ;
+  rdfs:range gloss:ConceptVersionStatusValidity ;
+  rdfs:label "validity status"@en ;
+  rdfs:comment "Validity status of the concept version (ISO 19135:2025 ConceptVersion.statusValidity)."@en .
+
+gloss:statusPublication a owl:ObjectProperty ;
+  rdfs:domain gloss:ConceptVersion ;
+  rdfs:range gloss:ConceptVersionStatusPublication ;
+  rdfs:label "publication status"@en ;
+  rdfs:comment "Publication status of the concept version (ISO 19135:2025 ConceptVersion.statusPublication)."@en .
+
+gloss:statusRedaction a owl:ObjectProperty ;
+  rdfs:domain gloss:ConceptVersion ;
+  rdfs:range gloss:ConceptVersionStatusRedaction ;
+  rdfs:label "redaction status"@en ;
+  rdfs:comment "Redaction status of the concept version (ISO 19135:2025 ConceptVersion.statusRedaction)."@en .
+
+gloss:statusDeletion a owl:ObjectProperty ;
+  rdfs:domain gloss:ConceptVersion ;
+  rdfs:range gloss:ConceptVersionStatusDeletion ;
+  rdfs:label "deletion status"@en ;
+  rdfs:comment "Deletion status of the concept version (ISO 19135:2025 ConceptVersion.statusDeletion)."@en .
+
+gloss:conceptVersionStatusValue a owl:DatatypeProperty ;
+  rdfs:domain [
+    a owl:Class ;
+    owl:unionOf ( gloss:ConceptVersionStatus gloss:ConceptVersionStatusValidity gloss:ConceptVersionStatusPublication gloss:ConceptVersionStatusRedaction gloss:ConceptVersionStatusDeletion )
+  ] ;
+  rdfs:range xsd:string ;
+  rdfs:label "concept version status value"@en ;
+  rdfs:comment "The status value of a concept version status dimension (valid | invalid, current | retired, redacted | not-redacted, deleted | not-deleted)."@en .
+
+gloss:temporalApplicability a owl:DatatypeProperty ;
+  rdfs:domain [
+    a owl:Class ;
+    owl:unionOf ( gloss:ConceptVersionStatus gloss:Relation )
+  ] ;
+  rdfs:range xsd:string ;
+  rdfs:label "temporal applicability"@en ;
+  rdfs:comment "Temporal applicability of a status or relation assignment (ISO 8601 date or interval; ISO 19135:2025 temporalApplicability)."@en .
+
+gloss:relationTargetId a owl:DatatypeProperty ;
+  rdfs:domain [
+    a owl:Class ;
+    owl:unionOf ( gloss:Relation gloss:ConceptRelation gloss:ConceptVersionRelation gloss:ConceptToConceptVersionRelation gloss:RegisterItemClassRelation )
+  ] ;
+  rdfs:range xsd:string ;
+  rdfs:label "relation target identifier"@en ;
+  rdfs:comment "Identifier of the target resource of the relation (ISO 19135:2025 Relation.targetId)."@en .
+
+gloss:relationType a owl:DatatypeProperty ;
+  rdfs:domain [
+    a owl:Class ;
+    owl:unionOf ( gloss:Relation gloss:ConceptRelation gloss:ConceptVersionRelation gloss:ConceptToConceptVersionRelation gloss:RegisterItemClassRelation )
+  ] ;
+  rdfs:range xsd:string ;
+  rdfs:label "relation type"@en ;
+  rdfs:comment "Relation type of the ISO 19135:2025 relation (one of the concept / concept-to-concept-version / concept-version / register-item-class relation type enumerations)."@en .
+
+gloss:registerItemConceptVersion a owl:ObjectProperty ;
+  rdfs:domain gloss:RegisterItem ;
+  rdfs:range gloss:ConceptVersion ;
+  rdfs:label "register item concept version"@en ;
+  rdfs:comment "The concept version carried by the register item (ISO 19135:2025 RegisterItem.conceptVersion)."@en .
+
+gloss:registerItemClassOf a owl:ObjectProperty ;
+  rdfs:domain gloss:RegisterItem ;
+  rdfs:range gloss:RegisterItemClass ;
+  rdfs:label "register item class"@en ;
+  rdfs:comment "The register item class of the register item (ISO 19135:2025 RegisterItem.registerItemClass)."@en .
+
+gloss:registerItemRegister a owl:ObjectProperty ;
+  rdfs:domain gloss:RegisterItem ;
+  rdfs:range gloss:Register ;
+  rdfs:label "register item register"@en ;
+  rdfs:comment "The register the register item belongs to (ISO 19135:2025 RegisterItem.register)."@en .
+
+gloss:conceptVersionRegister a owl:ObjectProperty ;
+  rdfs:domain gloss:ConceptVersion ;
+  rdfs:range gloss:Register ;
+  rdfs:label "concept version register"@en ;
+  rdfs:comment "The register the concept version belongs to (ISO 19135:2025 ConceptVersion.register)."@en .
+
+gloss:changeRecord a owl:DatatypeProperty ;
+  rdfs:domain gloss:Change ;
+  rdfs:range xsd:string ;
+  rdfs:label "change record"@en ;
+  rdfs:comment "The recorded change content (action, object identifiers, metadata; ISO 19135:2025 Change.record)."@en .
+
+gloss:changeRegister a owl:ObjectProperty ;
+  rdfs:domain gloss:Change ;
+  rdfs:range gloss:Register ;
+  rdfs:label "change register"@en ;
+  rdfs:comment "The register the change applies to (ISO 19135:2025 Change.register)."@en .
+
+gloss:proposalJustification a owl:DatatypeProperty ;
+  rdfs:domain gloss:Proposal ;
+  rdfs:range xsd:string ;
+  rdfs:label "proposal justification"@en ;
+  rdfs:comment "The justification of the proposal (ISO 19135:2025 Proposal.justification)."@en .
+
+gloss:proposalContent a owl:DatatypeProperty ;
+  rdfs:domain gloss:Proposal ;
+  rdfs:range xsd:string ;
+  rdfs:label "proposal content"@en ;
+  rdfs:comment "The proposed change content (ISO 19135:2025 Proposal.content)."@en .
+
+gloss:proposalAppeal a owl:ObjectProperty ;
+  rdfs:domain gloss:Proposal ;
+  rdfs:range gloss:Appeal ;
+  rdfs:label "proposal appeal"@en ;
+  rdfs:comment "The appeal against the decision on the proposal, when one is made (ISO 19135:2025 Proposal.appeal)."@en .
+
+gloss:appealJustification a owl:DatatypeProperty ;
+  rdfs:domain gloss:Appeal ;
+  rdfs:range xsd:string ;
+  rdfs:label "appeal justification"@en ;
+  rdfs:comment "The justification of the appeal (ISO 19135:2025 Appeal.justification)."@en .
+
+gloss:appealedProposal a owl:ObjectProperty ;
+  rdfs:domain gloss:Appeal ;
+  rdfs:range gloss:Proposal ;
+  rdfs:label "appealed proposal"@en ;
+  rdfs:comment "The proposal whose decision is appealed (ISO 19135:2025 Appeal.appealedProposal)."@en .

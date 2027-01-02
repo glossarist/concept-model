@@ -1,0 +1,54 @@
+# Concept Version Status Schema (ISO 19135:2025, Statuses package)
+#
+# The four-dimension concept version status of ISO 19135:2025: validity,
+# publication, redaction and deletion, each independently assigned with an
+# optional temporal applicability (valid_from / valid_to) and version.
+# Mirrors models/register/ConceptVersionStatus*.lutaml; the dimension enum
+# values are checked against the LUTAML enums by exe/check-enum-drift via
+# the SKOS taxonomies in ontologies/taxonomies/.
+
+$schema: "http://json-schema.org/draft-07/schema#"
+$id: "https://glossarist.org/concept-model/v3/concept-version-status"
+title: ConceptVersionStatus
+description: "A concept version status record (ISO 19135:2025 clause 08): validity, publication, redaction and deletion dimensions with temporal applicability."
+
+type: object
+additionalProperties: false
+minProperties: 1
+
+properties:
+  validity:
+    $ref: "#/$defs/validity"
+  publication:
+    $ref: "#/$defs/publication"
+  redaction:
+    $ref: "#/$defs/redaction"
+  deletion:
+    $ref: "#/$defs/deletion"
+  valid_from:
+    type: string
+    description: Start of the status assignment's temporal applicability (ISO 8601).
+  valid_to:
+    type: string
+    description: End of the status assignment's temporal applicability (ISO 8601).
+  version:
+    type: string
+    description: Version designation of the status assignment (statuses are versioned).
+
+$defs:
+  validity:
+    type: string
+    enum: [valid, invalid]
+    description: Validity dimension of the concept version status.
+  publication:
+    type: string
+    enum: [current, retired]
+    description: Publication dimension of the concept version status.
+  redaction:
+    type: string
+    enum: [redacted, not-redacted]
+    description: Redaction dimension of the concept version status.
+  deletion:
+    type: string
+    enum: [deleted, not-deleted]
+    description: Deletion dimension of the concept version status.

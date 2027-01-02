@@ -1,0 +1,31 @@
+# Concept Version Status Deletion Type Taxonomy
+#
+# SKOS ConceptScheme for the ISO 19135:2025 enumeration iso19135:2025 / ConceptVersionStatusDeletionType
+# (metanorma/iso-19135 conceptual model). Wires the models/register/placeholder LUTAML
+# enum into the enum-drift machinery: the scheme values are checked against
+# the LUTAML enum members (taxonomy-only pairing — the schema enum lives in
+# the register schemas, not concept.yaml).
+#
+# Source: ISO 19135:2025 conceptual model (models/ISOCD 19135 Edition 2.xmi).
+
+@prefix gloss:   <https://www.glossarist.org/ontologies/> .
+@prefix skos:    <http://www.w3.org/2004/02/skos/core#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+
+gloss:conceptVersionStatusDeletionType a skos:ConceptScheme ;
+  skos:prefLabel "Concept Version Status Deletion Type"@en ;
+  skos:definition "Deletion dimension of the ISO 19135:2025 concept version status."@en ;
+  dcterms:source <https://www.glossarist.org/schemas/v3/concept-version-status> .
+
+<https://www.glossarist.org/ontologies/conceptVersionStatusDeletionType/deleted> a skos:Concept ;
+  skos:inScheme gloss:conceptVersionStatusDeletionType ;
+  skos:prefLabel "deleted"@en ;
+  skos:definition "The concept version is deleted."@en .
+
+<https://www.glossarist.org/ontologies/conceptVersionStatusDeletionType/not-deleted> a skos:Concept ;
+  skos:inScheme gloss:conceptVersionStatusDeletionType ;
+  skos:prefLabel "not-deleted"@en ;
+  skos:definition "The concept version is not deleted."@en .
+
+gloss:conceptVersionStatusDeletionType skos:hasTopConcept <https://www.glossarist.org/ontologies/conceptVersionStatusDeletionType/deleted> ,
+    <https://www.glossarist.org/ontologies/conceptVersionStatusDeletionType/not-deleted> .

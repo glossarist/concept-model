@@ -11,7 +11,7 @@ module Glossarist
       #   2. Cross-file sh:targetClass integrity — every sh:targetClass
       #      gloss:X must resolve to an owl:Class gloss:X somewhere.
       #   3. Module-split integrity — the ontology modules
-      #      (core → gloss → units, dependency order) with a ONE-WAY
+      #      (core → gloss → units / re → register, dependency order) with a ONE-WAY
       #      dependency chain: a module must not reference any term
       #      defined by a LATER module (core references neither gloss
       #      nor units; gloss does not reference units).
@@ -38,7 +38,7 @@ module Glossarist
         ].map { |u| RDF::URI(u) }.freeze
 
         # Module files in dependency order (mirrors Repo::MODULE_ONTOLOGIES).
-        MODULE_FILENAMES = %w[core.ttl gloss.ttl units.ttl re.ttl].freeze
+        MODULE_FILENAMES = %w[core.ttl gloss.ttl units.ttl re.ttl register.ttl].freeze
 
         def initialize(repo_root: nil)
           @repo_root = repo_root
@@ -67,7 +67,7 @@ module Glossarist
 
           if details.empty?
             ok("OK: #{ttl_files.length} Turtle files parse, all sh:targetClass resolve, " \
-               "core/gloss/units/re module split intact (one-way dependency, combined = union)")
+               "core/gloss/units/re/register module split intact (one-way dependency, combined = union)")
           else
             fail_with(
               "FAIL: #{parse_failures.length + cross_failures.length + module_failures.length} ontology errors",

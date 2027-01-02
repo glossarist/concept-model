@@ -1,0 +1,43 @@
+# Register Relation Schema (ISO 19135:2025, Relations package)
+#
+# Wire format for an ISO 19135:2025 relation between register resources
+# (concept, concept version, register item class). Mirrors
+# models/register/Relation*.lutaml. The type values are the four relation
+# type enumerations of the ISO 19135:2025 conceptual model; relations are
+# versioned and carry an optional temporal applicability.
+# Validated in validate-examples for filenames containing "register-relation".
+
+$schema: "http://json-schema.org/draft-07/schema#"
+$id: "https://glossarist.org/concept-model/v3/register-relation"
+title: RegisterRelation
+description: An ISO 19135:2025 relation with its kind, type and temporal applicability.
+
+type: object
+required:
+  - type
+  - target_id
+additionalProperties: false
+
+properties:
+  subject:
+    type: string
+    description: Identifier of the source resource.
+  target_id:
+    type: string
+    description: Identifier of the target resource (ISO 19135:2025 Relation.targetId).
+  kind:
+    type: string
+    enum: [concept, concept-to-concept-version, concept-version, register-item-class]
+    description: Which ISO 19135:2025 relation enumeration the type belongs to.
+  type:
+    type: string
+    enum: [has-concept, has-realisation, has-part, inherits, instance-of, superseded-by, current-version, has-version]
+    description: Relation type (ISO 19135:2025 ConceptRelationType, ConceptVersionRelationType, ConceptToConceptVersionRelationType or RegisterItemClassRelationType).
+  temporal_applicability:
+    type: array
+    description: Temporal applicability of the relation (ISO 8601 date or interval).
+    items:
+      type: string
+  version:
+    type: string
+    description: Version designation of the relation.

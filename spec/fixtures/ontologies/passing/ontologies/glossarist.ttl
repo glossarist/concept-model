@@ -16,3 +16,6 @@ gloss:UnitThing a owl:Class ;
 
 gloss:EntityThing a owl:Class ;
   rdfs:label "re thing" .
+
+gloss:RegisterThing a owl:Class ;
+  rdfs:label "register thing" .

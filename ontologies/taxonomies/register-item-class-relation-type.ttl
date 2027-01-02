@@ -1,0 +1,31 @@
+# Register Item Class Relation Type Taxonomy
+#
+# SKOS ConceptScheme for the ISO 19135:2025 enumeration iso19135:2025 / RegisterItemClassRelationType
+# (metanorma/iso-19135 conceptual model). Wires the models/register/placeholder LUTAML
+# enum into the enum-drift machinery: the scheme values are checked against
+# the LUTAML enum members (taxonomy-only pairing — the schema enum lives in
+# the register schemas, not concept.yaml).
+#
+# Source: ISO 19135:2025 conceptual model (models/ISOCD 19135 Edition 2.xmi).
+
+@prefix gloss:   <https://www.glossarist.org/ontologies/> .
+@prefix skos:    <http://www.w3.org/2004/02/skos/core#> .
+@prefix dcterms: <http://purl.org/dc/terms/> .
+
+gloss:registerItemClassRelationType a skos:ConceptScheme ;
+  skos:prefLabel "Register Item Class Relation Type"@en ;
+  skos:definition "ISO 19135:2025 register-item-class-to-register-item-class relation types (Relations package)."@en ;
+  dcterms:source <https://www.glossarist.org/schemas/v3/concept-version-status> .
+
+<https://www.glossarist.org/ontologies/registerItemClassRelationType/inherits> a skos:Concept ;
+  skos:inScheme gloss:registerItemClassRelationType ;
+  skos:prefLabel "inherits"@en ;
+  skos:definition "The register item class inherits from the target register item class."@en .
+
+<https://www.glossarist.org/ontologies/registerItemClassRelationType/has-part> a skos:Concept ;
+  skos:inScheme gloss:registerItemClassRelationType ;
+  skos:prefLabel "has-part"@en ;
+  skos:definition "The register item class has the target register item class as a part."@en .
+
+gloss:registerItemClassRelationType skos:hasTopConcept <https://www.glossarist.org/ontologies/registerItemClassRelationType/inherits> ,
+    <https://www.glossarist.org/ontologies/registerItemClassRelationType/has-part> .
