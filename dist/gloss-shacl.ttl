@@ -1376,6 +1376,10 @@ gloss:UnitShape a sh:NodeShape ;
   # external path — the mapping-not-restating hook to qudt:Unit / SI Digital Framework IRIs.
   sh:property [
     sh:path skos:exactMatch ;
+  ] ;
+  sh:property [
+    sh:path gloss:unitsmlExpression ;
+    sh:datatype xsd:string ;
   ] .
 
 gloss:QuantityKindShape a sh:NodeShape ;
@@ -1436,6 +1440,10 @@ gloss:QuantityKindShape a sh:NodeShape ;
   # external path — mapping to qudt:QuantityKind / SDF IRIs.
   sh:property [
     sh:path skos:exactMatch ;
+  ] ;
+  sh:property [
+    sh:path gloss:unitsmlExpression ;
+    sh:datatype xsd:string ;
   ] .
 
 gloss:UnitPrefixShape a sh:NodeShape ;

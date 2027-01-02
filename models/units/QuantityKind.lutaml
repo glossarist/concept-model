@@ -54,6 +54,13 @@ class QuantityKind {
       "m" for mass.
     }
   }
+  +unitsml_expression: String [0..1] {
+    definition {
+      The UnitsML expression (unitsml(...), the AsciiUnits grammar) of the
+      quantity's coherent unit, e.g. "unitsml(N)" for force. Parsed and
+      rendered by the unitsml gem; serialized as gloss:unitsmlExpression.
+    }
+  }
   +notations: String [0..*] {
     definition {
       External scheme codes (unitsdb identifiers[]: nist, unitsml,

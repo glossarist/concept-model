@@ -11,6 +11,14 @@ and [RELEASE_PROCESS.md](RELEASE_PROCESS.md) for the release checklist.
 ## [Unreleased]
 
 ### Added
+- `unitsml_expression` on `Unit` and `QuantityKind` (LUTAML models,
+  schemas/v3/unit.yaml and quantity.yaml, `gloss:unitsmlExpression` in
+  ontologies/units.ttl + flattened glossarist.ttl, JSON-LD context, SHACL
+  paths and packaged shapes): the UnitsML `unitsml(...)` AsciiUnits
+  expression (unitsml/unitsml). Examples
+  schemas/v3/examples/41-unit-newton-unitsml.yaml and
+  42-quantity-kind-force-unitsml.yaml; `check-unitsdb-alignment` parses
+  every `unitsml_expression` fixture through Plurimath's `unitsml` notation.
 - ISO 19135:2025 register framework model under `models/register/` — the
   conceptual model packages Components (Register, RegisterItemClass,
   RegisterItem, Concept, ConceptVersion, Change), Identifiers, Statuses

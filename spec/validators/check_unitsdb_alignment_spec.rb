@@ -19,6 +19,13 @@ module Glossarist
           expect(stdout).to match(/1 entities, 13 fields/)
         end
 
+        it "flags a unitsml_expression that does not parse as UnitsML" do
+          exit_code, _stdout, stderr = run_validator(described_class, repo_root: fixture("bad-expression"))
+          expect(exit_code).to eq(1)
+          expect(stderr).to include("unitsml_expression")
+          expect(stderr).to include("does not parse as UnitsML")
+        end
+
         it "flags an unprojected unitsdb field" do
           exit_code, _stdout, stderr = run_validator(described_class, repo_root: fixture("drift"))
           expect(exit_code).to eq(1)

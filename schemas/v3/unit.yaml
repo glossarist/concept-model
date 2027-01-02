@@ -41,6 +41,14 @@ properties:
     description: Canonical symbol (SI Brochure; unitsdb symbols[].unicode),
       e.g. "A" for ampere.
 
+  unitsml_expression:
+    type: string
+    description: >-
+      UnitsML unit expression in the unitsml(...) AsciiUnits syntax
+      (unitsml/unitsml), e.g. "unitsml(newton)" for a unit or
+      "unitsml(N)" for a quantity kind's coherent unit. Parsed and
+      rendered by the unitsml gem; serialized as gloss:unitsmlExpression.
+
   notations:
     type: array
     description: >-
